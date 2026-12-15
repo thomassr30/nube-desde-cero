@@ -1,0 +1,326 @@
+tipo: cuestionario
+titulo: "Cuestionario del módulo 2"
+introduccion: "Preguntas sobre responsabilidad compartida, cifrado, cumplimiento y servicios de protección."
+preguntas:
+  - id: m02-q01
+    enunciado: "Según el modelo de responsabilidad compartida, ¿cuál de estas tareas le corresponde a AWS?"
+    opciones:
+      - "Configurar los grupos de seguridad de las instancias"
+      - "Mantener la seguridad física de los centros de datos"
+      - "Administrar los usuarios y permisos de IAM"
+      - "Cifrar los datos de la aplicación del cliente"
+    correctas: [1]
+    explicacion: "AWS responde por la seguridad de la nube, que incluye instalaciones, hardware y la infraestructura global. Lo demás es configuración del cliente."
+
+  - id: m02-q02
+    enunciado: "Una empresa ejecuta su aplicación en instancias de Amazon EC2. ¿Quién es responsable de aplicar los parches del sistema operativo de esas instancias?"
+    opciones:
+      - "AWS"
+      - "El cliente"
+      - "Ambos por igual"
+      - "El fabricante del hardware"
+    correctas: [1]
+    explicacion: "En EC2 el cliente administra el sistema operativo invitado, incluidos sus parches. AWS parcha la infraestructura que está debajo."
+
+  - id: m02-q03
+    enunciado: "Una empresa usa Amazon RDS. ¿Qué tarea sigue siendo responsabilidad del cliente?"
+    opciones:
+      - "Reemplazar los discos que fallan"
+      - "Aplicar los parches del sistema operativo del servidor de base de datos"
+      - "Decidir qué usuarios pueden acceder a la base de datos"
+      - "Mantener el hardware de red"
+    correctas: [2]
+    explicacion: "En un servicio administrado como RDS, AWS mantiene el hardware, el sistema operativo y el motor. El control de acceso y los datos siguen siendo del cliente."
+
+  - id: m02-q04
+    enunciado: "¿Cuáles de estos son controles compartidos entre AWS y el cliente? Elige dos."
+    opciones:
+      - "Seguridad física de los centros de datos"
+      - "Gestión de parches"
+      - "Capacitación y concientización del personal"
+      - "Destrucción de los discos retirados"
+      - "Control ambiental de las instalaciones"
+    correctas: [1, 2]
+    explicacion: "La gestión de parches, la gestión de configuración y la capacitación son controles compartidos, porque cada parte los aplica en su capa. Los controles físicos y ambientales los hereda el cliente de AWS."
+
+  - id: m02-q05
+    enunciado: "Un auditor externo pide a una empresa el informe SOC 2 de AWS. ¿Dónde se obtiene?"
+    opciones:
+      - "AWS Config"
+      - "AWS Artifact"
+      - "AWS Trusted Advisor"
+      - "Amazon Inspector"
+    correctas: [1]
+    explicacion: "AWS Artifact es el portal de autoservicio con los informes de auditoría y certificaciones de AWS."
+
+  - id: m02-q06
+    enunciado: "Alguien eliminó un bucket de S3 y el equipo de seguridad necesita saber qué usuario lo hizo y a qué hora. ¿Qué servicio registra esa información?"
+    opciones:
+      - "Amazon CloudWatch"
+      - "AWS Config"
+      - "AWS CloudTrail"
+      - "Amazon GuardDuty"
+    correctas: [2]
+    explicacion: "CloudTrail registra las llamadas a la API de la cuenta, con el usuario, la hora y el origen."
+
+  - id: m02-q07
+    enunciado: "Una empresa necesita comprobar de forma continua que todos sus volúmenes de EBS estén cifrados y ver cómo ha cambiado la configuración de sus recursos. ¿Qué servicio debería usar?"
+    opciones:
+      - "AWS Config"
+      - "AWS CloudTrail"
+      - "AWS Shield"
+      - "AWS Artifact"
+    correctas: [0]
+    explicacion: "AWS Config guarda el historial de configuración de los recursos y los evalúa contra reglas."
+
+  - id: m02-q08
+    enunciado: "¿Qué servicio protege una aplicación web contra ataques de inyección SQL?"
+    opciones:
+      - "AWS Shield Standard"
+      - "Amazon Macie"
+      - "AWS WAF"
+      - "AWS KMS"
+    correctas: [2]
+    explicacion: "AWS WAF es un cortafuegos de aplicaciones web que filtra peticiones HTTP según reglas, entre ellas las que detectan inyección SQL."
+
+  - id: m02-q09
+    enunciado: "¿Qué servicio entrega protección contra ataques DDoS a todos los clientes de AWS sin costo adicional?"
+    opciones:
+      - "AWS Shield Standard"
+      - "AWS Shield Advanced"
+      - "AWS WAF"
+      - "Amazon GuardDuty"
+    correctas: [0]
+    explicacion: "Shield Standard está incluido sin costo. Shield Advanced es de pago y agrega protección ampliada y soporte especializado."
+
+  - id: m02-q10
+    enunciado: "Una empresa quiere detectar actividad sospechosa en su cuenta, como una instancia que se comunica con direcciones maliciosas conocidas. ¿Qué servicio lo hace?"
+    opciones:
+      - "Amazon Inspector"
+      - "Amazon GuardDuty"
+      - "AWS Artifact"
+      - "AWS Certificate Manager"
+    correctas: [1]
+    explicacion: "GuardDuty es el servicio de detección de amenazas: analiza registros de la cuenta y de la red en busca de comportamiento malicioso."
+
+  - id: m02-q11
+    enunciado: "¿Qué servicio escanea instancias de EC2 e imágenes de contenedores en busca de vulnerabilidades de software?"
+    opciones:
+      - "Amazon GuardDuty"
+      - "Amazon Macie"
+      - "Amazon Inspector"
+      - "AWS Security Hub"
+    correctas: [2]
+    explicacion: "Inspector evalúa el software instalado y reporta vulnerabilidades conocidas. GuardDuty, en cambio, observa el comportamiento."
+
+  - id: m02-q12
+    enunciado: "Una empresa necesita descubrir si sus buckets de S3 contienen datos personales, como números de tarjetas. ¿Qué servicio debería usar?"
+    opciones:
+      - "Amazon Macie"
+      - "AWS Secrets Manager"
+      - "AWS Shield"
+      - "AWS CloudHSM"
+    correctas: [0]
+    explicacion: "Macie usa aprendizaje automático para encontrar y clasificar datos sensibles en S3."
+
+  - id: m02-q13
+    enunciado: "¿Qué servicio se usa para crear y administrar las llaves con que se cifran los datos en reposo?"
+    opciones:
+      - "AWS Certificate Manager"
+      - "AWS KMS"
+      - "AWS IAM"
+      - "AWS Artifact"
+    correctas: [1]
+    explicacion: "AWS KMS administra llaves de cifrado y se integra con S3, EBS, RDS y otros servicios. Certificate Manager entrega certificados para cifrado en tránsito."
+
+  - id: m02-q14
+    enunciado: "Una aplicación necesita la contraseña de una base de datos, y la empresa exige que esa contraseña rote automáticamente. ¿Qué servicio conviene?"
+    opciones:
+      - "AWS Secrets Manager"
+      - "Amazon Macie"
+      - "AWS Config"
+      - "Amazon S3"
+    correctas: [0]
+    explicacion: "Secrets Manager guarda secretos y puede rotarlos automáticamente."
+
+  - id: m02-q15
+    enunciado: "Una empresa quiere publicar su sitio con HTTPS y necesita un certificado TLS. ¿Qué servicio de AWS lo entrega?"
+    opciones:
+      - "AWS KMS"
+      - "AWS Certificate Manager"
+      - "AWS CloudHSM"
+      - "AWS WAF"
+    correctas: [1]
+    explicacion: "AWS Certificate Manager emite y renueva certificados TLS para cifrar datos en tránsito."
+
+  - id: m02-q16
+    enunciado: "Un bucket de S3 quedó accesible desde internet y se filtraron documentos de una empresa. Según el modelo de responsabilidad compartida, ¿quién era responsable de la configuración de acceso del bucket?"
+    opciones:
+      - "AWS, porque S3 es un servicio administrado"
+      - "El cliente"
+      - "El proveedor de internet"
+      - "AWS y el cliente por partes iguales"
+    correctas: [1]
+    explicacion: "La configuración de acceso a los datos siempre es del cliente, aunque el servicio sea administrado."
+
+  - id: m02-q17
+    enunciado: "¿Qué servicio reúne en un solo lugar los hallazgos de GuardDuty, Inspector y Macie?"
+    opciones:
+      - "AWS Security Hub"
+      - "AWS Trusted Advisor"
+      - "Amazon Detective"
+      - "AWS Organizations"
+    correctas: [0]
+    explicacion: "Security Hub centraliza los hallazgos de seguridad de varios servicios y revisa buenas prácticas."
+
+  - id: m02-q18
+    enunciado: "Una organización con muchas cuentas quiere impedir que cualquier usuario de esas cuentas use regiones no autorizadas. ¿Qué debería usar?"
+    opciones:
+      - "Un grupo de IAM en cada cuenta"
+      - "Políticas de control de servicios de AWS Organizations"
+      - "AWS Artifact"
+      - "Amazon Macie"
+    correctas: [1]
+    explicacion: "Las políticas de control de servicios fijan el máximo de permisos disponible en las cuentas de una organización."
+
+  - id: m02-q19
+    enunciado: "Una empresa prepara una auditoría PCI DSS y quiere reunir de forma continua la evidencia de sus controles en AWS, ordenada según ese marco. ¿Qué servicio usa?"
+    opciones:
+      - "AWS Audit Manager"
+      - "AWS Artifact"
+      - "Amazon Macie"
+      - "AWS Shield"
+    correctas: [0]
+    explicacion: "Audit Manager recopila evidencia de la propia cuenta del cliente según un marco de cumplimiento. Artifact entrega los informes de cumplimiento de AWS, no la evidencia del cliente."
+
+  - id: m02-q20
+    enunciado: "Una organización con cuarenta cuentas quiere aplicar las mismas reglas de AWS WAF en todas, administradas desde un solo lugar. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS Firewall Manager"
+      - "AWS Shield Standard"
+      - "Amazon GuardDuty"
+      - "AWS Config"
+    correctas: [0]
+    explicacion: "Firewall Manager aplica de forma central reglas de WAF, Shield y grupos de seguridad en todas las cuentas de una organización."
+
+  - id: m02-q21
+    enunciado: "GuardDuty generó un hallazgo y el equipo de seguridad necesita investigar su causa y qué otros recursos estuvieron involucrados. ¿Qué servicio está pensado para eso?"
+    opciones:
+      - "Amazon Detective"
+      - "Amazon Inspector"
+      - "AWS Artifact"
+      - "Amazon Macie"
+    correctas: [0]
+    explicacion: "Detective une los registros relacionados con un hallazgo para investigar su causa y su alcance."
+
+  - id: m02-q22
+    enunciado: "¿Qué agrega AWS Shield Advanced a lo que ya incluye Shield Standard?"
+    opciones:
+      - "Protección ampliada contra DDoS y acceso a un equipo de respuesta especializado"
+      - "Escaneo de vulnerabilidades en instancias de EC2"
+      - "Cifrado automático de los buckets de S3"
+      - "Detección de datos personales"
+    correctas: [0]
+    explicacion: "Shield Standard viene sin costo para todos. Shield Advanced es de pago y suma protección ampliada y un equipo de respuesta ante ataques."
+
+  - id: m02-q23
+    enunciado: "¿Qué protege el cifrado en tránsito?"
+    opciones:
+      - "Los datos mientras viajan por la red, por ejemplo con TLS"
+      - "Los datos guardados en un disco"
+      - "Las contraseñas de los usuarios de IAM"
+      - "Los respaldos guardados en S3 Glacier"
+    correctas: [0]
+    explicacion: "El cifrado en tránsito protege los datos mientras se mueven entre dos puntos. Los datos guardados se protegen con cifrado en reposo."
+
+  - id: m02-q24
+    enunciado: "Una empresa debe garantizar que los datos guardados en sus volúmenes de EBS y en sus buckets de S3 estén cifrados. ¿Qué tipo de cifrado necesita?"
+    opciones:
+      - "Cifrado en reposo"
+      - "Cifrado en tránsito"
+      - "Autenticación multifactor"
+      - "Un grupo de seguridad"
+    correctas: [0]
+    explicacion: "Los datos almacenados se protegen con cifrado en reposo, normalmente con llaves de AWS KMS."
+
+  - id: m02-q25
+    enunciado: "Una empresa de salud debe cumplir una norma que exige que los datos de pacientes no salgan del país. Según el modelo de responsabilidad compartida, ¿qué decisión le corresponde al cliente?"
+    opciones:
+      - "Elegir la región donde se guardan los datos"
+      - "La seguridad física de los centros de datos"
+      - "El mantenimiento del hardware"
+      - "La red global de AWS"
+    correctas: [0]
+    explicacion: "AWS no mueve los datos fuera de la región que el cliente elige. Elegir la región correcta es decisión y responsabilidad del cliente."
+
+  - id: m02-q26
+    enunciado: "Una empresa necesita conservar durante varios años los registros de CloudTrail. ¿Dónde quedan guardados?"
+    opciones:
+      - "En un bucket de Amazon S3, creando un rastro"
+      - "En el disco de una instancia de EC2"
+      - "En AWS Artifact"
+      - "En Amazon Macie"
+    correctas: [0]
+    explicacion: "El historial de eventos de CloudTrail guarda 90 días. Un rastro escribe los registros en un bucket de S3, donde se conservan el tiempo que se defina."
+
+  - id: m02-q27
+    enunciado: "En AWS Lambda, ¿qué sigue siendo responsabilidad del cliente?"
+    opciones:
+      - "El código de la función y los permisos de su rol"
+      - "Los parches del sistema operativo donde se ejecuta"
+      - "La capacidad de los servidores"
+      - "La seguridad física del centro de datos"
+    correctas: [0]
+    explicacion: "En un servicio sin servidores AWS administra la infraestructura y el sistema operativo. El cliente responde por su código, sus datos y sus permisos."
+
+  - id: m02-q28
+    enunciado: "¿Qué tareas son responsabilidad de AWS según el modelo de responsabilidad compartida? Elige dos."
+    opciones:
+      - "Mantener el hardware que ejecuta los servicios"
+      - "Proteger físicamente los centros de datos"
+      - "Configurar los permisos de los buckets de S3"
+      - "Cifrar los datos de la aplicación del cliente"
+      - "Crear los usuarios de IAM"
+    correctas: [0, 1]
+    explicacion: "AWS responde por la seguridad de la nube: hardware, instalaciones y red global. Los permisos, el cifrado de los datos y los usuarios son del cliente."
+
+  - id: m02-q29
+    enunciado: "¿Qué herramienta revisa la cuenta y avisa, entre otras cosas, si hay buckets de S3 abiertos al público o si la cuenta raíz no tiene MFA?"
+    opciones:
+      - "AWS Trusted Advisor"
+      - "Amazon Inspector"
+      - "AWS Artifact"
+      - "Amazon Detective"
+    correctas: [0]
+    explicacion: "Trusted Advisor incluye revisiones de seguridad como buckets abiertos, MFA en la cuenta raíz y puertos abiertos sin restricción."
+
+  - id: m02-q30
+    enunciado: "¿Dónde publica AWS boletines, guías y novedades sobre la seguridad de sus servicios? Elige dos."
+    opciones:
+      - "El Centro de seguridad de AWS"
+      - "El blog de seguridad de AWS"
+      - "AWS Artifact"
+      - "AWS Budgets"
+      - "Amazon Inspector"
+    correctas: [0, 1]
+    explicacion: "El Centro de seguridad y el blog de seguridad publican boletines y guías. Artifact entrega informes de cumplimiento, no novedades."
+
+  - id: m02-q31
+    enunciado: "¿Qué servicio compara de forma continua la configuración de la cuenta con estándares de seguridad reconocidos y muestra qué controles no se cumplen?"
+    opciones:
+      - "AWS Security Hub"
+      - "Amazon GuardDuty"
+      - "AWS Shield"
+      - "Amazon Macie"
+    correctas: [0]
+    explicacion: "Security Hub ejecuta revisiones automáticas contra estándares de seguridad y muestra qué controles fallan, además de reunir hallazgos de otros servicios."
+
+  - id: m02-q32
+    enunciado: "¿Qué afirmación sobre los grupos de seguridad es correcta?"
+    opciones:
+      - "Tienen estado, así que la respuesta a un tráfico permitido sale sin otra regla"
+      - "Se aplican a una subred completa"
+      - "Permiten escribir reglas de denegación"
+      - "Reemplazan a las políticas de IAM"
+    correctas: [0]
+    explicacion: "Los grupos de seguridad se aplican a instancias, solo permiten y tienen estado. Las listas de control de acceso de red se aplican a subredes, permiten y deniegan, y no tienen estado."

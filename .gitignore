@@ -1,0 +1,16 @@
+# Datos que genera el laboratorio. Incluyen las llaves de los usuarios IAM que crees.
+/estado/
+/resultados/
+/_exportacion/
+
+# Tus archivos de práctica. Solo se conserva la explicación de la carpeta.
+/trabajo/*
+!/trabajo/LEEME.txt
+
+# Archivos exportados con "bash lab.sh exportar".
+*.tar
+*.tar.gz
+
+__pycache__/
+*.pyc
+.DS_Store

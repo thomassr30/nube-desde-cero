@@ -1,0 +1,236 @@
+tipo: cuestionario
+titulo: "Repaso final de conceptos y seguridad"
+introduccion: "Preguntas de los dos dominios que más pesan después de tecnología. Úsalas antes de los simulacros; el orden de las opciones cambia en cada intento."
+preguntas:
+  - id: m12-r01
+    dominio: 1
+    enunciado: "¿Qué es la elasticidad en la nube?"
+    opciones:
+      - "Ajustar automáticamente los recursos a la demanda, aumentándolos y reduciéndolos"
+      - "Comprar capacidad para el máximo esperado del año"
+      - "Replicar los datos en varias regiones"
+      - "Pagar un precio fijo mensual"
+    correctas: [0]
+    explicacion: "La elasticidad es crecer y reducirse con la demanda, sin pagar por capacidad ociosa."
+
+  - id: m12-r02
+    dominio: 1
+    enunciado: "¿Qué ventaja de la nube permite a una empresa dejar de dedicar tiempo y dinero a instalar y mantener servidores, para concentrarse en sus clientes?"
+    opciones:
+      - "Dejar de gastar en operar centros de datos"
+      - "Alcance global en minutos"
+      - "Economías de escala"
+      - "Facturación consolidada"
+    correctas: [0]
+    explicacion: "AWS opera los centros de datos y el cliente usa ese esfuerzo en lo que diferencia a su negocio."
+
+  - id: m12-r03
+    dominio: 1
+    enunciado: "¿Cuál es un principio de diseño que se repite en el marco de buena arquitectura?"
+    opciones:
+      - "Tratar los servidores como desechables y reemplazarlos en vez de repararlos"
+      - "Concentrar todo en un solo servidor grande"
+      - "Hacer los cambios a mano para controlarlos mejor"
+      - "Evitar las colas entre componentes"
+    correctas: [0]
+    explicacion: "Diseñar para las fallas, desacoplar, implementar elasticidad, automatizar y tratar los servidores como desechables son principios que se repiten."
+
+  - id: m12-r04
+    dominio: 1
+    enunciado: "¿A qué pilar del marco de buena arquitectura corresponde pagar solo por lo que se necesita y medir la eficiencia del gasto?"
+    opciones:
+      - "Optimización de costos"
+      - "Fiabilidad"
+      - "Seguridad"
+      - "Excelencia operativa"
+    correctas: [0]
+    explicacion: "Optimización de costos trata de entregar el valor del negocio al menor precio posible."
+
+  - id: m12-r05
+    dominio: 1
+    enunciado: "Según el AWS Cloud Adoption Framework, ¿qué perspectiva se ocupa de construir una plataforma de nube escalable?"
+    opciones:
+      - "Plataforma"
+      - "Personas"
+      - "Negocio"
+      - "Gobernanza"
+    correctas: [0]
+    explicacion: "Plataforma es una de las perspectivas técnicas y habla a arquitectos e ingenieros."
+
+  - id: m12-r06
+    dominio: 1
+    enunciado: "Según el AWS Cloud Adoption Framework, ¿qué perspectiva cuida la confidencialidad, la integridad y la disponibilidad de los datos?"
+    opciones:
+      - "Seguridad"
+      - "Operaciones"
+      - "Personas"
+      - "Negocio"
+    correctas: [0]
+    explicacion: "La perspectiva de Seguridad se ocupa de proteger datos y cargas de trabajo."
+
+  - id: m12-r07
+    dominio: 1
+    enunciado: "Según el AWS Cloud Adoption Framework, ¿qué perspectiva busca que la inversión en nube produzca resultados de negocio?"
+    opciones:
+      - "Negocio"
+      - "Plataforma"
+      - "Operaciones"
+      - "Seguridad"
+    correctas: [0]
+    explicacion: "La perspectiva de Negocio habla a la dirección y a finanzas."
+
+  - id: m12-r08
+    dominio: 1
+    enunciado: "Una empresa traslada a AWS toda su plataforma de virtualización, sin cambiar cómo la opera. ¿Qué estrategia de migración aplica?"
+    opciones:
+      - "Reubicar"
+      - "Refactorizar"
+      - "Recomprar"
+      - "Retirar"
+    correctas: [0]
+    explicacion: "Reubicar mueve una plataforma completa a la nube sin cambiar su operación."
+
+  - id: m12-r09
+    dominio: 1
+    enunciado: "Una aplicación se dará de baja en un año y no conviene migrarla ahora. ¿Qué estrategia corresponde?"
+    opciones:
+      - "Retener"
+      - "Realojar"
+      - "Replataformar"
+      - "Refactorizar"
+    correctas: [0]
+    explicacion: "Retener es dejar la aplicación donde está por ahora."
+
+  - id: m12-r10
+    dominio: 1
+    enunciado: "Una empresa quiere seguir en un solo lugar el avance de la migración de cientos de aplicaciones. Según la guía del examen CLF-C02, ¿qué servicio corresponde?"
+    opciones:
+      - "AWS Migration Hub"
+      - "AWS Artifact"
+      - "AWS Budgets"
+      - "Amazon CloudWatch"
+    correctas: [0]
+    explicacion: "Migration Hub centraliza el seguimiento de una migración. AWS cerró Migration Hub a clientes nuevos en noviembre de 2025 y lo retira el 31 de marzo de 2027; las migraciones nuevas se hacen en AWS Transform."
+
+  - id: m12-r11
+    dominio: 1
+    enunciado: "Al lanzar una instancia de EC2 con Windows Server y licencia incluida, ¿cómo se paga la licencia?"
+    opciones:
+      - "Viene incluida en el precio por uso de la instancia"
+      - "Se compra por separado a Microsoft antes de lanzarla"
+      - "Es gratuita en AWS"
+      - "Se paga una vez al año con la factura del soporte"
+    correctas: [0]
+    explicacion: "Con licencia incluida, el precio del servicio ya trae la licencia y se paga por uso. La alternativa es traer la propia licencia."
+
+  - id: m12-r12
+    dominio: 1
+    enunciado: "¿Qué costo de un centro de datos propio deja de existir al usar AWS?"
+    opciones:
+      - "La renovación periódica del hardware"
+      - "El costo de desarrollar la aplicación"
+      - "Las licencias que la empresa decida traer"
+      - "La capacitación del equipo"
+    correctas: [0]
+    explicacion: "En AWS el cliente ya no compra ni renueva servidores. Desarrollo, capacitación y licencias propias siguen existiendo."
+
+  - id: m12-r13
+    dominio: 1
+    enunciado: "¿Qué dos características describen la escalabilidad horizontal? Elige dos."
+    opciones:
+      - "Agregar más instancias del mismo tamaño"
+      - "Repartir la carga entre varias máquinas"
+      - "Cambiar una instancia por otra más grande"
+      - "Aumentar la memoria del mismo servidor"
+      - "Detener las instancias por la noche"
+    correctas: [0, 1]
+    explicacion: "Escalar horizontalmente es agregar máquinas y repartir la carga. Cambiar a una máquina más grande es escalar verticalmente."
+
+  - id: m12-r14
+    dominio: 2
+    enunciado: "En el modelo de responsabilidad compartida, ¿qué significa que AWS es responsable de la seguridad de la nube?"
+    opciones:
+      - "Que protege la infraestructura que ejecuta los servicios: hardware, instalaciones y red"
+      - "Que configura los permisos de cada cliente"
+      - "Que cifra los datos de todas las aplicaciones"
+      - "Que revisa el código de los clientes"
+    correctas: [0]
+    explicacion: "AWS protege la nube en sí. Lo que el cliente pone en la nube, como datos, permisos y configuración, es su responsabilidad."
+
+  - id: m12-r15
+    dominio: 2
+    enunciado: "¿Quién es responsable de clasificar y proteger los datos que una empresa guarda en AWS?"
+    opciones:
+      - "El cliente"
+      - "AWS"
+      - "AWS y el cliente por partes iguales"
+      - "El socio de AWS que vendió el servicio"
+    correctas: [0]
+    explicacion: "Los datos siempre son responsabilidad del cliente, en cualquier servicio."
+
+  - id: m12-r16
+    dominio: 2
+    enunciado: "Una norma exige que las llaves de cifrado se guarden en un módulo de seguridad de hardware dedicado y controlado solo por el cliente. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS CloudHSM"
+      - "AWS KMS con llaves administradas por AWS"
+      - "AWS Secrets Manager"
+      - "AWS Certificate Manager"
+    correctas: [0]
+    explicacion: "CloudHSM entrega un módulo físico de uso exclusivo, donde solo el cliente controla las llaves."
+
+  - id: m12-r17
+    dominio: 2
+    enunciado: "¿Qué servicio puede revisar funciones de Lambda en busca de paquetes de software con vulnerabilidades conocidas?"
+    opciones:
+      - "Amazon Inspector"
+      - "Amazon GuardDuty"
+      - "AWS Shield"
+      - "Amazon Macie"
+    correctas: [0]
+    explicacion: "Inspector busca vulnerabilidades en instancias de EC2, imágenes de contenedores y funciones de Lambda."
+
+  - id: m12-r18
+    dominio: 2
+    enunciado: "¿Qué analiza Amazon GuardDuty para encontrar amenazas?"
+    opciones:
+      - "Registros de la cuenta y de la red, como los de CloudTrail y los flujos de la VPC"
+      - "El código fuente de las aplicaciones"
+      - "Las facturas de la cuenta"
+      - "Los documentos guardados en S3 en busca de datos personales"
+    correctas: [0]
+    explicacion: "GuardDuty analiza la actividad de la cuenta y de la red. Buscar datos personales en S3 es tarea de Macie."
+
+  - id: m12-r19
+    dominio: 2
+    enunciado: "Una política de control de servicios niega el uso de una región en una cuenta miembro de una organización. ¿Afecta al usuario raíz de esa cuenta?"
+    opciones:
+      - "Sí, la política limita a todos los usuarios de la cuenta, incluido el raíz"
+      - "No, el usuario raíz nunca tiene límites"
+      - "Solo si el usuario raíz tiene MFA"
+      - "Solo en la cuenta de administración"
+    correctas: [0]
+    explicacion: "Las SCP fijan el máximo permitido en las cuentas miembro, también para su usuario raíz."
+
+  - id: m12-r20
+    dominio: 2
+    enunciado: "Además de descargar informes de auditoría, ¿qué permite AWS Artifact?"
+    opciones:
+      - "Revisar y aceptar acuerdos con AWS"
+      - "Escanear instancias en busca de vulnerabilidades"
+      - "Crear llaves de cifrado"
+      - "Bloquear ataques DDoS"
+    correctas: [0]
+    explicacion: "Artifact entrega informes de cumplimiento de AWS y permite revisar y aceptar acuerdos con AWS."
+
+  - id: m12-r21
+    dominio: 2
+    enunciado: "¿Qué buenas prácticas de IAM corresponden al principio de mínimo privilegio? Elige dos."
+    opciones:
+      - "Dar a cada identidad solo los permisos que necesita para su tarea"
+      - "Quitar los permisos que no se han usado en meses"
+      - "Usar el usuario raíz para las tareas diarias"
+      - "Adjuntar AdministratorAccess a todos los desarrolladores"
+      - "Compartir una misma llave entre varios equipos"
+    correctas: [0, 1]
+    explicacion: "Mínimo privilegio es dar solo lo necesario y revisar periódicamente para quitar lo que sobra."

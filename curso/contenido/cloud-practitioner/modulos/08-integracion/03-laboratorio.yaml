@@ -1,0 +1,263 @@
+tipo: laboratorio
+titulo: "Laboratorio: mensajes, eventos y un flujo"
+minutos: 30
+introduccion: |
+  Vas a conectar un tema de SNS con una cola de SQS, enviar un evento por EventBridge hasta esa misma cola y ejecutar un flujo de Step Functions.
+
+  Trabaja como tu administrador, con `bash lab.sh como admin`, y haz todos los pasos en la misma terminal.
+introduccion_consola: |
+  Vas a conectar un tema de SNS con una cola de SQS, enviar un evento por EventBridge hasta esa misma cola y ejecutar un flujo de Step Functions.
+
+  En StackPort, trabaja con la conexión `admin`. En el laboratorio, la cuenta es siempre `000000000000` y la región `us-east-1`, así que los ARN de este laboratorio se pueden escribir de antemano.
+pasos:
+  - id: cola
+    titulo: Crea una cola
+    texto: |
+      ```bash
+      COLA=$(aws sqs create-queue --queue-name curso-pedidos --query QueueUrl --output text)
+      ARN_COLA=$(aws sqs get-queue-attributes --queue-url $COLA \
+        --attribute-names QueueArn --query Attributes.QueueArn --output text)
+      echo $COLA $ARN_COLA
+      ```
+
+      La cola tiene dos identificadores: una URL, que se usa para enviar y recibir, y un ARN, que se usa en permisos y suscripciones.
+    consola: |
+      En la consola de Floci, entra a **SQS**, presiona **Create queue**, escribe `curso-pedidos` en **Queue name** y confirma con **Create queue**.
+
+      La cola tiene dos identificadores: una URL, que se usa para enviar y recibir, y un ARN, que se usa en permisos y suscripciones. Pídele la URL en el API Explorer de StackPort:
+
+      ```explorador sqs GetQueueUrl
+      {
+        "QueueName": "curso-pedidos"
+      }
+      ```
+
+      Copia el `QueueUrl`. El ARN sigue un formato fijo: `arn:aws:sqs:us-east-1:000000000000:curso-pedidos`.
+    verificar:
+      servicio: sqs
+      operacion: get_queue_url
+      parametros:
+        QueueName: curso-pedidos
+      mostrar: QueueUrl
+    si_pasa: La cola existe.
+    si_falla: No encuentro la cola curso-pedidos.
+
+  - id: tema
+    titulo: Suscribe la cola a un tema
+    texto: |
+      Crea un tema de SNS y suscribe la cola:
+
+      ```bash
+      TEMA=$(aws sns create-topic --name curso-avisos --query TopicArn --output text)
+      aws sns subscribe --topic-arn $TEMA --protocol sqs --notification-endpoint $ARN_COLA
+      ```
+
+      Publica un mensaje en el tema y míralo llegar a la cola:
+
+      ```bash
+      aws sns publish --topic-arn $TEMA --message "Pedido 1001 recibido"
+
+      aws sqs receive-message --queue-url $COLA --visibility-timeout 0 \
+        --query "Messages[0].Body" --output text
+      ```
+
+      Quien publicó no sabe que existe la cola, y la cola no sabe quién publicó. Eso es desacoplar. El mensaje sigue en la cola porque leerlo no lo borra: un consumidor real lo eliminaría al terminar de procesarlo.
+    consola: |
+      En la consola de Floci, entra a **SNS**, presiona **Create topic**, escribe `curso-avisos` y confirma con **Create topic**. Suscribe la cola al tema en el API Explorer:
+
+      ```explorador sns Subscribe
+      {
+        "TopicArn": "arn:aws:sns:us-east-1:000000000000:curso-avisos",
+        "Protocol": "sqs",
+        "Endpoint": "arn:aws:sqs:us-east-1:000000000000:curso-pedidos"
+      }
+      ```
+
+      Publica un mensaje en el tema:
+
+      ```explorador sns Publish
+      {
+        "TopicArn": "arn:aws:sns:us-east-1:000000000000:curso-avisos",
+        "Message": "Pedido 1001 recibido"
+      }
+      ```
+
+      Y míralo llegar a la cola, con la URL que copiaste:
+
+      ```explorador sqs ReceiveMessage
+      {
+        "QueueUrl": "<URL de tu cola>",
+        "VisibilityTimeout": 0
+      }
+      ```
+
+      Quien publicó no sabe que existe la cola, y la cola no sabe quién publicó. Eso es desacoplar. El mensaje sigue en la cola porque leerlo no lo borra: un consumidor real lo eliminaría al terminar de procesarlo.
+    verificar:
+      - servicio: sns
+        operacion: list_subscriptions
+        esperar: "length(Subscriptions[?Protocol=='sqs' && ends_with(Endpoint, ':curso-pedidos') && ends_with(TopicArn, ':curso-avisos')]) > `0`"
+        si_falla: La cola curso-pedidos no está suscrita al tema curso-avisos.
+      - servicio: sqs
+        operacion: get_queue_url
+        parametros:
+          QueueName: curso-pedidos
+        guardar:
+          cola: QueueUrl
+      - servicio: sqs
+        operacion: get_queue_attributes
+        parametros:
+          QueueUrl: "{cola}"
+          AttributeNames: [ApproximateNumberOfMessages]
+        esperar: "to_number(Attributes.ApproximateNumberOfMessages) >= `1`"
+        mostrar: "join(' ', ['Mensajes en la cola:', Attributes.ApproximateNumberOfMessages])"
+        si_falla: La cola no tiene mensajes. Publica uno en el tema curso-avisos.
+    si_pasa: La suscripción existe y el mensaje llegó a la cola.
+
+  - id: evento
+    titulo: Enruta un evento con EventBridge
+    texto: |
+      Crea una regla que reconozca los eventos de pedidos creados y los envíe a la cola:
+
+      ```bash
+      aws events put-rule --name curso-pedidos-nuevos \
+        --event-pattern '{"source":["curso.tienda"],"detail-type":["PedidoCreado"]}'
+      aws events put-targets --rule curso-pedidos-nuevos --targets "Id=cola,Arn=$ARN_COLA"
+      ```
+
+      Emite un evento que calce con el patrón:
+
+      ```bash
+      aws events put-events --entries \
+        '[{"Source":"curso.tienda","DetailType":"PedidoCreado","Detail":"{\"pedido\":1002}"}]'
+
+      aws sqs get-queue-attributes --queue-url $COLA \
+        --attribute-names ApproximateNumberOfMessages
+      ```
+
+      La cola tiene ahora un mensaje más. Un evento con otro `source` no habría llegado.
+    consola: |
+      Crea una regla que reconozca los eventos de pedidos creados. El patrón va como texto dentro del JSON:
+
+      ```explorador events PutRule
+      {
+        "Name": "curso-pedidos-nuevos",
+        "EventPattern": "{\"source\": [\"curso.tienda\"], \"detail-type\": [\"PedidoCreado\"]}"
+      }
+      ```
+
+      Envía lo que calce a la cola:
+
+      ```explorador events PutTargets
+      {
+        "Rule": "curso-pedidos-nuevos",
+        "Targets": [{"Id": "cola", "Arn": "arn:aws:sqs:us-east-1:000000000000:curso-pedidos"}]
+      }
+      ```
+
+      Emite un evento que calce con el patrón:
+
+      ```explorador events PutEvents
+      {
+        "Entries": [{"Source": "curso.tienda", "DetailType": "PedidoCreado", "Detail": "{\"pedido\": 1002}"}]
+      }
+      ```
+
+      En StackPort, en **Resources**, luego **sqs**, la cola `curso-pedidos` muestra ahora un mensaje más. Un evento con otro `source` no habría llegado.
+    verificar:
+      servicio: events
+      operacion: list_targets_by_rule
+      parametros:
+        Rule: curso-pedidos-nuevos
+      esperar: "length(Targets[?ends_with(Arn, ':curso-pedidos')]) > `0`"
+      mostrar: "join(' ', ['Destino:', Targets[0].Arn])"
+    si_pasa: La regla envía los eventos a la cola.
+    si_falla: La regla curso-pedidos-nuevos no existe o no tiene la cola como destino.
+
+  - id: flujo
+    titulo: Ejecuta un flujo de trabajo
+    texto: |
+      Un flujo de Step Functions se describe en JSON. Este tiene dos pasos que no llaman a nada, para ver solo la mecánica:
+
+      ```bash
+      cat > /trabajo/flujo.json <<'FIN'
+      {
+        "Comment": "Flujo del curso",
+        "StartAt": "Validar",
+        "States": {
+          "Validar": { "Type": "Pass", "Result": { "valido": true }, "Next": "Confirmar" },
+          "Confirmar": { "Type": "Pass", "Result": "pedido confirmado", "End": true }
+        }
+      }
+      FIN
+      ```
+
+      El flujo necesita un rol, igual que una función Lambda:
+
+      ```bash
+      aws iam create-role --role-name curso-rol-flujos --assume-role-policy-document \
+        '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"states.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+
+      FLUJO=$(aws stepfunctions create-state-machine --name curso-flujo \
+        --definition file:///trabajo/flujo.json \
+        --role-arn arn:aws:iam::000000000000:role/curso-rol-flujos \
+        --query stateMachineArn --output text)
+
+      aws stepfunctions start-execution --state-machine-arn $FLUJO --input '{"pedido":1001}'
+      aws stepfunctions list-executions --state-machine-arn $FLUJO \
+        --query "executions[].[name,status]" --output table
+      ```
+    consola: |
+      Un flujo de Step Functions necesita un rol, igual que una función Lambda. En la consola de Floci, entra a **Identity** y presiona **Create**. En **Kind** elige `roles`, en **Name** escribe `curso-rol-flujos`, y en **Trust policy (JSON)** pega esta línea:
+
+      ```json
+      {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "states.amazonaws.com"}, "Action": "sts:AssumeRole"}]}
+      ```
+
+      El flujo se describe en JSON. Este tiene dos pasos que no llaman a nada, para ver solo la mecánica. En la consola de Floci, entra a **Step Functions**, presiona **Create state machine** y completa:
+
+      | Campo | Valor |
+      |---|---|
+      | State machine name | `curso-flujo` |
+      | Execution role ARN | `arn:aws:iam::000000000000:role/curso-rol-flujos` |
+
+      En **Definition** pega:
+
+      ```json
+      {
+        "Comment": "Flujo del curso",
+        "StartAt": "Validar",
+        "States": {
+          "Validar": { "Type": "Pass", "Result": { "valido": true }, "Next": "Confirmar" },
+          "Confirmar": { "Type": "Pass", "Result": "pedido confirmado", "End": true }
+        }
+      }
+      ```
+
+      Confirma con **Create state machine**. Ejecútalo en el API Explorer:
+
+      ```explorador stepfunctions StartExecution
+      {
+        "stateMachineArn": "arn:aws:states:us-east-1:000000000000:stateMachine:curso-flujo",
+        "input": "{\"pedido\": 1001}"
+      }
+      ```
+
+      En StackPort, en **Resources**, luego **stepfunctions**, abre `curso-flujo`: la ejecución aparece terminada con éxito.
+    verificar:
+      - servicio: stepfunctions
+        operacion: list_state_machines
+        esperar: "length(stateMachines[?name=='curso-flujo']) > `0`"
+        guardar:
+          flujo: "stateMachines[?name=='curso-flujo'].stateMachineArn | [0]"
+        si_falla: No encuentro la máquina de estados curso-flujo.
+      - servicio: stepfunctions
+        operacion: list_executions
+        parametros:
+          stateMachineArn: "{flujo}"
+          statusFilter: SUCCEEDED
+        esperar: "length(executions) > `0`"
+        mostrar: "join(' ', ['Ejecuciones terminadas con éxito:', to_string(length(executions))])"
+        si_falla: El flujo existe, pero todavía no tiene una ejecución terminada con éxito.
+    si_pasa: El flujo se ejecutó de principio a fin.
+cierre: |
+  Tres formas de comunicar componentes sin que se conozcan entre sí: una cola que guarda trabajo pendiente, un tema que reparte avisos y un bus que enruta eventos por su contenido. El flujo de Step Functions agrega el orden cuando un proceso tiene varios pasos.

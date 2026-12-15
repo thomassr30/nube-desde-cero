@@ -1,0 +1,241 @@
+tipo: laboratorio
+titulo: "Laboratorio: un servidor y una función"
+minutos: 30
+introduccion: |
+  Vas a lanzar una instancia de EC2, crear una función Lambda con su rol, invocarla y detener la instancia. Son las dos formas de cómputo que más aparecen en el examen.
+
+  Trabaja como tu administrador, con `bash lab.sh como admin`. La primera vez, Floci descarga las imágenes que necesita y puede tardar un par de minutos.
+introduccion_consola: |
+  Vas a lanzar una instancia de EC2, crear una función Lambda con su rol, invocarla y detener la instancia. Son las dos formas de cómputo que más aparecen en el examen.
+
+  En StackPort, trabaja con la conexión `admin`. La primera vez, Floci descarga las imágenes que necesita y puede tardar un par de minutos.
+pasos:
+  - id: instancia
+    titulo: Lanza una instancia
+    texto: |
+      Mira las imágenes disponibles y lanza una instancia con una etiqueta de nombre:
+
+      ```bash
+      aws ec2 describe-images --owners amazon --query "Images[].[ImageId,Name]" --output table
+
+      aws ec2 run-instances --image-id ami-alpine --instance-type t3.micro \
+        --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=curso-servidor}]'
+      ```
+
+      Usamos `ami-alpine` porque es la imagen más liviana del emulador. Espera a que esté en ejecución y consulta sus datos:
+
+      ```bash
+      INSTANCIA=$(aws ec2 describe-instances \
+        --filters Name=tag:Name,Values=curso-servidor Name=instance-state-name,Values=pending,running,stopping,stopped \
+        --query "Reservations[0].Instances[0].InstanceId" --output text)
+      aws ec2 wait instance-running --instance-ids $INSTANCIA
+      aws ec2 describe-instances --instance-ids $INSTANCIA \
+        --query "Reservations[0].Instances[0].[InstanceId,InstanceType,State.Name,Placement.AvailabilityZone]" \
+        --output table
+      ```
+    consola: |
+      En la consola de Floci, entra a **Compute** y presiona **Launch instance**. Completa:
+
+      | Campo | Valor |
+      |---|---|
+      | Instance name | `curso-servidor` |
+      | AMI | `alpine-linux-latest-x86_64` |
+      | Instance type | `t3.micro` |
+
+      Deja lo demás como está y confirma con **Launch instance**. Usamos Alpine porque es la imagen más liviana del emulador; el nombre de la instancia queda como su etiqueta `Name`.
+
+      La instancia aparece primero como `pending` y después como `running`. Haz clic en ella para ver su identificador, su tipo y la zona donde quedó.
+    verificar:
+      servicio: ec2
+      operacion: describe_instances
+      parametros:
+        Filters:
+          - Name: tag:Name
+            Values: [curso-servidor]
+          - Name: instance-state-name
+            Values: [running, stopped, stopping]
+      esperar: "length(Reservations) > `0`"
+      mostrar: "join(' ', ['Instancia', Reservations[0].Instances[0].InstanceId, 'de tipo', Reservations[0].Instances[0].InstanceType, 'en', Reservations[0].Instances[0].Placement.AvailabilityZone])"
+    si_pasa: La instancia curso-servidor existe.
+    si_falla: No encuentro una instancia con la etiqueta Name igual a curso-servidor.
+
+  - id: rol
+    titulo: Crea el rol de la función
+    texto: |
+      Una función Lambda actúa con un rol. La política de confianza dice que el servicio Lambda puede asumirlo:
+
+      ```bash
+      cat > /trabajo/confianza-lambda.json <<'FIN'
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": { "Service": "lambda.amazonaws.com" },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      }
+      FIN
+
+      aws iam create-role --role-name curso-rol-lambda \
+        --assume-role-policy-document file:///trabajo/confianza-lambda.json
+      aws iam attach-role-policy --role-name curso-rol-lambda \
+        --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      ```
+
+      La política adjunta solo permite escribir registros en CloudWatch. Es el mínimo que necesita cualquier función.
+    consola: |
+      Una función Lambda actúa con un rol. La política de confianza dice que el servicio Lambda puede asumirlo.
+
+      En la consola de Floci, entra a **Identity** y presiona **Create**. En **Kind** elige `roles`, en **Name** escribe `curso-rol-lambda`, y en **Trust policy (JSON)** pega esta línea:
+
+      ```json
+      {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}]}
+      ```
+
+      Adjúntale al rol la política básica de Lambda en el API Explorer de StackPort:
+
+      ```explorador iam AttachRolePolicy
+      {
+        "RoleName": "curso-rol-lambda",
+        "PolicyArn": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+      }
+      ```
+
+      Esa política solo permite escribir registros en CloudWatch. Es el mínimo que necesita cualquier función.
+    verificar:
+      servicio: iam
+      operacion: get_role
+      parametros:
+        RoleName: curso-rol-lambda
+      mostrar: Role.Arn
+    si_pasa: El rol existe.
+    si_falla: No encuentro el rol curso-rol-lambda.
+
+  - id: funcion
+    titulo: Crea la función
+    texto: |
+      El código ya está empaquetado en la carpeta de materiales. Míralo antes de subirlo:
+
+      ```bash
+      cat /materiales/saludo.py
+      ```
+
+      Crea la función a partir del archivo comprimido:
+
+      ```bash
+      aws lambda create-function --function-name curso-saludo \
+        --runtime python3.12 --handler saludo.handler \
+        --role arn:aws:iam::000000000000:role/curso-rol-lambda \
+        --zip-file fileb:///materiales/saludo.zip
+      ```
+
+      `--handler saludo.handler` le dice a Lambda qué ejecutar: la función `handler` del archivo `saludo.py`.
+
+      Una función recién creada parte en estado `Pending` mientras Lambda la prepara, y no se puede invocar hasta que pase a `Active`. Espera a que esté lista:
+
+      ```bash
+      aws lambda wait function-active-v2 --function-name curso-saludo
+      ```
+
+      El comando termina en silencio cuando la función está activa. En Floci es casi inmediato; en AWS real y en AWS Emulator puede tardar unos segundos.
+    consola: |
+      El código ya está empaquetado en la carpeta `curso/materiales` del laboratorio: `saludo.zip` contiene `saludo.py`. Ábrelo con cualquier editor para mirarlo antes de subirlo.
+
+      La consola de Floci todavía no permite subir el archivo de una función. Por eso se hace como es común en AWS: primero el paquete va a un bucket, y la función se crea desde ahí. En la consola de Floci, en **Storage**, crea el bucket `curso-codigo`, ábrelo, presiona **Upload** y sube `saludo.zip`.
+
+      Después crea la función en el API Explorer de StackPort:
+
+      ```explorador lambda CreateFunction
+      {
+        "FunctionName": "curso-saludo",
+        "Runtime": "python3.12",
+        "Handler": "saludo.handler",
+        "Role": "arn:aws:iam::000000000000:role/curso-rol-lambda",
+        "Code": {"S3Bucket": "curso-codigo", "S3Key": "saludo.zip"}
+      }
+      ```
+
+      `Handler` le dice a Lambda qué ejecutar: la función `handler` del archivo `saludo.py`.
+
+      Una función recién creada parte en estado `Pending` mientras Lambda la prepara, y no se puede invocar hasta que pase a `Active`. En StackPort, entra a **Resources**, luego a **lambda**, y abre `curso-saludo`: la pestaña **Configuration** muestra su estado. En Floci es casi inmediato; en AWS real y en AWS Emulator puede tardar unos segundos.
+    verificar:
+      servicio: lambda
+      operacion: get_function
+      parametros:
+        FunctionName: curso-saludo
+      esperar: "Configuration.Runtime == 'python3.12'"
+      mostrar: "join(' ', ['Función', Configuration.FunctionName, 'con', Configuration.Runtime])"
+    si_pasa: La función está creada.
+    si_falla: No encuentro la función curso-saludo.
+
+  - id: invocar
+    titulo: Invoca la función
+    texto: |
+      Envíale un evento y lee la respuesta:
+
+      ```bash
+      aws lambda invoke --function-name curso-saludo \
+        --cli-binary-format raw-in-base64-out \
+        --payload '{"nombre": "Thomas"}' /trabajo/respuesta.json
+      cat /trabajo/respuesta.json
+      ```
+
+      No lanzaste ningún servidor para ejecutar ese código. En AWS pagarías por esa invocación y por los milisegundos que duró.
+
+      El botón de verificar invoca la función desde el portal con otro nombre y revisa la respuesta.
+    consola: |
+      En StackPort, con `curso-saludo` abierta, presiona **Invoke** arriba a la derecha. En **Payload** escribe este evento y presiona **Invoke**:
+
+      ```json
+      {"nombre": "Thomas"}
+      ```
+
+      La respuesta aparece debajo: un mensaje que te saluda por tu nombre y el nombre de la función. No lanzaste ningún servidor para ejecutar ese código. En AWS pagarías por esa invocación y por los milisegundos que duró.
+
+      El botón de verificar invoca la función desde el portal con otro nombre y revisa la respuesta.
+    verificar:
+      servicio: lambda
+      operacion: invoke
+      parametros:
+        FunctionName: curso-saludo
+        Payload: '{"nombre": "portal"}'
+      esperar: "contains(Payload, 'hola portal')"
+      mostrar: Payload
+    si_pasa: La función respondió.
+    si_falla: La función curso-saludo no respondió con el saludo esperado.
+
+  - id: detener
+    titulo: Detén la instancia
+    texto: |
+      Lo que no se usa se apaga. Detén la instancia y espera a que termine:
+
+      ```bash
+      aws ec2 stop-instances --instance-ids $INSTANCIA
+      aws ec2 wait instance-stopped --instance-ids $INSTANCIA
+      aws ec2 describe-instances --instance-ids $INSTANCIA \
+        --query "Reservations[0].Instances[0].State.Name" --output text
+      ```
+
+      Si abriste otra terminal, vuelve a definir `INSTANCIA` con el comando del primer paso.
+
+      Detenida, la instancia no cobra cómputo, pero su disco sí se sigue pagando. Para dejar de pagar todo habría que terminarla con `terminate-instances`.
+    consola: |
+      Lo que no se usa se apaga. En la consola de Floci, entra a **Compute**, haz clic en `curso-servidor` y presiona **Stop**. Espera a que el estado pase a `stopped`.
+
+      Detenida, la instancia no cobra cómputo, pero su disco sí se sigue pagando. Para dejar de pagar todo habría que terminarla.
+    verificar:
+      servicio: ec2
+      operacion: describe_instances
+      parametros:
+        Filters:
+          - Name: tag:Name
+            Values: [curso-servidor]
+          - Name: instance-state-name
+            Values: [stopped]
+      esperar: "length(Reservations) > `0`"
+    si_pasa: La instancia está detenida.
+    si_falla: La instancia curso-servidor todavía no está en estado stopped.
+cierre: |
+  Usaste los dos extremos del cómputo en AWS. Con EC2 tuviste un servidor que existe aunque nadie lo use, y por eso lo detuviste. Con Lambda solo existió el código, y se ejecutó cuando lo llamaste.

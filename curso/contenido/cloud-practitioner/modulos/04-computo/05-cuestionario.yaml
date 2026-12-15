@@ -1,0 +1,133 @@
+tipo: cuestionario
+titulo: Cuestionario del módulo 4
+introduccion: Preguntas sobre EC2, escalado, Lambda y contenedores.
+preguntas:
+  - id: m04-q01
+    enunciado: Una empresa quiere ejecutar código cada vez que se sube una imagen a un bucket, sin administrar servidores y pagando solo por el tiempo de ejecución. ¿Qué servicio debería usar?
+    opciones: [Amazon EC2, AWS Lambda, Amazon Lightsail, AWS Outposts]
+    correctas: [1]
+    explicacion: Lambda ejecuta código por eventos sin servidores que administrar, y cobra por invocación y duración.
+
+  - id: m04-q02
+    enunciado: Un sitio web recibe diez veces más visitas durante las ofertas de fin de año. ¿Qué servicio agrega y quita instancias de EC2 automáticamente según la demanda?
+    opciones: [Elastic Load Balancing, Amazon EC2 Auto Scaling, AWS Batch, Amazon ECR]
+    correctas: [1]
+    explicacion: Auto Scaling ajusta la cantidad de instancias a la demanda y reemplaza las que fallan.
+
+  - id: m04-q03
+    enunciado: ¿Qué servicio distribuye el tráfico entrante entre varias instancias de EC2 ubicadas en distintas zonas de disponibilidad?
+    opciones: [Amazon Route 53, Elastic Load Balancing, AWS Lambda, Amazon EC2 Auto Scaling]
+    correctas: [1]
+    explicacion: Elastic Load Balancing reparte las peticiones entre los destinos sanos, lo que mejora la disponibilidad.
+
+  - id: m04-q04
+    enunciado: Un equipo quiere ejecutar contenedores sin aprovisionar ni administrar los servidores que los alojan. ¿Qué debería usar?
+    opciones: [AWS Fargate, Instancias de EC2 dedicadas, Amazon Lightsail, AWS Outposts]
+    correctas: [0]
+    explicacion: Fargate es el motor de cómputo sin servidores para contenedores, y funciona con ECS y EKS.
+
+  - id: m04-q05
+    enunciado: Una empresa ya usa Kubernetes en su centro de datos y quiere seguir usándolo en AWS como servicio administrado. ¿Qué servicio corresponde?
+    opciones: [Amazon ECS, Amazon EKS, AWS Elastic Beanstalk, AWS Batch]
+    correctas: [1]
+    explicacion: Amazon EKS es el servicio de Kubernetes administrado de AWS.
+
+  - id: m04-q06
+    enunciado: Un desarrollador quiere desplegar una aplicación web subiendo solo su código, y que AWS se encargue de los servidores, el balanceador y el escalado. ¿Qué servicio le conviene?
+    opciones: [AWS Elastic Beanstalk, Amazon EC2, AWS Fargate, Amazon ECR]
+    correctas: [0]
+    explicacion: Elastic Beanstalk aprovisiona y administra la infraestructura a partir del código de la aplicación.
+
+  - id: m04-q07
+    enunciado: ¿Qué es una AMI?
+    opciones:
+      - Un tipo de instancia optimizado para memoria
+      - Una imagen con el sistema operativo y el software a partir de la cual se lanza una instancia
+      - Un servicio de balanceo de carga
+      - Una política de permisos para instancias
+    correctas: [1]
+    explicacion: Una Amazon Machine Image es la plantilla de partida de una instancia.
+
+  - id: m04-q08
+    enunciado: Una carga de trabajo necesita procesar grandes conjuntos de datos completamente en memoria. ¿Qué familia de instancias de EC2 es la más adecuada?
+    opciones:
+      - Optimizada para cómputo
+      - Optimizada para memoria
+      - Optimizada para almacenamiento
+      - De uso general
+    correctas: [1]
+    explicacion: Las instancias optimizadas para memoria están pensadas para cargas que mantienen grandes volúmenes de datos en RAM.
+
+  - id: m04-q09
+    enunciado: ¿Qué ocurre con el cobro cuando se detiene, sin terminar, una instancia de EC2 respaldada por EBS?
+    opciones:
+      - Se sigue cobrando el cómputo igual que antes
+      - No se cobra el cómputo, pero sí el almacenamiento de sus volúmenes
+      - No se cobra nada
+      - Se cobra el doble mientras está detenida
+    correctas: [1]
+    explicacion: Al detener la instancia se deja de pagar cómputo, pero los volúmenes de EBS siguen existiendo y generan cobro.
+
+  - id: m04-q10
+    enunciado: En el modelo de responsabilidad compartida, ¿qué diferencia hay entre EC2 y Lambda respecto del sistema operativo?
+    opciones:
+      - En ambos el cliente aplica los parches
+      - En EC2 los aplica el cliente; en Lambda los aplica AWS
+      - En ambos los aplica AWS
+      - En Lambda los aplica el cliente; en EC2 los aplica AWS
+    correctas: [1]
+    explicacion: EC2 es infraestructura como servicio y el cliente administra el sistema operativo. En Lambda no hay sistema operativo a cargo del cliente.
+
+  - id: m04-q11
+    enunciado: Aumentar la capacidad de una aplicación agregando más instancias del mismo tamaño se conoce como escalado...
+    opciones: [vertical, horizontal, diagonal, manual]
+    correctas: [1]
+    explicacion: El escalado horizontal agrega instancias. El vertical reemplaza la instancia por una más grande.
+
+  - id: m04-q12
+    enunciado: Un emprendedor necesita un servidor virtual simple para un blog, con un precio mensual fijo y fácil de predecir. ¿Qué servicio le conviene?
+    opciones: [Amazon Lightsail, Amazon EKS, AWS Batch, AWS Lambda]
+    correctas: [0]
+    explicacion: Lightsail ofrece servidores virtuales simples con precio mensual fijo.
+
+  - id: m04-q13
+    enunciado: ¿Dónde se almacenan las imágenes de contenedores para usarlas con ECS o EKS?
+    opciones: [Amazon ECR, Amazon EBS, AWS Artifact, Amazon S3 Glacier]
+    correctas: [0]
+    explicacion: Amazon ECR es el registro de imágenes de contenedores de AWS.
+
+  - id: m04-q14
+    enunciado: Una empresa debe ejecutar ciertos servicios de AWS dentro de su propio centro de datos por requisitos de latencia. ¿Qué opción lo permite?
+    opciones: [AWS Outposts, Amazon Lightsail, AWS Fargate, Amazon CloudFront]
+    correctas: [0]
+    explicacion: Outposts lleva infraestructura y servicios de AWS a las instalaciones del cliente.
+
+  - id: m04-q15
+    enunciado: "Una aplicación web necesita repartir las peticiones según la ruta de la URL, por ejemplo /api a un grupo de servidores y /imagenes a otro. ¿Qué tipo de balanceador corresponde?"
+    opciones:
+      - "Balanceador de carga de aplicación"
+      - "Balanceador de carga de red"
+      - "Balanceador de carga de puerta de enlace"
+      - "Ninguno; se hace con Amazon Route 53"
+    correctas: [0]
+    explicacion: "El balanceador de aplicación trabaja con HTTP y HTTPS y puede decidir según la ruta o el dominio. El de red trabaja con TCP y UDP."
+
+  - id: m04-q16
+    enunciado: "Una instancia de un grupo de Auto Scaling deja de responder a las revisiones de estado. ¿Qué hace Auto Scaling?"
+    opciones:
+      - "La reemplaza por una instancia nueva para mantener la cantidad deseada"
+      - "Detiene todo el grupo"
+      - "Envía un correo y espera que alguien la repare"
+      - "Reduce la cantidad deseada a cero"
+    correctas: [0]
+    explicacion: "Auto Scaling mantiene la cantidad de instancias sanas: termina la que falla y lanza otra en su lugar."
+
+  - id: m04-q17
+    enunciado: "Un equipo necesita ejecutar en contenedores un proceso que dura varias horas, sin administrar servidores. ¿Qué opción corresponde?"
+    opciones:
+      - "Amazon ECS con AWS Fargate"
+      - "AWS Lambda"
+      - "Amazon SQS"
+      - "Amazon Lightsail"
+    correctas: [0]
+    explicacion: "Fargate ejecuta contenedores sin administrar servidores y sin límite de duración. Una función de Lambda dura como máximo 15 minutos."

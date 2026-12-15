@@ -1,0 +1,5 @@
+{
+  "Comment": "Maquina de estados minima del laboratorio",
+  "StartAt": "Inicio",
+  "States": { "Inicio": { "Type": "Pass", "Result": "listo", "End": true } }
+}

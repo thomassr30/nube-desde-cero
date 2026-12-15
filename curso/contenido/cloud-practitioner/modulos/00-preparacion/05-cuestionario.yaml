@@ -1,0 +1,58 @@
+tipo: cuestionario
+titulo: Cuestionario del módulo 0
+introduccion: Cinco preguntas para fijar lo básico antes de entrar a los dominios del examen.
+preguntas:
+  - id: m00-q01
+    dominio: 3
+    enunciado: Un equipo quiere automatizar con scripts la creación diaria de respaldos en AWS. ¿Qué método de acceso es el más adecuado?
+    opciones:
+      - La Consola de administración de AWS
+      - La AWS CLI
+      - La aplicación móvil de la consola de AWS
+      - AWS Artifact
+    correctas: [1]
+    explicacion: La CLI permite escribir comandos en scripts y repetirlos sin intervención. La consola web está pensada para trabajo manual, y AWS Artifact entrega informes de cumplimiento.
+
+  - id: m00-q02
+    dominio: 3
+    enunciado: Una aplicación escrita en Python necesita leer archivos de un bucket de S3. ¿Qué debería usar?
+    opciones:
+      - Un SDK de AWS
+      - La Consola de administración de AWS
+      - AWS Trusted Advisor
+      - Un plan de soporte Business
+    correctas: [0]
+    explicacion: Los SDK son bibliotecas para llamar a los servicios de AWS desde el código de una aplicación.
+
+  - id: m00-q03
+    dominio: 2
+    enunciado: ¿Cuál es una práctica recomendada para el usuario raíz de una cuenta de AWS?
+    opciones:
+      - Usarlo para las tareas de administración diarias
+      - Compartir sus credenciales con el equipo de operaciones
+      - Activarle MFA y usarlo solo para las tareas que lo exigen
+      - Crearle llaves de acceso para los scripts de despliegue
+    correctas: [2]
+    explicacion: El usuario raíz no se puede restringir, por eso se protege con MFA y se reserva para las pocas tareas que solo él puede hacer. El trabajo diario se hace con usuarios o roles de IAM.
+
+  - id: m00-q04
+    dominio: 0
+    enunciado: ¿Cuántas preguntas y cuánto tiempo tiene el examen Cloud Practitioner CLF-C02?
+    opciones:
+      - 50 preguntas en 60 minutos
+      - 65 preguntas en 90 minutos
+      - 65 preguntas en 130 minutos
+      - 75 preguntas en 180 minutos
+    correctas: [1]
+    explicacion: Son 65 preguntas en 90 minutos, y se aprueba con 700 puntos de 1000.
+
+  - id: m00-q05
+    dominio: 0
+    enunciado: ¿Qué dominio tiene más peso en el examen CLF-C02?
+    opciones:
+      - Conceptos de nube
+      - Seguridad y cumplimiento
+      - Tecnología y servicios de nube
+      - Facturación, precios y soporte
+    correctas: [2]
+    explicacion: Tecnología y servicios de nube pesa 34 %. Le siguen Seguridad y cumplimiento con 30 %, Conceptos de nube con 24 % y Facturación, precios y soporte con 12 %.

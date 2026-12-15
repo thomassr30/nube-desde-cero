@@ -1,0 +1,256 @@
+tipo: laboratorio
+titulo: "Laboratorio: cifrar, cerrar y auditar"
+minutos: 25
+introduccion: |
+  Vas a hacer cinco tareas que en el modelo de responsabilidad compartida le tocan al cliente: crear una llave de cifrado, cifrar un bucket con ella, cerrarlo al público, guardar un secreto y activar un registro de auditoría.
+
+  Trabaja en la terminal del laboratorio, que se abre con `bash lab.sh consola`.
+introduccion_consola: |
+  Vas a hacer cinco tareas que en el modelo de responsabilidad compartida le tocan al cliente: crear una llave de cifrado, cifrar un bucket con ella, cerrarlo al público, guardar un secreto y activar un registro de auditoría.
+
+  Usarás la consola de Floci para crear la llave, los buckets y el secreto, y el API Explorer de StackPort para las configuraciones que esa consola no tiene.
+pasos:
+  - id: llave
+    titulo: Crea una llave de cifrado
+    texto: |
+      Crea una llave administrada por el cliente en KMS y guarda su identificador:
+
+      ```bash
+      LLAVE=$(aws kms create-key --description "Datos del curso" \
+        --query KeyMetadata.KeyId --output text)
+      echo $LLAVE
+      ```
+
+      Los identificadores son difíciles de recordar. Un alias le da un nombre legible:
+
+      ```bash
+      aws kms create-alias --alias-name alias/curso-datos --target-key-id $LLAVE
+      aws kms describe-key --key-id alias/curso-datos \
+        --query "KeyMetadata.[KeyState,KeyManager]" --output text
+      ```
+
+      La respuesta `Enabled CUSTOMER` indica que la llave está activa y que la administras tú, no AWS.
+    consola: |
+      En la consola de Floci, entra a **KMS** en el menú de la izquierda y presiona **Create key**. En **Description** escribe `Datos del curso`, deja lo demás como está y confirma con **Create key**.
+
+      La llave aparece en la lista con un identificador largo, del tipo `1a2b3c4d-...`. Cópialo. Los identificadores son difíciles de recordar, así que dale un nombre legible con un alias. En el API Explorer de StackPort, reemplaza `<ID de tu llave>` por el que copiaste:
+
+      ```explorador kms CreateAlias
+      {
+        "AliasName": "alias/curso-datos",
+        "TargetKeyId": "<ID de tu llave>"
+      }
+      ```
+
+      Comprueba la llave usando el alias:
+
+      ```explorador kms DescribeKey
+      {
+        "KeyId": "alias/curso-datos"
+      }
+      ```
+
+      En la respuesta, `KeyState` es `Enabled` y `KeyManager` es `CUSTOMER`: la llave está activa y la administras tú, no AWS.
+    verificar:
+      servicio: kms
+      operacion: describe_key
+      parametros:
+        KeyId: alias/curso-datos
+      esperar: "KeyMetadata.KeyState == 'Enabled'"
+      mostrar: "join(' ', ['Llave', KeyMetadata.KeyId, 'administrada por', KeyMetadata.KeyManager])"
+    si_pasa: La llave existe y está activa.
+    si_falla: No encuentro una llave activa con el alias alias/curso-datos.
+
+  - id: cifrado
+    titulo: Cifra un bucket con tu llave
+    texto: |
+      Crea un bucket e indícale que cifre todo lo que reciba con tu llave:
+
+      ```bash
+      aws s3 mb s3://curso-privado
+
+      aws s3api put-bucket-encryption --bucket curso-privado \
+        --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms","KMSMasterKeyID":"alias/curso-datos"}}]}'
+      ```
+
+      Sube un archivo sin pedir cifrado y comprueba que quedó cifrado igual:
+
+      ```bash
+      echo "Informe confidencial" > /trabajo/informe.txt
+      aws s3 cp /trabajo/informe.txt s3://curso-privado/informe.txt
+      aws s3api head-object --bucket curso-privado --key informe.txt \
+        --query "[ServerSideEncryption,SSEKMSKeyId]" --output text
+      ```
+
+      Esto es cifrado en reposo del lado del servidor: tú decides la política y S3 la aplica a cada objeto.
+    consola: |
+      En la consola de Floci, en **Storage**, crea un bucket llamado `curso-privado`.
+
+      Después indícale que cifre todo lo que reciba con tu llave. En el API Explorer:
+
+      ```explorador s3 PutBucketEncryption
+      {
+        "Bucket": "curso-privado",
+        "ServerSideEncryptionConfiguration": {
+          "Rules": [
+            {"ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "aws:kms", "KMSMasterKeyID": "alias/curso-datos"}}
+          ]
+        }
+      }
+      ```
+
+      Crea en la carpeta `trabajo` un archivo de texto llamado `informe.txt` con la frase `Informe confidencial`. En la consola de Floci, abre `curso-privado`, presiona **Upload** y súbelo. No elegiste ningún cifrado al subirlo. Comprueba que quedó cifrado igual:
+
+      ```explorador s3 HeadObject
+      {
+        "Bucket": "curso-privado",
+        "Key": "informe.txt"
+      }
+      ```
+
+      La respuesta trae `ServerSideEncryption` igual a `aws:kms` y el identificador de tu llave. Esto es cifrado en reposo del lado del servidor: tú decides la política y S3 la aplica a cada objeto.
+    verificar:
+      - servicio: s3
+        operacion: get_bucket_encryption
+        parametros:
+          Bucket: curso-privado
+        esperar: "ServerSideEncryptionConfiguration.Rules[0].ApplyServerSideEncryptionByDefault.SSEAlgorithm == 'aws:kms'"
+        si_falla: El bucket curso-privado no existe o no tiene cifrado por defecto con KMS.
+      - servicio: s3
+        operacion: head_object
+        parametros:
+          Bucket: curso-privado
+          Key: informe.txt
+        esperar: "ServerSideEncryption == 'aws:kms'"
+        mostrar: "join(' ', ['informe.txt cifrado con', ServerSideEncryption, 'y la llave', SSEKMSKeyId])"
+        si_falla: No encuentro informe.txt cifrado con KMS dentro de curso-privado.
+    si_pasa: El bucket cifra por defecto y el objeto quedó cifrado.
+
+  - id: publico
+    titulo: Cierra el bucket al público
+    texto: |
+      El bloqueo de acceso público impide que una política o una lista de control mal escrita deje el bucket abierto a internet:
+
+      ```bash
+      aws s3api put-public-access-block --bucket curso-privado \
+        --public-access-block-configuration \
+        BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+
+      aws s3api get-public-access-block --bucket curso-privado
+      ```
+
+      En una cuenta real los buckets nuevos ya traen este bloqueo activado. Aquí lo activas a mano para ver las cuatro opciones que lo componen.
+    consola: |
+      El bloqueo de acceso público impide que una política o una lista de control mal escrita deje el bucket abierto a internet. Actívalo en el API Explorer:
+
+      ```explorador s3 PutPublicAccessBlock
+      {
+        "Bucket": "curso-privado",
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        }
+      }
+      ```
+
+      En una cuenta real los buckets nuevos ya traen este bloqueo activado. Aquí lo activas a mano para ver las cuatro opciones que lo componen.
+    verificar:
+      servicio: s3
+      operacion: get_public_access_block
+      parametros:
+        Bucket: curso-privado
+      esperar: "PublicAccessBlockConfiguration.BlockPublicAcls && PublicAccessBlockConfiguration.IgnorePublicAcls && PublicAccessBlockConfiguration.BlockPublicPolicy && PublicAccessBlockConfiguration.RestrictPublicBuckets"
+    si_pasa: Las cuatro opciones del bloqueo de acceso público están activas.
+    si_falla: El bucket curso-privado todavía no tiene las cuatro opciones del bloqueo activas.
+
+  - id: secreto
+    titulo: Guarda un secreto
+    texto: |
+      Una llave de API no debe quedar escrita en el código. Guárdala en Secrets Manager:
+
+      ```bash
+      aws secretsmanager create-secret --name curso/clave-api \
+        --secret-string "valor-de-ejemplo-123"
+      ```
+
+      Una aplicación la leería así, en el momento de usarla:
+
+      ```bash
+      aws secretsmanager get-secret-value --secret-id curso/clave-api \
+        --query SecretString --output text
+      ```
+    consola: |
+      Una llave de API no debe quedar escrita en el código. Guárdala en Secrets Manager.
+
+      En la consola de Floci, entra a **Secrets Manager** y presiona **Create secret**. Completa el formulario así y confirma con **Create**:
+
+      | Campo | Valor |
+      |---|---|
+      | Secret name | `curso/clave-api` |
+      | Secret value | `valor-de-ejemplo-123` |
+
+      Una aplicación leería el valor en el momento de usarlo, así:
+
+      ```explorador secretsmanager GetSecretValue
+      {
+        "SecretId": "curso/clave-api"
+      }
+      ```
+    verificar:
+      servicio: secretsmanager
+      operacion: describe_secret
+      parametros:
+        SecretId: curso/clave-api
+      mostrar: "join(' ', ['Secreto', Name])"
+    si_pasa: El secreto está guardado.
+    si_falla: No encuentro el secreto curso/clave-api.
+
+  - id: auditoria
+    titulo: Activa un registro de auditoría
+    texto: |
+      Un rastro de CloudTrail guarda en un bucket el registro de las llamadas a la API de la cuenta. Crea el bucket de destino, el rastro, y enciéndelo:
+
+      ```bash
+      aws s3 mb s3://curso-auditoria-registros
+      aws cloudtrail create-trail --name curso-auditoria \
+        --s3-bucket-name curso-auditoria-registros
+      aws cloudtrail start-logging --name curso-auditoria
+      aws cloudtrail get-trail-status --name curso-auditoria --query IsLogging
+      ```
+
+      En una cuenta real, el bucket necesita además una política que autorice a CloudTrail a escribir en él. AWS Emulator la exige igual que AWS; Floci no.
+    consola: |
+      Un rastro de CloudTrail guarda en un bucket el registro de las llamadas a la API de la cuenta.
+
+      En la consola de Floci, en **Storage**, crea el bucket de destino: `curso-auditoria-registros`. Después crea el rastro en el API Explorer:
+
+      ```explorador cloudtrail CreateTrail
+      {
+        "Name": "curso-auditoria",
+        "S3BucketName": "curso-auditoria-registros"
+      }
+      ```
+
+      Un rastro nuevo no registra nada hasta que lo enciendes:
+
+      ```explorador cloudtrail StartLogging
+      {
+        "Name": "curso-auditoria"
+      }
+      ```
+
+      En una cuenta real, el bucket necesita además una política que autorice a CloudTrail a escribir en él. AWS Emulator la exige igual que AWS; Floci no.
+    verificar:
+      servicio: cloudtrail
+      operacion: get_trail_status
+      parametros:
+        Name: curso-auditoria
+      esperar: "IsLogging == `true`"
+    si_pasa: El rastro curso-auditoria está registrando.
+    si_falla: El rastro curso-auditoria no existe o no está registrando. Revisa start-logging.
+cierre: |
+  Nada de lo que hiciste lo habría hecho AWS por ti: elegir la llave, cifrar, cerrar el acceso, guardar el secreto y activar la auditoría son decisiones del cliente. AWS puso los servicios y mantiene funcionando lo que hay debajo.
+
+  En el examen, esa separación es la respuesta a casi cualquier pregunta que empiece con «¿quién es responsable de…?».

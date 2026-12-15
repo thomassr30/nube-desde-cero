@@ -1,0 +1,461 @@
+tipo: laboratorio
+titulo: "Laboratorio: de la cuenta raíz al mínimo privilegio"
+minutos: 40
+introduccion: |
+  Vas a hacer lo que se hace en una cuenta nueva: fijar una política de contraseñas, crear un administrador y dejar de usar la cuenta raíz. Después crearás una usuaria con permisos acotados, comprobarás que IAM le niega lo que no tiene permitido, le escribirás una política propia y le darás un rol.
+
+  Empieza en la terminal de la cuenta raíz, con `bash lab.sh consola`. Floci exige los permisos de IAM, así que las denegaciones que veas son reales.
+introduccion_consola: |
+  Vas a hacer lo que se hace en una cuenta nueva: fijar una política de contraseñas, crear un administrador y dejar de usar la cuenta raíz. Después crearás una usuaria con permisos acotados, comprobarás que IAM le niega lo que no tiene permitido, le escribirás una política propia y le darás un rol.
+
+  En la consola, cambiar de usuario se hace con las **conexiones** de StackPort: cada conexión guarda las llaves de un usuario, y el selector de arriba a la derecha elige con cuál trabajas. Es lo mismo que iniciar sesión con otro usuario en la consola de AWS. Floci exige los permisos de IAM, así que las denegaciones que veas son reales.
+
+  ::: ojo
+  La consola de Floci trabaja siempre como la cuenta raíz del laboratorio y no tiene inicio de sesión. Aquí la usarás para crear usuarios y políticas. Todo lo que deba hacerse como `admin` o como `ana` se hace en StackPort, con su conexión.
+  :::
+pasos:
+  - id: contrasenas
+    titulo: Fija la política de contraseñas
+    texto: |
+      La política de contraseñas vale para todos los usuarios de la cuenta:
+
+      ```bash
+      aws iam update-account-password-policy --minimum-password-length 14 \
+        --require-symbols --require-numbers \
+        --require-uppercase-characters --require-lowercase-characters
+
+      aws iam get-account-password-policy
+      ```
+    consola: |
+      La política de contraseñas vale para todos los usuarios de la cuenta. En StackPort, con el selector en `floci`, ábrela en el API Explorer:
+
+      ```explorador iam UpdateAccountPasswordPolicy
+      {
+        "MinimumPasswordLength": 14,
+        "RequireSymbols": true,
+        "RequireNumbers": true,
+        "RequireUppercaseCharacters": true,
+        "RequireLowercaseCharacters": true
+      }
+      ```
+
+      Revisa cómo quedó:
+
+      ```explorador iam GetAccountPasswordPolicy
+      {}
+      ```
+    verificar:
+      servicio: iam
+      operacion: get_account_password_policy
+      esperar: "PasswordPolicy.MinimumPasswordLength >= `14`"
+      mostrar: "join(' ', ['Largo mínimo:', to_string(PasswordPolicy.MinimumPasswordLength)])"
+    si_pasa: La cuenta exige contraseñas de 14 caracteres o más.
+    si_falla: La política de contraseñas no existe o permite menos de 14 caracteres.
+
+  - id: administradores
+    titulo: Crea el grupo de administradores y tu usuario
+    texto: |
+      Los permisos van al grupo, no al usuario. Crea el grupo, adjúntale la política administrada `AdministratorAccess` y agrega un usuario:
+
+      ```bash
+      aws iam create-group --group-name administradores
+      aws iam attach-group-policy --group-name administradores \
+        --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+
+      aws iam create-user --user-name admin
+      aws iam add-user-to-group --user-name admin --group-name administradores
+      ```
+
+      El usuario `admin` no tiene ninguna política propia. Todo lo que puede hacer lo hereda del grupo.
+    consola: |
+      Los permisos van al grupo, no al usuario. Primero crea el usuario: en la consola de Floci, entra a **Identity** y presiona **Create**. En **Kind** elige `users`, en **Name** escribe `admin` y confirma con **Create**.
+
+      La consola de Floci no maneja grupos, así que el grupo se crea en el API Explorer de StackPort:
+
+      ```explorador iam CreateGroup
+      {
+        "GroupName": "administradores"
+      }
+      ```
+
+      Adjúntale la política administrada `AdministratorAccess`:
+
+      ```explorador iam AttachGroupPolicy
+      {
+        "GroupName": "administradores",
+        "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+      }
+      ```
+
+      Y agrega a `admin` al grupo:
+
+      ```explorador iam AddUserToGroup
+      {
+        "GroupName": "administradores",
+        "UserName": "admin"
+      }
+      ```
+
+      El usuario `admin` no tiene ninguna política propia. Todo lo que puede hacer lo hereda del grupo.
+    verificar:
+      - servicio: iam
+        operacion: get_group
+        parametros:
+          GroupName: administradores
+        esperar: "contains(Users[].UserName, 'admin')"
+        si_falla: No encuentro al usuario admin dentro del grupo administradores.
+      - servicio: iam
+        operacion: list_attached_group_policies
+        parametros:
+          GroupName: administradores
+        esperar: "contains(AttachedPolicies[].PolicyName, 'AdministratorAccess')"
+        si_falla: El grupo administradores no tiene adjunta la política AdministratorAccess.
+    si_pasa: El grupo administradores tiene la política y al usuario admin.
+
+  - id: perfil-admin
+    titulo: Deja de usar la cuenta raíz
+    texto: |
+      Para trabajar como `admin` desde la terminal necesitas una llave de acceso:
+
+      ```bash
+      aws iam create-access-key --user-name admin
+      ```
+
+      La respuesta trae `AccessKeyId` y `SecretAccessKey`. La llave secreta se muestra solo esta vez. Guárdalas en un perfil de AWS CLI:
+
+      ```bash
+      aws configure --profile admin
+      ```
+
+      Pega los dos valores cuando los pida, escribe `us-east-1` como región y `json` como formato. Luego sal con `exit` y vuelve a entrar, ahora como tu usuario:
+
+      ```bash
+      bash lab.sh como admin
+      ```
+
+      Comprueba quién eres:
+
+      ```bash
+      aws sts get-caller-identity --query Arn --output text
+      ```
+
+      El ARN ya no termina en `:root`. Desde aquí, todo el curso se hace con `bash lab.sh como admin`.
+    consola: |
+      Para trabajar como `admin` necesitas una llave de acceso:
+
+      ```explorador iam CreateAccessKey
+      {
+        "UserName": "admin"
+      }
+      ```
+
+      La respuesta trae `AccessKeyId` y `SecretAccessKey`. La llave secreta se muestra solo esta vez: cópiala ahora.
+
+      Agrega una conexión de StackPort con esas llaves. Entra a **Settings**, presiona **Add endpoint** y completa:
+
+      | Campo | Valor |
+      |---|---|
+      | Name | `admin` |
+      | Endpoint URL | `http://floci:4566` |
+      | Region | `us-east-1` |
+      | Authentication | `Static Credentials`, con tu `AccessKeyId` y tu `SecretAccessKey` |
+
+      Confirma con **Add endpoint**. Después, en el selector de arriba a la derecha, elige `admin` y comprueba quién eres:
+
+      ```explorador sts GetCallerIdentity
+      {}
+      ```
+
+      El `Arn` ya no termina en `:root`. Desde aquí, en StackPort trabaja siempre con la conexión `admin`.
+    verificar:
+      perfil: admin
+      servicio: sts
+      operacion: get_caller_identity
+      esperar: "ends_with(Arn, ':user/admin')"
+      mostrar: Arn
+    si_pasa: El perfil admin funciona y corresponde a tu usuario.
+    si_falla: El perfil admin no existe o sus llaves no corresponden al usuario admin.
+
+  - id: lectores
+    titulo: Crea una usuaria que solo puede leer
+    texto: |
+      Como `admin`, crea un grupo con permiso de solo lectura sobre S3 y una usuaria dentro:
+
+      ```bash
+      aws iam create-group --group-name lectores
+      aws iam attach-group-policy --group-name lectores \
+        --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+
+      aws iam create-user --user-name ana
+      aws iam add-user-to-group --user-name ana --group-name lectores
+      ```
+
+      Créale una llave y guárdala en el perfil `ana`, igual que hiciste con la tuya:
+
+      ```bash
+      aws iam create-access-key --user-name ana
+      aws configure --profile ana
+      ```
+    consola: |
+      Como `admin`, crea un grupo con permiso de solo lectura sobre S3:
+
+      ```explorador iam CreateGroup
+      {
+        "GroupName": "lectores"
+      }
+      ```
+
+      ```explorador iam AttachGroupPolicy
+      {
+        "GroupName": "lectores",
+        "PolicyArn": "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
+      }
+      ```
+
+      Crea a la usuaria `ana` en la consola de Floci, igual que hiciste con `admin`: **Identity**, **Create**, kind `users`, name `ana`. Luego agrégala al grupo y créale una llave:
+
+      ```explorador iam AddUserToGroup
+      {
+        "GroupName": "lectores",
+        "UserName": "ana"
+      }
+      ```
+
+      ```explorador iam CreateAccessKey
+      {
+        "UserName": "ana"
+      }
+      ```
+
+      Con esas llaves, agrega en **Settings** una conexión llamada `ana`, igual que la de `admin`: endpoint `http://floci:4566`, región `us-east-1` y `Static Credentials`.
+    verificar:
+      - servicio: iam
+        operacion: get_group
+        parametros:
+          GroupName: lectores
+        esperar: "contains(Users[].UserName, 'ana')"
+        si_falla: No encuentro a la usuaria ana dentro del grupo lectores.
+      - perfil: ana
+        servicio: sts
+        operacion: get_caller_identity
+        esperar: "ends_with(Arn, ':user/ana')"
+        mostrar: Arn
+        si_falla: El perfil ana no existe o sus llaves no corresponden a la usuaria ana.
+    si_pasa: La usuaria ana está en el grupo lectores y su perfil funciona.
+
+  - id: denegado
+    titulo: Comprueba que IAM le niega lo que no tiene
+    texto: |
+      Sin salir de tu terminal, ejecuta comandos como `ana` agregando `--profile ana`. Leer le está permitido:
+
+      ```bash
+      aws s3 ls --profile ana
+      ```
+
+      Crear un bucket no:
+
+      ```bash
+      aws s3 mb s3://curso-intento-de-ana --profile ana
+      ```
+
+      La respuesta es `AccessDenied`, con la explicación de AWS: ninguna política basada en identidad permite `s3:CreateBucket`. Es la denegación implícita.
+
+      El botón de verificar repite el intento con las llaves de `ana` y espera ese rechazo.
+    consola: |
+      En el selector de arriba a la derecha, elige la conexión `ana`. Ahora StackPort trabaja con sus llaves.
+
+      Entra a **Resources** y luego a **s3**. Leer le está permitido: ves la lista de buckets.
+
+      Crear un bucket no. Presiona **Create bucket** e intenta crear uno llamado `curso-intento-de-ana`. StackPort muestra el error `AccessDenied`, con la explicación de AWS: ninguna política basada en identidad permite `s3:CreateBucket`. Es la denegación implícita.
+
+      El botón de verificar repite el intento con las llaves de `ana` y espera ese rechazo. Cuando termines, vuelve el selector a `admin`.
+    verificar:
+      perfil: ana
+      servicio: s3
+      operacion: create_bucket
+      parametros:
+        Bucket: curso-intento-de-ana
+      esperar_error: AccessDenied
+    si_pasa: IAM le negó a ana la creación del bucket.
+    si_falla: La creación del bucket no fue rechazada como se esperaba.
+
+  - id: politica-propia
+    titulo: Escribe una política propia
+    texto: |
+      `ana` necesita subir archivos a un solo bucket. Créalo y escribe una política que permita exactamente eso:
+
+      ```bash
+      aws s3 mb s3://curso-entregas
+
+      cat > /trabajo/subir-entregas.json <<'FIN'
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "SubirEntregas",
+            "Effect": "Allow",
+            "Action": "s3:PutObject",
+            "Resource": "arn:aws:s3:::curso-entregas/*"
+          }
+        ]
+      }
+      FIN
+
+      aws iam create-policy --policy-name curso-subir-entregas \
+        --policy-document file:///trabajo/subir-entregas.json
+      aws iam attach-user-policy --user-name ana \
+        --policy-arn arn:aws:iam::000000000000:policy/curso-subir-entregas
+      ```
+
+      Prueba los límites de la política como `ana`:
+
+      ```bash
+      echo "Entrega 1" > /trabajo/entrega.txt
+      aws s3 cp /trabajo/entrega.txt s3://curso-entregas/entrega.txt --profile ana
+      aws s3 rm s3://curso-entregas/entrega.txt --profile ana
+      ```
+
+      Subir funciona. Borrar no, porque la política solo nombra `s3:PutObject`. Eso es mínimo privilegio.
+    consola: |
+      `ana` necesita subir archivos a un solo bucket. Con la conexión `admin`, entra a **Resources**, luego a **s3**, y crea el bucket `curso-entregas`.
+
+      Escribe una política que permita exactamente eso. En la consola de Floci, entra a **Identity** y presiona **Create**. En **Kind** elige `policies`, en **Name** escribe `curso-subir-entregas`, y en **Policy document (JSON)** pega esta línea:
+
+      ```json
+      {"Version": "2012-10-17", "Statement": [{"Sid": "SubirEntregas", "Effect": "Allow", "Action": "s3:PutObject", "Resource": "arn:aws:s3:::curso-entregas/*"}]}
+      ```
+
+      Adjúntala a `ana` en el API Explorer de StackPort, con la conexión `admin`:
+
+      ```explorador iam AttachUserPolicy
+      {
+        "UserName": "ana",
+        "PolicyArn": "arn:aws:iam::000000000000:policy/curso-subir-entregas"
+      }
+      ```
+
+      Prueba los límites de la política como `ana`. Crea en la carpeta `trabajo` un archivo `entrega.txt` con el texto `Entrega 1`. Cambia el selector a `ana`, abre `curso-entregas` en **Resources**, presiona **Upload** y súbelo. Funciona.
+
+      Ahora márcalo en la lista y presiona **Delete selected**. StackPort muestra `AccessDenied`: la política solo nombra `s3:PutObject`. Eso es mínimo privilegio.
+    verificar:
+      - perfil: ana
+        servicio: s3
+        operacion: put_object
+        parametros:
+          Bucket: curso-entregas
+          Key: verificacion-del-portal.txt
+          Body: Subido por el portal como ana
+        si_falla: Ana todavía no puede subir objetos a curso-entregas.
+      - perfil: ana
+        servicio: s3
+        operacion: delete_object
+        parametros:
+          Bucket: curso-entregas
+          Key: verificacion-del-portal.txt
+        esperar_error: AccessDenied
+        si_falla: Ana puede borrar objetos de curso-entregas, y la política no debía permitirlo.
+    si_pasa: Ana puede subir a curso-entregas y no puede borrar.
+
+  - id: rol
+    titulo: Dale un rol para una tarea puntual
+    texto: |
+      `ana` no puede ver los usuarios de la cuenta:
+
+      ```bash
+      aws iam list-users --profile ana
+      ```
+
+      En vez de darle ese permiso para siempre, crea un rol de auditoría que ella pueda asumir. La política de confianza dice quién puede asumirlo:
+
+      ```bash
+      cat > /trabajo/confianza-auditor.json <<'FIN'
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": { "AWS": "arn:aws:iam::000000000000:user/ana" },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      }
+      FIN
+
+      aws iam create-role --role-name curso-auditor \
+        --assume-role-policy-document file:///trabajo/confianza-auditor.json
+      aws iam attach-role-policy --role-name curso-auditor \
+        --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess
+      ```
+
+      Un perfil de AWS CLI puede asumir el rol automáticamente usando las llaves de `ana`:
+
+      ```bash
+      aws configure set role_arn arn:aws:iam::000000000000:role/curso-auditor --profile auditor
+      aws configure set source_profile ana --profile auditor
+      aws configure set region us-east-1 --profile auditor
+
+      aws sts get-caller-identity --query Arn --output text --profile auditor
+      aws iam list-users --query "Users[].UserName" --output text --profile auditor
+      ```
+
+      El ARN ahora dice `assumed-role/curso-auditor`. Las credenciales son temporales: las entregó STS y vencen solas.
+    consola: |
+      Con la conexión `ana`, intenta ver los usuarios de la cuenta:
+
+      ```explorador iam ListUsers
+      {}
+      ```
+
+      La respuesta es `AccessDenied`. En vez de darle ese permiso para siempre, crea un rol de auditoría que ella pueda asumir. La política de confianza dice quién puede asumirlo.
+
+      En la consola de Floci, entra a **Identity** y presiona **Create**. En **Kind** elige `roles`, en **Name** escribe `curso-auditor`, y en **Trust policy (JSON)** pega esta línea:
+
+      ```json
+      {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::000000000000:user/ana"}, "Action": "sts:AssumeRole"}]}
+      ```
+
+      Con la conexión `admin`, adjúntale al rol la política de solo lectura:
+
+      ```explorador iam AttachRolePolicy
+      {
+        "RoleName": "curso-auditor",
+        "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+      }
+      ```
+
+      Vuelve a la conexión `ana` y asume el rol:
+
+      ```explorador sts AssumeRole
+      {
+        "RoleArn": "arn:aws:iam::000000000000:role/curso-auditor",
+        "RoleSessionName": "ana-auditando"
+      }
+      ```
+
+      La respuesta trae credenciales temporales: una llave, una llave secreta y un `SessionToken`, con su fecha de vencimiento. `AssumedRoleUser` dice `assumed-role/curso-auditor`. Las entregó STS y vencen solas.
+
+      ::: real
+      En la consola de AWS esto se hace con **Switch role**, y la consola usa esas credenciales temporales por ti. StackPort no guarda credenciales temporales en sus conexiones; con comandos, el perfil `auditor` del laboratorio las usa de forma automática.
+      :::
+
+      Cuando termines, deja el selector en `admin`.
+    verificar:
+      - servicio: iam
+        operacion: list_attached_role_policies
+        parametros:
+          RoleName: curso-auditor
+        esperar: "contains(AttachedPolicies[].PolicyName, 'ReadOnlyAccess')"
+        si_falla: El rol curso-auditor no existe o no tiene adjunta la política ReadOnlyAccess.
+      - perfil: ana
+        servicio: sts
+        operacion: assume_role
+        parametros:
+          RoleArn: arn:aws:iam::000000000000:role/curso-auditor
+          RoleSessionName: verificacion-del-portal
+        mostrar: AssumedRoleUser.Arn
+        si_falla: Ana no puede asumir el rol curso-auditor. Revisa la política de confianza.
+    si_pasa: Ana puede asumir el rol y STS le entregó credenciales temporales.
+cierre: |
+  Recorriste el camino completo: de una cuenta raíz que puede todo, a un administrador con nombre propio, una usuaria con lo justo y un rol para lo excepcional.
+
+  Desde ahora entra al laboratorio con `bash lab.sh como admin`. La consola de la cuenta raíz queda para emergencias, como en una cuenta real.

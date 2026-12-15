@@ -1,0 +1,128 @@
+tipo: cuestionario
+titulo: Cuestionario del módulo 9
+introduccion: Preguntas sobre monitoreo, auditoría, operación y gobierno de varias cuentas.
+preguntas:
+  - id: m09-q01
+    enunciado: Un equipo quiere recibir un correo cuando el uso de CPU de sus instancias supere el 80 % durante cinco minutos. ¿Qué debería configurar?
+    opciones:
+      - Una alarma de Amazon CloudWatch con una acción hacia un tema de SNS
+      - Un rastro de AWS CloudTrail
+      - Una regla de AWS Config
+      - Un informe de AWS Artifact
+    correctas: [0]
+    explicacion: Las alarmas de CloudWatch vigilan métricas y pueden notificar a través de SNS.
+
+  - id: m09-q02
+    enunciado: ¿Qué servicio se usa para centralizar y consultar los registros que escriben las aplicaciones?
+    opciones: [Amazon CloudWatch Logs, AWS Trusted Advisor, AWS Organizations, Amazon Inspector]
+    correctas: [0]
+    explicacion: CloudWatch Logs almacena, busca y permite analizar registros de aplicaciones y servicios.
+
+  - id: m09-q03
+    enunciado: Una empresa tiene quince cuentas de AWS y quiere recibir una sola factura y sumar su consumo para obtener descuentos por volumen. ¿Qué debería usar?
+    opciones: [AWS Organizations, AWS Budgets, AWS Config, Amazon CloudWatch]
+    correctas: [0]
+    explicacion: La facturación consolidada de Organizations reúne el consumo de todas las cuentas en una factura.
+
+  - id: m09-q04
+    enunciado: Una empresa quiere crear un entorno de varias cuentas ya configurado según las buenas prácticas de AWS, con controles preventivos desde el inicio. ¿Qué servicio lo automatiza?
+    opciones: [AWS Control Tower, AWS Systems Manager, AWS Service Catalog, Amazon EventBridge]
+    correctas: [0]
+    explicacion: Control Tower configura y gobierna un entorno de varias cuentas sobre Organizations.
+
+  - id: m09-q05
+    enunciado: Un administrador necesita abrir una terminal en una instancia de EC2 sin abrir el puerto 22 ni administrar llaves SSH. ¿Qué puede usar?
+    opciones:
+      - Session Manager, de AWS Systems Manager
+      - Amazon Inspector
+      - AWS Direct Connect
+      - Un par de llaves compartido
+    correctas: [0]
+    explicacion: Session Manager entrega acceso a las instancias a través de Systems Manager, sin puertos de entrada abiertos.
+
+  - id: m09-q06
+    enunciado: ¿Qué servicio recomienda el tipo y tamaño de instancia más adecuado a partir del uso real de cada recurso?
+    opciones: [AWS Compute Optimizer, AWS Artifact, Amazon Macie, AWS CloudTrail]
+    correctas: [0]
+    explicacion: Compute Optimizer analiza las métricas de uso y sugiere el dimensionamiento correcto.
+
+  - id: m09-q07
+    enunciado: Una empresa quiere saber si un incidente de AWS está afectando a los recursos de su propia cuenta. ¿Dónde debería mirar?
+    opciones: [AWS Health Dashboard, AWS Config, Amazon CloudWatch Logs, AWS Service Catalog]
+    correctas: [0]
+    explicacion: La vista de la cuenta de AWS Health Dashboard muestra los eventos que afectan a los recursos propios.
+
+  - id: m09-q08
+    enunciado: Una empresa quiere que sus equipos solo puedan desplegar un conjunto de productos y arquitecturas aprobadas por el área de TI. ¿Qué servicio lo permite?
+    opciones: [AWS Service Catalog, AWS License Manager, AWS Trusted Advisor, Amazon EventBridge]
+    correctas: [0]
+    explicacion: Service Catalog publica un catálogo de productos aprobados que los equipos pueden lanzar.
+
+  - id: m09-q09
+    enunciado: ¿Qué servicio revisa la cuenta y entrega recomendaciones en categorías como optimización de costos, seguridad, rendimiento y tolerancia a fallas?
+    opciones: [AWS Trusted Advisor, Amazon GuardDuty, AWS Systems Manager, AWS X-Ray]
+    correctas: [0]
+    explicacion: Trusted Advisor compara la cuenta con buenas prácticas en esas categorías.
+
+  - id: m09-q10
+    enunciado: ¿Qué diferencia hay entre Amazon CloudWatch y AWS CloudTrail?
+    opciones:
+      - CloudWatch registra quién hizo cada llamada a la API; CloudTrail mide el rendimiento
+      - CloudWatch monitorea métricas y registros; CloudTrail registra las llamadas a la API
+      - Ambos hacen exactamente lo mismo
+      - CloudTrail solo funciona con Amazon S3
+    correctas: [1]
+    explicacion: CloudWatch observa el comportamiento de los recursos. CloudTrail audita la actividad de la cuenta.
+
+  - id: m09-q11
+    enunciado: Una empresa quiere aplicar parches de sistema operativo a cientos de instancias de EC2 de forma automática. ¿Qué servicio lo hace?
+    opciones: [AWS Systems Manager, AWS Shield, Amazon Route 53, AWS Budgets]
+    correctas: [0]
+    explicacion: Patch Manager, parte de Systems Manager, automatiza la aplicación de parches.
+
+  - id: m09-q12
+    enunciado: ¿Qué práctica ayuda a identificar a qué proyecto o equipo pertenece cada recurso de una cuenta?
+    opciones: [Etiquetar los recursos, Usar una sola región, Desactivar CloudTrail, Compartir el usuario raíz]
+    correctas: [0]
+    explicacion: Las etiquetas permiten agrupar, buscar y atribuir costos por proyecto, entorno o dueño.
+
+  - id: m09-q13
+    enunciado: "Un equipo necesita lanzar más instancias de las que permite el límite actual de su cuenta. ¿Qué servicio muestra ese límite y permite pedir un aumento?"
+    opciones:
+      - "Service Quotas"
+      - "AWS Budgets"
+      - "AWS Organizations"
+      - "AWS Config"
+    correctas: [0]
+    explicacion: "Service Quotas muestra las cuotas vigentes y su uso, y permite solicitar aumentos."
+
+  - id: m09-q14
+    enunciado: "¿Qué servicio puede evaluar de forma continua si los buckets de S3 tienen el versionado activado y marcar los que no cumplen?"
+    opciones:
+      - "AWS Config"
+      - "AWS CloudTrail"
+      - "Amazon CloudWatch"
+      - "Amazon Inspector"
+    correctas: [0]
+    explicacion: "AWS Config evalúa la configuración de los recursos contra reglas y marca los que no cumplen."
+
+  - id: m09-q15
+    enunciado: "Una empresa necesita controlar cuántas licencias de un software comercial usa en AWS y en su centro de datos, para no exceder lo contratado. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS License Manager"
+      - "AWS Artifact"
+      - "AWS Service Catalog"
+      - "AWS Marketplace"
+    correctas: [0]
+    explicacion: "License Manager registra las reglas de cada licencia y controla su uso en AWS y fuera de AWS."
+
+  - id: m09-q16
+    dominio: 2
+    enunciado: "Una cuenta central quiere compartir sus subredes de una VPC con las demás cuentas de su organización, sin duplicarlas. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS Resource Access Manager"
+      - "AWS Control Tower"
+      - "Amazon Route 53"
+      - "AWS Direct Connect"
+    correctas: [0]
+    explicacion: "AWS RAM comparte recursos como subredes o reglas de DNS entre cuentas de una organización."

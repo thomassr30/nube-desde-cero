@@ -1,0 +1,133 @@
+tipo: cuestionario
+titulo: "Cuestionario del módulo 6"
+introduccion: "Preguntas sobre RDS, Aurora, DynamoDB y las demás bases de datos de AWS."
+preguntas:
+  - id: m06-q01
+    enunciado: "Una empresa quiere usar MySQL sin encargarse de instalar el motor, aplicar parches ni programar respaldos. ¿Qué servicio le conviene?"
+    opciones:
+      - "Amazon RDS"
+      - "Amazon EC2"
+      - "Amazon S3"
+      - "AWS Lambda"
+    correctas: [0]
+    explicacion: "RDS es el servicio de bases de datos relacionales administradas. AWS se encarga del motor, los parches y los respaldos."
+
+  - id: m06-q02
+    enunciado: "Una base de datos de RDS debe seguir disponible aunque falle la zona de disponibilidad donde corre. ¿Qué función se activa?"
+    opciones:
+      - "Réplicas de lectura"
+      - "Despliegue Multi-AZ"
+      - "Instantáneas manuales"
+      - "Modo bajo demanda"
+    correctas: [1]
+    explicacion: "Multi-AZ mantiene una copia sincronizada en otra zona y conmuta a ella automáticamente ante una falla."
+
+  - id: m06-q03
+    enunciado: "Una aplicación con muchas consultas de lectura está saturando su base de datos de RDS. ¿Qué función ayuda a repartir esa carga?"
+    opciones:
+      - "Despliegue Multi-AZ"
+      - "Réplicas de lectura"
+      - "AWS Backup"
+      - "Cifrado en reposo"
+    correctas: [1]
+    explicacion: "Las réplicas de lectura reciben consultas de solo lectura y alivian a la instancia principal."
+
+  - id: m06-q04
+    enunciado: "¿Qué servicio es una base de datos NoSQL de clave y valor, sin servidores, con latencia de milisegundos a cualquier escala?"
+    opciones:
+      - "Amazon Aurora"
+      - "Amazon DynamoDB"
+      - "Amazon Redshift"
+      - "Amazon RDS"
+    correctas: [1]
+    explicacion: "DynamoDB es la base de datos NoSQL administrada y sin servidores de AWS."
+
+  - id: m06-q05
+    enunciado: "Una empresa necesita analizar varios años de datos de ventas con consultas SQL complejas sobre un volumen muy grande. ¿Qué servicio está pensado para eso?"
+    opciones:
+      - "Amazon DynamoDB"
+      - "Amazon ElastiCache"
+      - "Amazon Redshift"
+      - "Amazon Neptune"
+    correctas: [2]
+    explicacion: "Redshift es un almacén de datos orientado a análisis sobre grandes volúmenes."
+
+  - id: m06-q06
+    enunciado: "Una aplicación web quiere reducir la carga de su base de datos guardando en memoria los resultados de las consultas más frecuentes. ¿Qué servicio debería usar?"
+    opciones:
+      - "Amazon ElastiCache"
+      - "Amazon Redshift"
+      - "AWS DMS"
+      - "Amazon EFS"
+    correctas: [0]
+    explicacion: "ElastiCache entrega cachés en memoria compatibles con Redis y Memcached."
+
+  - id: m06-q07
+    enunciado: "¿Qué describe mejor a Amazon Aurora?"
+    opciones:
+      - "Una base de datos de grafos"
+      - "Un motor relacional de AWS compatible con MySQL y PostgreSQL"
+      - "Un almacén de datos para análisis"
+      - "Una caché en memoria"
+    correctas: [1]
+    explicacion: "Aurora es un motor relacional propio de AWS, compatible con MySQL y PostgreSQL, con mayor rendimiento y disponibilidad."
+
+  - id: m06-q08
+    enunciado: "Una empresa quiere mover su base de datos Oracle local a AWS con la menor interrupción posible. ¿Qué servicio ayuda en la migración?"
+    opciones:
+      - "AWS Database Migration Service"
+      - "AWS Snowball"
+      - "Amazon Macie"
+      - "AWS Storage Gateway"
+    correctas: [0]
+    explicacion: "DMS migra bases de datos hacia AWS mientras la de origen sigue operando."
+
+  - id: m06-q09
+    enunciado: "Una red social necesita almacenar y consultar relaciones muy conectadas entre usuarios, como «amigos de amigos». ¿Qué base de datos es la más adecuada?"
+    opciones:
+      - "Amazon Neptune"
+      - "Amazon Redshift"
+      - "Amazon RDS"
+      - "Amazon Timestream"
+    correctas: [0]
+    explicacion: "Neptune es una base de datos de grafos, pensada para datos con muchas relaciones."
+
+  - id: m06-q10
+    enunciado: "Al usar Amazon RDS, ¿qué decisión le corresponde al cliente?"
+    opciones:
+      - "Activar el cifrado de la base de datos y el despliegue Multi-AZ"
+      - "Reemplazar el hardware defectuoso"
+      - "Aplicar los parches del sistema operativo del servidor"
+      - "Proteger físicamente el centro de datos"
+    correctas: [0]
+    explicacion: "AWS opera la infraestructura, el sistema operativo y el motor. El cliente decide cómo configurar el servicio: cifrado, Multi-AZ, respaldos y quién accede a los datos."
+
+  - id: m06-q11
+    enunciado: "Una empresa quiere una base de datos compatible con MongoDB, administrada por AWS. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon DocumentDB"
+      - "Amazon Keyspaces"
+      - "Amazon Neptune"
+      - "Amazon Aurora"
+    correctas: [0]
+    explicacion: "DocumentDB es una base de datos de documentos compatible con MongoDB."
+
+  - id: m06-q12
+    enunciado: "¿Qué función de DynamoDB replica una tabla entre varias regiones para que usuarios de distintos continentes lean y escriban con baja latencia?"
+    opciones:
+      - "Tablas globales"
+      - "Réplicas de lectura"
+      - "Multi-AZ"
+      - "Reglas de ciclo de vida"
+    correctas: [0]
+    explicacion: "Las tablas globales de DynamoDB replican los datos entre regiones."
+
+  - id: m06-q13
+    enunciado: "¿Cuál es una ventaja de usar Amazon RDS en lugar de instalar la base de datos en una instancia de EC2?"
+    opciones:
+      - "Se obtiene acceso de administrador al sistema operativo"
+      - "AWS automatiza respaldos, parches y recuperación ante fallas"
+      - "No se paga por el almacenamiento"
+      - "Se puede instalar cualquier motor que no esté en la lista de RDS"
+    correctas: [1]
+    explicacion: "El valor de un servicio administrado es que AWS asume las tareas operativas. A cambio, el cliente tiene menos control sobre el sistema operativo."

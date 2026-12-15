@@ -1,0 +1,153 @@
+tipo: cuestionario
+titulo: "Cuestionario del módulo 5"
+introduccion: "Preguntas sobre S3 y sus clases, EBS, EFS y respaldos."
+preguntas:
+  - id: m05-q01
+    enunciado: "Una empresa debe conservar registros durante diez años por una norma, casi nunca los consulta y acepta que recuperarlos tarde horas. ¿Qué clase de S3 tiene el menor costo?"
+    opciones:
+      - "S3 Standard"
+      - "S3 Standard-IA"
+      - "S3 Glacier Deep Archive"
+      - "S3 One Zone-IA"
+    correctas: [2]
+    explicacion: "Glacier Deep Archive es la clase más barata y está pensada para retención de largo plazo con recuperación en horas."
+
+  - id: m05-q02
+    enunciado: "Una aplicación guarda archivos cuyo patrón de acceso es impredecible. ¿Qué clase de S3 optimiza el costo automáticamente sin afectar el rendimiento?"
+    opciones:
+      - "S3 Intelligent-Tiering"
+      - "S3 Glacier Flexible Retrieval"
+      - "S3 One Zone-IA"
+      - "S3 Standard"
+    correctas: [0]
+    explicacion: "Intelligent-Tiering mueve cada objeto entre niveles según su uso real."
+
+  - id: m05-q03
+    enunciado: "¿Qué función de S3 protege contra el borrado o la sobrescritura accidental de objetos?"
+    opciones:
+      - "Reglas de ciclo de vida"
+      - "Versionado"
+      - "Alojamiento de sitios estáticos"
+      - "Intelligent-Tiering"
+    correctas: [1]
+    explicacion: "Con el versionado activo, S3 conserva las versiones anteriores y permite recuperarlas."
+
+  - id: m05-q04
+    enunciado: "Una empresa quiere que los objetos de un bucket pasen a una clase más barata a los 90 días y se eliminen al año, sin intervención manual. ¿Qué debería configurar?"
+    opciones:
+      - "Una regla de ciclo de vida"
+      - "El versionado"
+      - "Una instantánea de EBS"
+      - "AWS Storage Gateway"
+    correctas: [0]
+    explicacion: "Las reglas de ciclo de vida mueven o eliminan objetos según su antigüedad."
+
+  - id: m05-q05
+    enunciado: "¿Qué servicio entrega almacenamiento de bloques persistente para una instancia de EC2?"
+    opciones:
+      - "Amazon S3"
+      - "Amazon EBS"
+      - "Amazon EFS"
+      - "AWS Snowball"
+    correctas: [1]
+    explicacion: "EBS entrega volúmenes que se conectan a una instancia y conservan los datos aunque esta se detenga."
+
+  - id: m05-q06
+    enunciado: "Varias instancias Linux ubicadas en distintas zonas de disponibilidad necesitan leer y escribir en el mismo sistema de archivos al mismo tiempo. ¿Qué servicio conviene?"
+    opciones:
+      - "Amazon EBS"
+      - "Amazon EFS"
+      - "Amazon S3 Glacier"
+      - "Almacén de instancias"
+    correctas: [1]
+    explicacion: "EFS es un sistema de archivos compartido que muchas instancias montan a la vez desde varias zonas."
+
+  - id: m05-q07
+    enunciado: "¿Qué ocurre con los datos de un almacén de instancias cuando la instancia se detiene?"
+    opciones:
+      - "Se conservan indefinidamente"
+      - "Se copian automáticamente a S3"
+      - "Se pierden"
+      - "Se mueven a un volumen de EBS"
+    correctas: [2]
+    explicacion: "El almacén de instancias es temporal. Sus datos se pierden cuando la instancia se detiene o termina."
+
+  - id: m05-q08
+    enunciado: "¿Cómo se respalda un volumen de EBS?"
+    opciones:
+      - "Con una instantánea"
+      - "Con una regla de ciclo de vida"
+      - "Con una réplica de lectura"
+      - "Con una AMI de solo lectura"
+    correctas: [0]
+    explicacion: "Una instantánea es una copia incremental del volumen en un momento dado, guardada en S3."
+
+  - id: m05-q09
+    enunciado: "Una empresa necesita transferir 80 terabytes desde su centro de datos a AWS y su conexión a internet es lenta. Según la guía del examen CLF-C02, ¿qué opción es la más adecuada?"
+    opciones:
+      - "Familia AWS Snow"
+      - "Amazon EFS"
+      - "Reglas de ciclo de vida de S3"
+      - "Amazon EBS"
+    correctas: [0]
+    explicacion: "Los dispositivos de la familia Snow mueven físicamente grandes volúmenes de datos cuando la red no es viable. AWS ya no ofrece dispositivos Snow a clientes nuevos; hoy recomienda AWS DataSync para transferir por red y AWS Data Transfer Terminal para llevar discos físicamente."
+
+  - id: m05-q10
+    enunciado: "¿Qué servicio permite que las aplicaciones de un centro de datos usen almacenamiento de AWS como si fuera local?"
+    opciones:
+      - "AWS Storage Gateway"
+      - "Amazon ECR"
+      - "AWS Backup"
+      - "Amazon Lightsail"
+    correctas: [0]
+    explicacion: "Storage Gateway es el servicio de almacenamiento híbrido que conecta entornos locales con el almacenamiento de AWS."
+
+  - id: m05-q11
+    enunciado: "¿Qué servicio centraliza y automatiza los respaldos de servicios como EBS, RDS, DynamoDB y EFS?"
+    opciones:
+      - "AWS Backup"
+      - "AWS Config"
+      - "Amazon Macie"
+      - "AWS DataSync"
+    correctas: [0]
+    explicacion: "AWS Backup administra planes de respaldo y retención para varios servicios desde un solo lugar."
+
+  - id: m05-q12
+    enunciado: "¿Qué característica comparten todas las clases de almacenamiento de S3 que guardan los datos en varias zonas?"
+    opciones:
+      - "El mismo precio por gigabyte"
+      - "El mismo tiempo de recuperación"
+      - "Una durabilidad diseñada de once nueves"
+      - "Un cargo por cada GB que se recupera"
+    correctas: [2]
+    explicacion: "La durabilidad de diseño es la misma. Lo que cambia entre clases es el costo de guardar, el costo de recuperar los datos y la rapidez de acceso; solo algunas clases cobran por cada GB recuperado."
+
+  - id: m05-q13
+    enunciado: "Una empresa quiere publicar un sitio web formado solo por archivos HTML, CSS e imágenes, al menor costo y sin servidores. ¿Qué servicio puede alojarlo?"
+    opciones:
+      - "Amazon S3"
+      - "Amazon EBS"
+      - "Amazon EFS"
+      - "AWS Storage Gateway"
+    correctas: [0]
+    explicacion: "S3 puede servir sitios estáticos directamente desde un bucket."
+
+  - id: m05-q14
+    enunciado: "Un equipo necesita una carpeta compartida de Windows administrada por AWS. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon FSx para Windows File Server"
+      - "Amazon EFS"
+      - "Amazon EBS"
+      - "S3 Standard-IA"
+    correctas: [0]
+    explicacion: "FSx para Windows File Server entrega recursos compartidos de Windows administrados. EFS es para Linux."
+
+  - id: m05-q15
+    enunciado: "Una empresa necesita que, si su centro de datos completo deja de funcionar, sus servidores críticos vuelvan a operar en AWS en pocos minutos. ¿Qué servicio está pensado para eso?"
+    opciones:
+      - "AWS Elastic Disaster Recovery"
+      - "AWS Backup"
+      - "Amazon S3 Glacier Deep Archive"
+      - "AWS Storage Gateway"
+    correctas: [0]
+    explicacion: "Elastic Disaster Recovery replica los servidores de forma continua y los levanta en AWS cuando el sitio original falla. Backup sirve para recuperar datos, no para volver a operar en minutos."

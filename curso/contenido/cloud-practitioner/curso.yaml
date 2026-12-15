@@ -1,0 +1,93 @@
+titulo: AWS Certified Cloud Practitioner
+titulo_corto: Cloud Practitioner
+resumen: Los fundamentos de la nube y de los servicios de AWS, con lecciones, laboratorios, cuestionarios y un simulacro del examen CLF-C02.
+examen:
+  nombre: AWS Certified Cloud Practitioner
+  codigo: CLF-C02
+  preguntas: 65
+  minutos: 90
+  aprobacion: 700 de 1000
+  aprobacion_puntaje: 700
+  no_puntuadas: 15
+
+dominios:
+  - id: 1
+    nombre: Conceptos de nube
+    peso: 24
+  - id: 2
+    nombre: Seguridad y cumplimiento
+    peso: 30
+  - id: 3
+    nombre: Tecnología y servicios de nube
+    peso: 34
+  - id: 4
+    nombre: Facturación, precios y soporte
+    peso: 12
+
+# Cada módulo con una carpeta en modulos/<id> queda disponible en el portal.
+modulos:
+  - id: 00-preparacion
+    numero: 0
+    titulo: Preparación del laboratorio
+    dominio: 0
+    resumen: Cómo funciona el laboratorio, la terminal con AWS CLI y la consola web.
+  - id: 01-conceptos-de-nube
+    numero: 1
+    titulo: Conceptos de nube
+    dominio: 1
+    resumen: Qué es la nube, sus ventajas, la infraestructura global, el marco de buena arquitectura, la migración y la economía de la nube.
+  - id: 02-responsabilidad-compartida
+    numero: 2
+    titulo: Responsabilidad compartida y cumplimiento
+    dominio: 2
+    resumen: Qué protege AWS, qué proteges tú y cómo se demuestra el cumplimiento.
+  - id: 03-iam
+    numero: 3
+    titulo: Identidad y acceso con IAM
+    dominio: 2
+    resumen: Usuarios, grupos, roles y políticas, desde la cuenta raíz hasta el mínimo privilegio.
+  - id: 04-computo
+    numero: 4
+    titulo: Cómputo
+    dominio: 3
+    resumen: EC2, Lambda, contenedores y escalado automático.
+  - id: 05-almacenamiento
+    numero: 5
+    titulo: Almacenamiento
+    dominio: 3
+    resumen: S3 y sus clases, EBS, EFS y respaldos.
+  - id: 06-bases-de-datos
+    numero: 6
+    titulo: Bases de datos
+    dominio: 3
+    resumen: RDS, Aurora, DynamoDB y cuándo conviene cada una.
+  - id: 07-redes
+    numero: 7
+    titulo: Redes y entrega de contenido
+    dominio: 3
+    resumen: VPC, subredes, grupos de seguridad, Route 53 y CloudFront.
+  - id: 08-integracion
+    numero: 8
+    titulo: Integración de aplicaciones
+    dominio: 3
+    resumen: SQS, SNS, EventBridge y Step Functions.
+  - id: 09-monitoreo-y-gobierno
+    numero: 9
+    titulo: Monitoreo, auditoría y gobierno
+    dominio: 3
+    resumen: CloudWatch, CloudTrail, Config y Organizations.
+  - id: 10-infraestructura-como-codigo
+    numero: 10
+    titulo: Infraestructura como código
+    dominio: 3
+    resumen: CloudFormation, Terraform y los SDK.
+  - id: 11-facturacion-y-soporte
+    numero: 11
+    titulo: Facturación, precios y soporte
+    dominio: 4
+    resumen: Modelos de precio, herramientas de costos y planes de soporte.
+  - id: 12-proyecto-integrador
+    numero: 12
+    titulo: Proyecto integrador
+    dominio: 0
+    resumen: Una aplicación completa sobre el laboratorio, de la arquitectura al despliegue.

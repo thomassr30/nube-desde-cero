@@ -1,0 +1,246 @@
+tipo: cuestionario
+titulo: "Cuestionario de repaso"
+introduccion: "Preguntas de repaso sobre conceptos de nube y sobre la arquitectura que acabas de construir. El orden de las opciones cambia en cada intento."
+preguntas:
+  - id: m12-q01
+    dominio: 1
+    enunciado: "Una empresa lanza su aplicación en tres continentes en una misma tarde, sin firmar contratos con centros de datos locales. ¿Qué ventaja de la nube describe esto?"
+    opciones:
+      - "Dejar de adivinar la capacidad"
+      - "Alcance global en minutos"
+      - "Cambiar gasto de capital por gasto variable"
+      - "Economías de escala"
+    correctas: [1]
+    explicacion: "Desplegar en varias regiones del mundo en minutos es la ventaja de alcance global."
+
+  - id: m12-q02
+    dominio: 1
+    enunciado: "Un equipo crea entornos de prueba en minutos, experimenta y los elimina cuando termina. ¿Qué beneficio de la nube aprovecha?"
+    opciones:
+      - "Tolerancia a fallos"
+      - "Alta disponibilidad"
+      - "Agilidad"
+      - "Facturación consolidada"
+    correctas: [2]
+    explicacion: "La agilidad es poder probar y cambiar rápido porque los recursos se obtienen en minutos."
+
+  - id: m12-q03
+    dominio: 1
+    enunciado: "¿Qué diferencia a la tolerancia a fallos de la alta disponibilidad?"
+    opciones:
+      - "La tolerancia a fallos mantiene el servicio sin degradación cuando algo falla"
+      - "La alta disponibilidad exige usar una sola zona de disponibilidad"
+      - "La tolerancia a fallos solo aplica a bases de datos"
+      - "No hay diferencia, son sinónimos"
+    correctas: [0]
+    explicacion: "Alta disponibilidad es seguir funcionando aunque falle un componente. Tolerancia a fallos es hacerlo sin ninguna degradación."
+
+  - id: m12-q04
+    dominio: 1
+    enunciado: "Una empresa compra servidores para soportar el máximo de visitas de fin de año y el resto del año usa una fracción. ¿Qué ventaja de la nube resuelve ese problema?"
+    opciones:
+      - "Alcance global en minutos"
+      - "Dejar de gastar en operar centros de datos"
+      - "Mayor velocidad de entrega"
+      - "Dejar de adivinar la capacidad"
+    correctas: [3]
+    explicacion: "En la nube la capacidad se ajusta a la demanda, así que no hace falta comprar para el máximo esperado."
+
+  - id: m12-q05
+    dominio: 1
+    enunciado: "¿Por qué AWS puede ofrecer precios unitarios más bajos que los que una empresa obtiene comprando su propio hardware?"
+    opciones:
+      - "Porque no cobra la transferencia de datos"
+      - "Por las economías de escala que logra al sumar el uso de muchos clientes"
+      - "Porque sus servidores no necesitan mantenimiento"
+      - "Porque exige contratos de largo plazo a todos los clientes"
+    correctas: [1]
+    explicacion: "El uso agregado de muchísimos clientes le da a AWS economías de escala, que se traducen en precios más bajos."
+
+  - id: m12-q06
+    dominio: 1
+    enunciado: "Según el AWS Cloud Adoption Framework, ¿qué perspectiva se ocupa de gestionar los riesgos y controlar los costos de las iniciativas de nube?"
+    opciones:
+      - "Plataforma"
+      - "Operaciones"
+      - "Gobernanza"
+      - "Personas"
+    correctas: [2]
+    explicacion: "Gobernanza coordina las iniciativas y gestiona el riesgo y el costo."
+
+  - id: m12-q07
+    dominio: 1
+    enunciado: "Según el AWS Cloud Adoption Framework, ¿qué perspectivas son técnicas? Elige tres."
+    opciones:
+      - "Plataforma"
+      - "Negocio"
+      - "Seguridad"
+      - "Personas"
+      - "Operaciones"
+    correctas: [0, 2, 4]
+    explicacion: "Plataforma, Seguridad y Operaciones son las perspectivas técnicas. Negocio, Personas y Gobernanza son las de negocio."
+
+  - id: m12-q08
+    dominio: 1
+    enunciado: "Al migrar, una empresa pasa su base de datos desde un servidor propio a Amazon RDS, sin cambiar el resto de la aplicación. ¿Qué estrategia de migración aplicó?"
+    opciones:
+      - "Replataformar"
+      - "Realojar"
+      - "Refactorizar"
+      - "Retirar"
+    correctas: [0]
+    explicacion: "Replataformar es mover con algunos ajustes, como pasar la base de datos a un servicio administrado."
+
+  - id: m12-q09
+    dominio: 1
+    enunciado: "Una empresa rediseña su aplicación monolítica como funciones y colas para aprovechar la nube. ¿Qué estrategia de migración es?"
+    opciones:
+      - "Recomprar"
+      - "Realojar"
+      - "Retener"
+      - "Refactorizar"
+    correctas: [3]
+    explicacion: "Refactorizar es rediseñar la aplicación para aprovechar las capacidades de la nube. Es la estrategia de mayor esfuerzo y mayor beneficio."
+
+  - id: m12-q10
+    dominio: 1
+    enunciado: "Durante el inventario previo a una migración, una empresa descubre servidores que ya nadie usa y decide apagarlos. ¿Qué estrategia es?"
+    opciones:
+      - "Retener"
+      - "Retirar"
+      - "Reubicar"
+      - "Replataformar"
+    correctas: [1]
+    explicacion: "Retirar es apagar lo que ya no se necesita."
+
+  - id: m12-q11
+    dominio: 1
+    enunciado: "Una empresa debe trasladar a AWS varios cientos de terabytes y su enlace a internet tardaría meses en transferirlos. Según la guía del examen CLF-C02, ¿qué opción corresponde?"
+    opciones:
+      - "AWS Database Migration Service"
+      - "AWS Migration Hub"
+      - "La familia AWS Snow"
+      - "AWS Application Migration Service"
+    correctas: [2]
+    explicacion: "La familia Snow mueve grandes volúmenes de datos en dispositivos físicos cuando la red no alcanza. AWS ya no ofrece dispositivos Snow a clientes nuevos; hoy recomienda AWS DataSync para transferir por red y AWS Data Transfer Terminal para llevar discos físicamente."
+
+  - id: m12-q12
+    dominio: 1
+    enunciado: "¿Qué servicio mueve una base de datos a AWS manteniendo la de origen en funcionamiento durante la migración?"
+    opciones:
+      - "AWS Database Migration Service"
+      - "AWS Application Migration Service"
+      - "La familia AWS Snow"
+      - "AWS CloudFormation"
+    correctas: [0]
+    explicacion: "Database Migration Service migra bases de datos con poca interrupción, porque el origen sigue operativo."
+
+  - id: m12-q13
+    dominio: 1
+    enunciado: "¿Cuáles de estos costos entran en el costo total de propiedad de un centro de datos propio? Elige dos."
+    opciones:
+      - "La energía y la refrigeración"
+      - "El cobro por invocación de AWS Lambda"
+      - "El personal que opera los servidores"
+      - "La transferencia de datos saliente de Amazon S3"
+    correctas: [0, 2]
+    explicacion: "Del lado local cuentan también el espacio, la energía, la refrigeración, el personal, el soporte y la renovación del hardware."
+
+  - id: m12-q14
+    dominio: 1
+    enunciado: "Una empresa ya compró licencias de un motor de base de datos comercial y quiere usarlas en AWS. ¿Cómo se llama ese modelo?"
+    opciones:
+      - "Licencia incluida"
+      - "Instancias reservadas"
+      - "Nivel gratuito"
+      - "Traer tu propia licencia"
+    correctas: [3]
+    explicacion: "Traer tu propia licencia, o BYOL, permite usar en AWS licencias ya compradas si el proveedor lo autoriza."
+
+  - id: m12-q15
+    dominio: 1
+    enunciado: "Un equipo revisa el uso de sus instancias y las cambia a un tipo más pequeño porque la carga no ocupa lo contratado. ¿Cómo se llama esta práctica?"
+    opciones:
+      - "Elasticidad"
+      - "Dimensionar bien"
+      - "Tolerancia a fallos"
+      - "Replataformar"
+    correctas: [1]
+    explicacion: "Dimensionar bien, en inglés rightsizing, es elegir el tipo y tamaño de recurso que la carga necesita."
+
+  - id: m12-q16
+    dominio: 1
+    enunciado: "¿Qué pilar del marco de buena arquitectura trata de observar el sistema, automatizar su operación y mejorar los procedimientos de forma continua?"
+    opciones:
+      - "Fiabilidad"
+      - "Eficiencia del rendimiento"
+      - "Excelencia operativa"
+      - "Sostenibilidad"
+    correctas: [2]
+    explicacion: "Excelencia operativa responde a cómo se opera, se observa y se mejora el sistema día a día."
+
+  - id: m12-q17
+    dominio: 1
+    enunciado: "Una empresa elige servicios sin servidores para no mantener capacidad encendida sin uso y así reducir su consumo de energía. ¿Qué pilar del marco de buena arquitectura aplica principalmente?"
+    opciones:
+      - "Sostenibilidad"
+      - "Seguridad"
+      - "Fiabilidad"
+      - "Excelencia operativa"
+    correctas: [0]
+    explicacion: "Sostenibilidad busca reducir el impacto ambiental de lo que se ejecuta."
+
+  - id: m12-q18
+    dominio: 1
+    enunciado: "¿Qué modelo de servicio en la nube deja al cliente a cargo solo de su aplicación y sus datos, sin administrar el sistema operativo?"
+    opciones:
+      - "Infraestructura como servicio"
+      - "Software como servicio"
+      - "Nube privada"
+      - "Plataforma como servicio"
+    correctas: [3]
+    explicacion: "En la plataforma como servicio, como AWS Elastic Beanstalk, el cliente administra solo su aplicación y sus datos."
+
+  - id: m12-q19
+    dominio: 3
+    enunciado: "En el proyecto integrador, ¿qué ocurre con los pedidos que llegan mientras la función que los procesa está fallando?"
+    opciones:
+      - "Se pierden, porque nadie los recibe"
+      - "Quedan guardados en la cola hasta que puedan procesarse"
+      - "Se guardan directamente en la tabla"
+      - "La cola rechaza los mensajes nuevos"
+    correctas: [1]
+    explicacion: "La cola desacopla a quien envía de quien procesa. Los mensajes esperan en ella hasta que la función pueda tomarlos."
+
+  - id: m12-q20
+    dominio: 3
+    enunciado: "¿Para qué sirve la cola de mensajes fallidos del proyecto integrador?"
+    opciones:
+      - "Para acelerar el procesamiento de los mensajes normales"
+      - "Para cifrar los mensajes en tránsito"
+      - "Para apartar los mensajes que fallaron varias veces y revisarlos después"
+      - "Para enviar los pedidos por correo"
+    correctas: [2]
+    explicacion: "Un mensaje que falla repetidamente pasa a la cola de fallidos, en vez de perderse o bloquear a los demás."
+
+  - id: m12-q21
+    dominio: 2
+    enunciado: "El rol de la función del proyecto integrador solo permite leer de una cola y escribir en una tabla. ¿Qué principio de seguridad aplica?"
+    opciones:
+      - "Mínimo privilegio"
+      - "Defensa en profundidad"
+      - "Responsabilidad compartida"
+      - "Autenticación multifactor"
+    correctas: [0]
+    explicacion: "Mínimo privilegio es otorgar solo los permisos necesarios para la tarea, sobre los recursos necesarios."
+
+  - id: m12-q22
+    dominio: 3
+    enunciado: "¿Qué característica comparten AWS Lambda, Amazon SQS y Amazon DynamoDB en modo bajo demanda, tal como se usan en el proyecto integrador?"
+    opciones:
+      - "Requieren elegir un tipo de instancia"
+      - "Se pagan por adelantado"
+      - "Solo funcionan dentro de una subred privada"
+      - "No hay servidores que administrar y se paga por uso"
+    correctas: [3]
+    explicacion: "Son servicios sin servidores. AWS administra la infraestructura y el cobro depende del uso."

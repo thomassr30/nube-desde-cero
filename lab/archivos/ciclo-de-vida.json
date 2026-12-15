@@ -1,0 +1,10 @@
+{
+  "Rules": [
+    {
+      "ID": "archivar-a-glacier",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "historico/" },
+      "Transitions": [ { "Days": 30, "StorageClass": "GLACIER" } ]
+    }
+  ]
+}

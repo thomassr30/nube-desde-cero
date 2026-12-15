@@ -1,0 +1,7 @@
+# Nombre del proyecto y cursos que muestra el portal, en orden.
+# Cada id corresponde a una carpeta junto a este archivo, con su curso.yaml y su carpeta modulos.
+titulo: Nube desde cero
+titulo_corto: Nube desde cero
+descripcion: Cursos para preparar las certificaciones de AWS practicando en un laboratorio que corre en tu propio equipo, sin cuenta de AWS y sin costo.
+cursos:
+  - cloud-practitioner

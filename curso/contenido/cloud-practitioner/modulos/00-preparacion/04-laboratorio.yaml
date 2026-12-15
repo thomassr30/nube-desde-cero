@@ -1,0 +1,161 @@
+tipo: laboratorio
+titulo: "Laboratorio: tu primer recurso"
+minutos: 15
+introduccion: |
+  Vas a crear un bucket de S3, subirle un archivo y comprobar el resultado en la consola web. Después repetirás lo mismo en AWS Emulator para ver la diferencia entre los dos emuladores.
+
+  Deja abierta una terminal en la carpeta del laboratorio. Cada paso tiene un botón para verificar: el portal le pregunta al emulador y te muestra lo que respondió.
+introduccion_consola: |
+  Vas a crear un bucket de S3, subirle un archivo y mirarlo en las dos consolas web. Después repetirás el bucket en AWS Emulator para ver la diferencia entre los dos emuladores.
+
+  Ten abiertas las dos consolas: la de Floci, en [localhost:4566/_floci/ui](http://localhost:4566/_floci/ui), y StackPort, en [localhost:8080](http://localhost:8080). Cada paso tiene un botón para verificar: el portal le pregunta al emulador y te muestra lo que respondió.
+pasos:
+  - id: identidad
+    titulo: Abre la consola y comprueba tu identidad
+    texto: |
+      Abre la terminal del laboratorio:
+
+      ```bash
+      bash lab.sh consola
+      ```
+
+      Dentro de ella, pregunta quién eres:
+
+      ```bash
+      aws sts get-caller-identity
+      ```
+
+      La respuesta debe mostrar la cuenta `000000000000` y un ARN terminado en `:root`. Estás trabajando como la cuenta raíz del laboratorio.
+    consola: |
+      En StackPort, el **API Explorer** ejecuta cualquier operación de AWS desde un formulario. Úsalo para preguntar quién eres:
+
+      ```explorador sts GetCallerIdentity
+      {}
+      ```
+
+      La respuesta aparece abajo del botón Run. Debe mostrar la cuenta `000000000000` y un `Arn` terminado en `:root`. StackPort trabaja con las llaves de la cuenta raíz del laboratorio, igual que la terminal.
+    verificar:
+      servicio: sts
+      operacion: get_caller_identity
+      mostrar: Arn
+    si_pasa: Floci responde. Esta es la identidad con la que trabaja la cuenta raíz.
+    si_falla: Floci no responde. Enciende el laboratorio con bash lab.sh iniciar y vuelve a verificar.
+
+  - id: bucket
+    titulo: Crea un bucket
+    texto: |
+      Un bucket es el contenedor donde S3 guarda archivos, que en S3 se llaman objetos. Crea uno con este nombre exacto:
+
+      ```bash
+      aws s3 mb s3://curso-primer-bucket
+      ```
+
+      `mb` viene de *make bucket*. Para ver los buckets que existen:
+
+      ```bash
+      aws s3 ls
+      ```
+    consola: |
+      Un bucket es el contenedor donde S3 guarda archivos, que en S3 se llaman objetos.
+
+      En la consola de Floci, entra a **Storage** en el menú de la izquierda y presiona **Create bucket**. Escribe este nombre exacto y confirma con **Create bucket**:
+
+      ```text
+      curso-primer-bucket
+      ```
+
+      El bucket aparece en la lista de recursos.
+    verificar:
+      servicio: s3
+      operacion: list_buckets
+      esperar: "contains(Buckets[].Name, 'curso-primer-bucket')"
+      mostrar: "Buckets[?Name=='curso-primer-bucket'].CreationDate | [0]"
+    si_pasa: El bucket existe. Esta es su fecha de creación según Floci.
+    si_falla: No encuentro el bucket curso-primer-bucket. Revisa que el nombre esté escrito igual.
+
+  - id: objeto
+    titulo: Sube un archivo
+    texto: |
+      Crea un archivo de texto en la carpeta de trabajo y súbelo al bucket:
+
+      ```bash
+      echo "Mi primer objeto en S3" > /trabajo/nota.txt
+      aws s3 cp /trabajo/nota.txt s3://curso-primer-bucket/nota.txt
+      ```
+
+      Lista el contenido del bucket para confirmarlo:
+
+      ```bash
+      aws s3 ls s3://curso-primer-bucket
+      ```
+
+      El archivo también quedó en la carpeta `trabajo/` de tu equipo.
+    consola: |
+      Crea en tu equipo un archivo de texto llamado `nota.txt` con la frase `Mi primer objeto en S3`. Guárdalo en la carpeta `trabajo` del laboratorio, así lo tienes a mano.
+
+      En la consola de Floci, en **Storage**, haz clic en `curso-primer-bucket`. Presiona **Upload**, elige `nota.txt` y espera a que aparezca en la lista del bucket.
+    verificar:
+      servicio: s3
+      operacion: head_object
+      parametros:
+        Bucket: curso-primer-bucket
+        Key: nota.txt
+      mostrar: "join(' ', ['Tamaño en bytes:', to_string(ContentLength)])"
+    si_pasa: El objeto nota.txt está en el bucket.
+    si_falla: No encuentro nota.txt dentro de curso-primer-bucket.
+
+  - id: consola-web
+    titulo: Míralo en la consola web
+    texto: |
+      Abre [StackPort](http://localhost:8080), entra a **s3** y busca el bucket `curso-primer-bucket`. Dentro debe aparecer `nota.txt`; puedes descargarlo desde ahí.
+
+      Este paso no tiene verificación automática. Márcalo cuando lo hayas visto.
+    consola: |
+      Abre [StackPort](http://localhost:8080), entra a **Resources**, luego a **s3**, y haz clic en `curso-primer-bucket`. Ahí debe aparecer `nota.txt`. Las dos consolas muestran lo mismo porque le preguntan al mismo emulador.
+
+      Este paso no tiene verificación automática. Márcalo cuando lo hayas visto.
+
+  - id: oficial
+    titulo: Repite el bucket en AWS Emulator
+    texto: |
+      Sal de la terminal con `exit` y abre la del emulador oficial:
+
+      ```bash
+      bash lab.sh consola oficial
+      ```
+
+      Ejecuta el mismo comando de antes:
+
+      ```bash
+      aws s3 mb s3://curso-primer-bucket
+      aws sts get-caller-identity --query Arn --output text
+      ```
+
+      El comando es idéntico; solo cambió el destino. Fíjate en la identidad: aquí no eres `root`, sino un usuario llamado `emulator` que AWS Emulator crea en cada arranque.
+    consola: |
+      La consola de Floci solo muestra Floci. Para AWS Emulator se usa StackPort: en el selector de arriba a la derecha, cambia de `floci` a `aws-emulator`.
+
+      Entra a **Resources**, luego a **s3**, presiona **Create bucket** y escribe el mismo nombre:
+
+      ```text
+      curso-primer-bucket
+      ```
+
+      Después pregunta otra vez quién eres, ahora en AWS Emulator:
+
+      ```explorador sts GetCallerIdentity
+      {}
+      ```
+
+      La operación es idéntica; solo cambió el destino. Fíjate en la identidad: aquí no eres `root`, sino un usuario llamado `emulator` que AWS Emulator crea en cada arranque. Cuando termines, vuelve el selector a `floci`.
+    verificar:
+      objetivo: oficial
+      servicio: s3
+      operacion: list_buckets
+      esperar: "contains(Buckets[].Name, 'curso-primer-bucket')"
+    si_pasa: El bucket existe en AWS Emulator.
+    si_falla: No encuentro curso-primer-bucket en AWS Emulator. Recuerda usar la consola oficial.
+cierre: |
+  Los dos emuladores aceptaron el mismo comando. La diferencia aparece al apagar: si ejecutas `bash lab.sh detener` y luego `bash lab.sh iniciar`, el bucket de Floci sigue ahí con su archivo y el de AWS Emulator desapareció.
+
+  Por eso el curso trabaja en Floci y usa AWS Emulator solo para contrastar.

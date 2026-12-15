@@ -1,0 +1,5 @@
+# Los scripts deben conservar finales de línea de Unix aunque se clonen en Windows.
+* text=auto eol=lf
+*.woff2 binary
+*.zip binary
+*.png binary

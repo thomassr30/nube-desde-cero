@@ -1,0 +1,89 @@
+tipo: cuestionario
+titulo: Cuestionario del módulo 7
+introduccion: Preguntas sobre VPC, conectividad, Route 53 y CloudFront.
+preguntas:
+  - id: m07-q01
+    enunciado: ¿Qué hace que una subred de una VPC sea pública?
+    opciones:
+      - Tener un nombre que termine en «public»
+      - Que su tabla de rutas tenga una ruta hacia una puerta de enlace de internet
+      - Estar en la primera zona de disponibilidad de la región
+      - Tener un grupo de seguridad sin reglas
+    correctas: [1]
+    explicacion: Una subred es pública cuando su tabla de rutas envía tráfico a una puerta de enlace de internet.
+
+  - id: m07-q02
+    enunciado: Unas instancias en una subred privada necesitan descargar parches desde internet, pero no deben recibir conexiones iniciadas desde fuera. ¿Qué componente se necesita?
+    opciones: [Una puerta de enlace NAT, Una puerta de enlace de internet asociada a la subred privada, AWS Direct Connect, Un emparejamiento de VPC]
+    correctas: [0]
+    explicacion: La puerta de enlace NAT permite la salida a internet desde subredes privadas sin permitir conexiones entrantes.
+
+  - id: m07-q03
+    enunciado: ¿Qué actúa como cortafuegos a nivel de instancia y solo admite reglas de permiso?
+    opciones: [La lista de control de acceso de red, El grupo de seguridad, AWS WAF, La tabla de rutas]
+    correctas: [1]
+    explicacion: El grupo de seguridad protege instancias, tiene estado y solo permite; lo que no está permitido queda negado.
+
+  - id: m07-q04
+    enunciado: Una empresa necesita bloquear explícitamente el tráfico que llega a una subred desde una dirección IP determinada. ¿Qué debería usar?
+    opciones: [Un grupo de seguridad, Una lista de control de acceso de red, Una puerta de enlace NAT, Amazon Route 53]
+    correctas: [1]
+    explicacion: Solo las listas de control de acceso de red admiten reglas de denegación.
+
+  - id: m07-q05
+    enunciado: Una empresa necesita una conexión privada y dedicada entre su centro de datos y AWS, que no pase por internet. ¿Qué servicio corresponde?
+    opciones: [AWS Site-to-Site VPN, AWS Direct Connect, Amazon CloudFront, Puerta de enlace de internet]
+    correctas: [1]
+    explicacion: Direct Connect es un enlace físico dedicado. La VPN también conecta con el centro de datos, pero viaja por internet.
+
+  - id: m07-q06
+    enunciado: Una empresa quiere conectar rápidamente su oficina con su VPC mediante un túnel cifrado sobre internet. ¿Qué opción es la más adecuada?
+    opciones: [AWS Direct Connect, AWS Site-to-Site VPN, AWS Transit Gateway, Amazon API Gateway]
+    correctas: [1]
+    explicacion: Site-to-Site VPN crea un túnel cifrado sobre internet y se configura en poco tiempo.
+
+  - id: m07-q07
+    enunciado: ¿Qué servicio traduce nombres de dominio a direcciones IP y permite registrar dominios?
+    opciones: [Amazon CloudFront, Amazon Route 53, AWS Global Accelerator, Amazon VPC]
+    correctas: [1]
+    explicacion: Route 53 es el servicio de DNS y registro de dominios de AWS.
+
+  - id: m07-q08
+    enunciado: Un sitio con visitantes en varios continentes quiere reducir la latencia al entregar imágenes y videos. ¿Qué servicio debería usar?
+    opciones: [Amazon CloudFront, AWS Direct Connect, Amazon EBS, Una puerta de enlace NAT]
+    correctas: [0]
+    explicacion: CloudFront guarda copias del contenido en los puntos de borde y responde desde el más cercano al usuario.
+
+  - id: m07-q09
+    enunciado: Una empresa tiene decenas de VPC y varias redes locales, y quiere conectarlas todas a través de un punto central. ¿Qué servicio simplifica esa red?
+    opciones: [Emparejamiento de VPC, AWS Transit Gateway, Amazon Route 53, AWS PrivateLink]
+    correctas: [1]
+    explicacion: Transit Gateway actúa como concentrador central entre muchas VPC y redes locales.
+
+  - id: m07-q10
+    enunciado: ¿Qué servicio se usa para crear, publicar y proteger una API que invoca funciones de AWS Lambda?
+    opciones: [Amazon API Gateway, Amazon CloudFront, Elastic Load Balancing, AWS Direct Connect]
+    correctas: [0]
+    explicacion: API Gateway es la puerta de entrada administrada para API, y se integra con Lambda.
+
+  - id: m07-q11
+    enunciado: ¿Qué política de enrutamiento de Route 53 dirige a los usuarios a un destino de respaldo cuando el principal deja de responder?
+    opciones: [Ponderada, Por latencia, De conmutación por error, Simple]
+    correctas: [2]
+    explicacion: La política de conmutación por error usa comprobaciones de estado para desviar el tráfico al destino secundario.
+
+  - id: m07-q12
+    enunciado: ¿Cuál es una diferencia correcta entre un grupo de seguridad y una lista de control de acceso de red?
+    opciones:
+      - El grupo de seguridad no tiene estado; la lista sí
+      - El grupo de seguridad tiene estado; la lista no
+      - Ambos se aplican a nivel de subred
+      - Ambos admiten reglas de denegación
+    correctas: [1]
+    explicacion: El grupo de seguridad tiene estado y actúa sobre instancias. La lista de control de acceso de red no tiene estado y actúa sobre subredes.
+
+  - id: m07-q13
+    enunciado: Una aplicación en una VPC necesita acceder a Amazon S3 sin que el tráfico salga a internet. ¿Qué debería usar?
+    opciones: [Un punto de enlace de VPC, Una puerta de enlace de internet, Amazon CloudFront, AWS Client VPN]
+    correctas: [0]
+    explicacion: Los puntos de enlace de VPC conectan la VPC con servicios de AWS de forma privada, sin pasar por internet.

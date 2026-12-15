@@ -1,0 +1,263 @@
+tipo: laboratorio
+titulo: "Laboratorio: una red con salida a internet"
+minutos: 30
+introduccion: |
+  Vas a construir una VPC con una subred pública y una privada, darle salida a internet a la pública, escribir un grupo de seguridad y crear una zona de DNS con un registro.
+
+  Trabaja como tu administrador, con `bash lab.sh como admin`, y haz todos los pasos en la misma terminal, porque usan variables.
+introduccion_consola: |
+  Vas a construir una VPC con una subred pública y una privada, darle salida a internet a la pública, escribir un grupo de seguridad y crear una zona de DNS con un registro.
+
+  En StackPort, trabaja con la conexión `admin`. Cada paso usa identificadores del anterior: ten a mano un archivo de texto para ir copiándolos. En la consola de Floci, todos los recursos de red están en **Networking**.
+pasos:
+  - id: red
+    titulo: Crea la VPC y sus dos subredes
+    texto: |
+      ```bash
+      VPC=$(aws ec2 create-vpc --cidr-block 10.214.0.0/24 \
+        --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=curso-vpc}]' \
+        --query Vpc.VpcId --output text)
+
+      PUBLICA=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.214.0.0/26 \
+        --availability-zone us-east-1a \
+        --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=curso-publica}]' \
+        --query Subnet.SubnetId --output text)
+
+      PRIVADA=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.214.0.64/26 \
+        --availability-zone us-east-1a \
+        --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=curso-privada}]' \
+        --query Subnet.SubnetId --output text)
+
+      echo $VPC $PUBLICA $PRIVADA
+      ```
+
+      Por ahora las dos subredes son iguales. Los nombres no hacen pública a ninguna.
+    consola: |
+      La VPC y las subredes necesitan etiqueta de nombre, y los formularios de la consola de Floci no la aceptan. Créalas en el API Explorer de StackPort:
+
+      ```explorador ec2 CreateVpc
+      {
+        "CidrBlock": "10.214.0.0/24",
+        "TagSpecifications": [{"ResourceType": "vpc", "Tags": [{"Key": "Name", "Value": "curso-vpc"}]}]
+      }
+      ```
+
+      Copia el `VpcId` y úsalo en las dos subredes:
+
+      ```explorador ec2 CreateSubnet
+      {
+        "VpcId": "<ID de tu VPC>",
+        "CidrBlock": "10.214.0.0/26",
+        "AvailabilityZone": "us-east-1a",
+        "TagSpecifications": [{"ResourceType": "subnet", "Tags": [{"Key": "Name", "Value": "curso-publica"}]}]
+      }
+      ```
+
+      ```explorador ec2 CreateSubnet
+      {
+        "VpcId": "<ID de tu VPC>",
+        "CidrBlock": "10.214.0.64/26",
+        "AvailabilityZone": "us-east-1a",
+        "TagSpecifications": [{"ResourceType": "subnet", "Tags": [{"Key": "Name", "Value": "curso-privada"}]}]
+      }
+      ```
+
+      Copia también el `SubnetId` de `curso-publica`. Por ahora las dos subredes son iguales. Los nombres no hacen pública a ninguna.
+    verificar:
+      servicio: ec2
+      operacion: describe_subnets
+      parametros:
+        Filters:
+          - Name: tag:Name
+            Values: [curso-publica, curso-privada]
+      esperar: "length(Subnets) >= `2`"
+      mostrar: "join(' y ', sort(Subnets[].CidrBlock))"
+    si_pasa: Las dos subredes existen.
+    si_falla: Necesito las subredes curso-publica y curso-privada.
+
+  - id: salida
+    titulo: Dale salida a internet a la subred pública
+    texto: |
+      Crea la puerta de enlace de internet y conéctala a la VPC:
+
+      ```bash
+      IGW=$(aws ec2 create-internet-gateway \
+        --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=curso-salida}]' \
+        --query InternetGateway.InternetGatewayId --output text)
+      aws ec2 attach-internet-gateway --internet-gateway-id $IGW --vpc-id $VPC
+      ```
+
+      Crea una tabla de rutas que envíe todo el tráfico externo hacia esa puerta, y asóciala solo a la subred pública:
+
+      ```bash
+      RUTAS=$(aws ec2 create-route-table --vpc-id $VPC \
+        --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=curso-rutas-publicas}]' \
+        --query RouteTable.RouteTableId --output text)
+      aws ec2 create-route --route-table-id $RUTAS \
+        --destination-cidr-block 0.0.0.0/0 --gateway-id $IGW
+      aws ec2 associate-route-table --route-table-id $RUTAS --subnet-id $PUBLICA
+      ```
+
+      Esa ruta es lo que convierte a `curso-publica` en una subred pública. `curso-privada` no la tiene.
+    consola: |
+      En la consola de Floci, en **Networking**, crea la puerta de enlace de internet: presiona el **+** de **Internet Gateways**, escribe `curso-salida` en **Name** y confirma con **Create**. Copia su identificador, que empieza con `igw-`.
+
+      Conéctala a la VPC en el API Explorer:
+
+      ```explorador ec2 AttachInternetGateway
+      {
+        "InternetGatewayId": "<ID de tu internet gateway>",
+        "VpcId": "<ID de tu VPC>"
+      }
+      ```
+
+      Ahora la tabla de rutas. En la consola de Floci, presiona el **+** de **Route Tables**, elige `curso-vpc` en **VPC**, escribe `curso-rutas-publicas` en **Name** y confirma con **Create**. Copia su identificador, que empieza con `rtb-`.
+
+      Agrega la ruta que envía todo el tráfico externo hacia la puerta:
+
+      ```explorador ec2 CreateRoute
+      {
+        "RouteTableId": "<ID de tu tabla de rutas>",
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": "<ID de tu internet gateway>"
+      }
+      ```
+
+      Y asocia la tabla solo a la subred pública:
+
+      ```explorador ec2 AssociateRouteTable
+      {
+        "RouteTableId": "<ID de tu tabla de rutas>",
+        "SubnetId": "<ID de la subred pública>"
+      }
+      ```
+
+      Esa ruta es lo que convierte a `curso-publica` en una subred pública. `curso-privada` no la tiene.
+    verificar:
+      servicio: ec2
+      operacion: describe_route_tables
+      parametros:
+        Filters:
+          - Name: tag:Name
+            Values: [curso-rutas-publicas]
+      esperar: "length(RouteTables[0].Routes[?DestinationCidrBlock=='0.0.0.0/0' && starts_with(GatewayId, 'igw-')]) > `0` && length(RouteTables[0].Associations[?SubnetId]) > `0`"
+      mostrar: "join(' ', ['Ruta 0.0.0.0/0 hacia', RouteTables[0].Routes[?DestinationCidrBlock=='0.0.0.0/0'].GatewayId | [0], 'asociada a', RouteTables[0].Associations[?SubnetId].SubnetId | [0]])"
+    si_pasa: La tabla de rutas tiene salida a internet y está asociada a una subred.
+    si_falla: La tabla curso-rutas-publicas no tiene la ruta 0.0.0.0/0 hacia una puerta de enlace de internet, o no está asociada a una subred.
+
+  - id: grupo
+    titulo: Escribe un grupo de seguridad
+    texto: |
+      Un grupo de seguridad nuevo no deja entrar nada. Abre HTTPS para cualquiera y SSH solo desde dentro de la VPC:
+
+      ```bash
+      GRUPO=$(aws ec2 create-security-group --group-name curso-web \
+        --description "Servidor web del curso" --vpc-id $VPC \
+        --query GroupId --output text)
+
+      aws ec2 authorize-security-group-ingress --group-id $GRUPO \
+        --protocol tcp --port 443 --cidr 0.0.0.0/0
+      aws ec2 authorize-security-group-ingress --group-id $GRUPO \
+        --protocol tcp --port 22 --cidr 10.214.0.0/24
+
+      aws ec2 describe-security-groups --group-ids $GRUPO \
+        --query "SecurityGroups[0].IpPermissions[].[FromPort,IpRanges[0].CidrIp]" --output table
+      ```
+
+      No escribiste reglas de salida para las respuestas. El grupo tiene estado: lo que entra permitido puede responder.
+    consola: |
+      Un grupo de seguridad nuevo no deja entrar nada. En la consola de Floci, presiona el **+** de **Security Groups** y completa:
+
+      | Campo | Valor |
+      |---|---|
+      | Name | `curso-web` |
+      | Description | `Servidor web del curso` |
+      | VPC | `curso-vpc` |
+
+      Confirma con **Create** y copia su identificador, que empieza con `sg-`. Abre HTTPS para cualquiera y SSH solo desde dentro de la VPC:
+
+      ```explorador ec2 AuthorizeSecurityGroupIngress
+      {
+        "GroupId": "<ID de tu grupo de seguridad>",
+        "IpPermissions": [
+          {"IpProtocol": "tcp", "FromPort": 443, "ToPort": 443, "IpRanges": [{"CidrIp": "0.0.0.0/0"}]},
+          {"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22, "IpRanges": [{"CidrIp": "10.214.0.0/24"}]}
+        ]
+      }
+      ```
+
+      No escribiste reglas de salida para las respuestas. El grupo tiene estado: lo que entra permitido puede responder.
+    verificar:
+      servicio: ec2
+      operacion: describe_security_groups
+      parametros:
+        Filters:
+          - Name: group-name
+            Values: [curso-web]
+      esperar: "length(SecurityGroups[0].IpPermissions[?FromPort==`443`]) > `0` && length(SecurityGroups[0].IpPermissions[?FromPort==`22` && IpRanges[0].CidrIp=='10.214.0.0/24']) > `0`"
+    si_pasa: El grupo permite HTTPS desde cualquier origen y SSH solo desde la VPC.
+    si_falla: El grupo curso-web debe permitir el puerto 443 desde 0.0.0.0/0 y el puerto 22 desde 10.214.0.0/24.
+
+  - id: dns
+    titulo: Crea una zona de DNS y un registro
+    texto: |
+      Una zona alojada contiene los registros de un dominio:
+
+      ```bash
+      ZONA=$(aws route53 create-hosted-zone --name curso.example.com \
+        --caller-reference curso-$(date +%s) --query HostedZone.Id --output text)
+
+      aws route53 change-resource-record-sets --hosted-zone-id $ZONA --change-batch \
+        '{"Changes":[{"Action":"CREATE","ResourceRecordSet":{"Name":"www.curso.example.com","Type":"A","TTL":300,"ResourceRecords":[{"Value":"203.0.113.10"}]}}]}'
+
+      aws route53 list-resource-record-sets --hosted-zone-id $ZONA \
+        --query "ResourceRecordSets[].[Name,Type]" --output table
+      ```
+
+      El registro de tipo A asocia el nombre `www.curso.example.com` con una dirección IP. En AWS, esa zona respondería consultas desde los puntos de borde de todo el mundo.
+    consola: |
+      Una zona alojada contiene los registros de un dominio. En la consola de Floci, entra a **Route 53**, presiona **Create hosted zone**, escribe `curso.example.com` en **Domain name** y confirma. Copia el identificador de la zona.
+
+      Agrega un registro de tipo A en el API Explorer:
+
+      ```explorador route53 ChangeResourceRecordSets
+      {
+        "HostedZoneId": "<ID de tu zona>",
+        "ChangeBatch": {
+          "Changes": [
+            {
+              "Action": "CREATE",
+              "ResourceRecordSet": {
+                "Name": "www.curso.example.com",
+                "Type": "A",
+                "TTL": 300,
+                "ResourceRecords": [{"Value": "203.0.113.10"}]
+              }
+            }
+          ]
+        }
+      }
+      ```
+
+      El registro de tipo A asocia el nombre `www.curso.example.com` con una dirección IP. En AWS, esa zona respondería consultas desde los puntos de borde de todo el mundo.
+    verificar:
+      - servicio: route53
+        operacion: list_hosted_zones_by_name
+        parametros:
+          DNSName: curso.example.com
+        esperar: "HostedZones[0].Name == 'curso.example.com.'"
+        guardar:
+          zona: "HostedZones[0].Id"
+        si_falla: No encuentro la zona alojada curso.example.com.
+      - servicio: route53
+        operacion: list_resource_record_sets
+        parametros:
+          HostedZoneId: "{zona}"
+        esperar: "length(ResourceRecordSets[?Type=='A' && starts_with(Name, 'www.curso.example.com')]) > `0`"
+        mostrar: "join(' ', ['www.curso.example.com apunta a', ResourceRecordSets[?Type=='A'].ResourceRecords[0].Value | [0]])"
+        si_falla: La zona existe, pero no tiene el registro A de www.curso.example.com.
+    si_pasa: La zona y su registro existen.
+cierre: |
+  Armaste a mano lo que la consola de AWS crea con un asistente: una red dividida, con una parte expuesta y otra no. Las arquitecturas del examen parten casi siempre de este dibujo.
+
+  Esta red no tiene puerta de enlace NAT. Si la tuviera, iría en la subred pública, y la tabla de rutas de la privada apuntaría a ella.

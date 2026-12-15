@@ -1,0 +1,282 @@
+tipo: cuestionario
+titulo: "Cuestionario del módulo 1"
+introduccion: "Preguntas con el estilo del examen sobre el dominio Conceptos de nube. Cuando una pregunta pide dos respuestas, lo dice en el enunciado."
+preguntas:
+  - id: m01-q01
+    enunciado: "Una empresa nueva no puede predecir cuántos usuarios tendrá su aplicación durante el primer año. ¿Qué ventaja de la nube responde mejor a esa situación?"
+    opciones:
+      - "Aprovechar economías de escala"
+      - "Dejar de adivinar la capacidad"
+      - "Llegar a todo el mundo en minutos"
+      - "Dejar de gastar en operar centros de datos"
+    correctas: [1]
+    explicacion: "Al no conocer la demanda, la ventaja relevante es no tener que estimar la capacidad por adelantado, porque los recursos se ajustan a la demanda real."
+
+  - id: m01-q02
+    enunciado: "¿Qué describe mejor el cambio de gasto de capital a gasto operativo al adoptar la nube?"
+    opciones:
+      - "Comprar servidores con descuento por volumen"
+      - "Pagar por adelantado tres años de infraestructura"
+      - "Pagar solo por los recursos que se consumen, sin inversión inicial en hardware"
+      - "Trasladar los servidores propios a un centro de datos de terceros"
+    correctas: [2]
+    explicacion: "El gasto de capital es la compra inicial de infraestructura. En la nube se reemplaza por un gasto variable que depende del consumo."
+
+  - id: m01-q03
+    enunciado: "Una aplicación aumenta sus servidores durante el día y los reduce en la noche, de forma automática, según la cantidad de visitas. ¿Qué concepto describe ese comportamiento?"
+    opciones:
+      - "Elasticidad"
+      - "Tolerancia a fallos"
+      - "Durabilidad"
+      - "Agilidad"
+    correctas: [0]
+    explicacion: "La elasticidad es la capacidad de aumentar y reducir recursos automáticamente según la demanda. La clave del enunciado es que también reduce."
+
+  - id: m01-q04
+    enunciado: "Una empresa debe mantener una base de datos en su propio centro de datos por una exigencia regulatoria, y quiere ejecutar el resto de sus sistemas en AWS. ¿Qué modelo de despliegue le corresponde?"
+    opciones:
+      - "Nube"
+      - "Local"
+      - "Híbrido"
+      - "Multirregión"
+    correctas: [2]
+    explicacion: "El modelo híbrido combina recursos en instalaciones propias con recursos en la nube, conectados entre sí."
+
+  - id: m01-q05
+    enunciado: "¿Qué práctica entrega alta disponibilidad a una aplicación dentro de una misma región de AWS?"
+    opciones:
+      - "Usar instancias de mayor tamaño"
+      - "Desplegarla en varias zonas de disponibilidad"
+      - "Guardar los respaldos en la misma zona que los servidores"
+      - "Usar un solo punto de borde"
+    correctas: [1]
+    explicacion: "Las zonas de disponibilidad están separadas físicamente. Repartir la aplicación entre varias evita que la falla de una zona la deje fuera de servicio."
+
+  - id: m01-q06
+    dominio: 3
+    enunciado: "¿Qué componente de la infraestructura global usa Amazon CloudFront para entregar contenido con baja latencia a usuarios de todo el mundo?"
+    opciones:
+      - "Zonas de disponibilidad"
+      - "Puntos de borde"
+      - "Regiones"
+      - "AWS Outposts"
+    correctas: [1]
+    explicacion: "Los puntos de borde guardan copias del contenido cerca de los usuarios. CloudFront los usa para responder desde el lugar más cercano."
+
+  - id: m01-q07
+    dominio: 3
+    enunciado: "Una empresa está eligiendo la región de AWS para una aplicación nueva. ¿Qué dos factores debería considerar? Elige dos."
+    opciones:
+      - "La cercanía a sus usuarios"
+      - "El color de la consola en esa región"
+      - "Las normas sobre dónde deben residir los datos"
+      - "El número de empleados de AWS en la región"
+      - "El idioma del soporte técnico"
+    correctas: [0, 2]
+    explicacion: "La región se elige por cumplimiento, cercanía a los usuarios, servicios disponibles y precio."
+
+  - id: m01-q08
+    enunciado: "¿Qué pilar del marco de buena arquitectura trata de la capacidad de un sistema para recuperarse de fallas y seguir cumpliendo su función?"
+    opciones:
+      - "Eficiencia del rendimiento"
+      - "Excelencia operativa"
+      - "Fiabilidad"
+      - "Optimización de costos"
+    correctas: [2]
+    explicacion: "La fiabilidad cubre la recuperación ante fallas y la capacidad de atender la demanda de forma consistente."
+
+  - id: m01-q09
+    enunciado: "Un equipo revisa cada mes sus recursos y apaga los que nadie usa, para dejar de pagar por ellos. ¿A qué pilar del marco de buena arquitectura corresponde esa práctica?"
+    opciones:
+      - "Seguridad"
+      - "Optimización de costos"
+      - "Fiabilidad"
+      - "Sostenibilidad"
+    correctas: [1]
+    explicacion: "Eliminar recursos sin uso es una práctica de optimización de costos. También reduce el impacto ambiental, pero el objetivo que describe el enunciado es evitar gasto innecesario."
+
+  - id: m01-q10
+    enunciado: "¿Qué principio de diseño en la nube reduce el efecto de la falla de un componente sobre los demás?"
+    opciones:
+      - "Usar una sola instancia grande"
+      - "Acoplar estrechamente los componentes"
+      - "Desacoplar los componentes"
+      - "Administrar los servidores a mano"
+    correctas: [2]
+    explicacion: "Cuando los componentes se comunican por colas o eventos, la caída de uno no detiene a los otros."
+
+  - id: m01-q11
+    enunciado: "Según el AWS Cloud Adoption Framework, ¿qué perspectiva se ocupa de la capacitación del personal y del cambio cultural?"
+    opciones:
+      - "Plataforma"
+      - "Personas"
+      - "Operaciones"
+      - "Seguridad"
+    correctas: [1]
+    explicacion: "La perspectiva Personas cubre cultura, estructura organizacional, liderazgo y capacitación."
+
+  - id: m01-q12
+    enunciado: "Una empresa mueve sus servidores a AWS sin modificar las aplicaciones, para salir rápido de su centro de datos. ¿Qué estrategia de migración está usando?"
+    opciones:
+      - "Refactorizar"
+      - "Recomprar"
+      - "Realojar"
+      - "Retirar"
+    correctas: [2]
+    explicacion: "Realojar, conocido como lift and shift, mueve la aplicación tal cual, sin cambios."
+
+  - id: m01-q13
+    enunciado: "Una empresa reemplaza su sistema de gestión de clientes instalado en servidores propios por un producto que se contrata como servicio. ¿Qué estrategia de migración es?"
+    opciones:
+      - "Replataformar"
+      - "Recomprar"
+      - "Reubicar"
+      - "Retener"
+    correctas: [1]
+    explicacion: "Recomprar es cambiar una aplicación por un producto distinto, normalmente SaaS."
+
+  - id: m01-q14
+    enunciado: "¿Qué concepto se usa para comparar el costo de operar infraestructura propia con el costo de hacerlo en AWS?"
+    opciones:
+      - "Costo total de propiedad"
+      - "Acuerdo de nivel de servicio"
+      - "Modelo de responsabilidad compartida"
+      - "Punto de recuperación objetivo"
+    correctas: [0]
+    explicacion: "El costo total de propiedad considera todos los costos directos e indirectos de cada alternativa, no solo el precio de los servidores."
+
+  - id: m01-q15
+    enunciado: "¿Qué dos beneficios obtiene una empresa al usar un servicio administrado de base de datos en vez de instalarla en sus propios servidores? Elige dos."
+    opciones:
+      - "AWS aplica los parches del motor y del sistema operativo"
+      - "La empresa obtiene acceso físico a los servidores"
+      - "AWS se encarga del reemplazo del hardware que falla"
+      - "La empresa deja de ser responsable de sus datos"
+      - "El servicio no tiene costo"
+    correctas: [0, 2]
+    explicacion: "En un servicio administrado, AWS opera la infraestructura, los parches y los respaldos. Los datos siguen siendo responsabilidad del cliente."
+
+  - id: m01-q16
+    enunciado: "¿Qué modelo de servicio ofrece Amazon EC2, donde el cliente administra el sistema operativo y lo que instala sobre él?"
+    opciones:
+      - "Software como servicio"
+      - "Plataforma como servicio"
+      - "Infraestructura como servicio"
+      - "Función como servicio"
+    correctas: [2]
+    explicacion: "EC2 entrega servidores virtuales. El cliente administra el sistema operativo, las aplicaciones y los datos, lo que corresponde a infraestructura como servicio."
+
+  - id: m01-q17
+    enunciado: "Según el AWS Cloud Adoption Framework, ¿qué beneficios de negocio obtiene una empresa al adoptar la nube siguiendo el marco? Elige dos."
+    opciones:
+      - "Menor riesgo de negocio"
+      - "Mejor desempeño ambiental, social y de gobernanza"
+      - "Ninguna responsabilidad de seguridad para el cliente"
+      - "No necesitar personal técnico"
+      - "Un precio fijo sin importar el consumo"
+    correctas: [0, 1]
+    explicacion: "El marco describe cuatro resultados: menor riesgo de negocio, mejor desempeño ESG, más ingresos y mayor eficiencia operativa."
+
+  - id: m01-q18
+    enunciado: "Una empresa quiere preparar un caso de negocio con una estimación de cuánto costaría ejecutar en AWS los servidores que hoy tiene en su centro de datos. ¿Qué servicio está pensado para eso?"
+    opciones:
+      - "Migration Evaluator"
+      - "AWS Application Migration Service"
+      - "Familia AWS Snow"
+      - "AWS Budgets"
+    correctas: [0]
+    explicacion: "Migration Evaluator analiza la carga actual y proyecta su costo en AWS para armar el caso de negocio de la migración."
+
+  - id: m01-q19
+    enunciado: "Antes de migrar, una empresa necesita un inventario de sus servidores locales, de su configuración y de las dependencias entre ellos. Según la guía del examen CLF-C02, ¿qué servicio recopila esa información?"
+    opciones:
+      - "AWS Application Discovery Service"
+      - "AWS Config"
+      - "Amazon Inspector"
+      - "AWS Trusted Advisor"
+    correctas: [0]
+    explicacion: "Application Discovery Service descubre los servidores de un centro de datos, su configuración y cómo se relacionan. AWS Config, en cambio, registra la configuración de recursos que ya están en AWS. Desde noviembre de 2025 el servicio no acepta clientes nuevos y AWS recomienda AWS Transform para descubrir y evaluar servidores."
+
+  - id: m01-q20
+    enunciado: "Una empresa migrará una base de datos Oracle a Amazon Aurora PostgreSQL. ¿Qué herramienta convierte el esquema de la base de datos al nuevo motor?"
+    opciones:
+      - "AWS Schema Conversion Tool"
+      - "AWS Backup"
+      - "Familia AWS Snow"
+      - "AWS DataSync"
+    correctas: [0]
+    explicacion: "Schema Conversion Tool convierte el esquema cuando cambia el motor. Después, Database Migration Service traslada los datos."
+
+  - id: m01-q21
+    enunciado: "Un arquitecto quiere revisar una carga de trabajo contra los seis pilares del marco de buena arquitectura y obtener una lista de riesgos y mejoras. ¿Qué servicio usa?"
+    opciones:
+      - "AWS Well-Architected Tool"
+      - "AWS Trusted Advisor"
+      - "AWS Config"
+      - "AWS Compute Optimizer"
+    correctas: [0]
+    explicacion: "Well-Architected Tool guía la revisión de una carga de trabajo pilar por pilar y entrega los riesgos encontrados. Trusted Advisor revisa la cuenta completa contra buenas prácticas."
+
+  - id: m01-q22
+    enunciado: "¿Qué pilar del marco de buena arquitectura trata de usar los recursos de cómputo de forma eficiente y de mantener esa eficiencia a medida que cambia la demanda?"
+    opciones:
+      - "Eficiencia del rendimiento"
+      - "Fiabilidad"
+      - "Optimización de costos"
+      - "Excelencia operativa"
+    correctas: [0]
+    explicacion: "Eficiencia del rendimiento trata de elegir y usar bien los recursos para cumplir los requisitos, también cuando la demanda cambia."
+
+  - id: m01-q23
+    enunciado: "Aplicar cifrado, dar el mínimo de permisos y registrar quién hace cada cambio son prácticas de qué pilar del marco de buena arquitectura?"
+    opciones:
+      - "Seguridad"
+      - "Fiabilidad"
+      - "Sostenibilidad"
+      - "Eficiencia del rendimiento"
+    correctas: [0]
+    explicacion: "Proteger datos, sistemas e identidades, y poder rastrear las acciones, corresponde al pilar de seguridad."
+
+  - id: m01-q25
+    enunciado: "¿Qué beneficio económico entrega crear la infraestructura con AWS CloudFormation en vez de hacerlo a mano?"
+    opciones:
+      - "Menos trabajo manual y menos errores al crear entornos que se repiten"
+      - "Los recursos creados dejan de cobrarse"
+      - "Fija el precio de las instancias por tres años"
+      - "Elimina la necesidad de respaldos"
+    correctas: [0]
+    explicacion: "Automatizar el aprovisionamiento ahorra horas de trabajo y evita diferencias entre entornos. Los recursos creados se siguen cobrando con normalidad."
+
+  - id: m01-q26
+    dominio: 3
+    enunciado: "Una empresa desarrolla una aplicación de realidad aumentada para teléfonos con red 5G y necesita una latencia de pocos milisegundos. ¿Qué opción de infraestructura de AWS corresponde?"
+    opciones:
+      - "AWS Wavelength"
+      - "AWS Outposts"
+      - "Una región adicional"
+      - "AWS Direct Connect"
+    correctas: [0]
+    explicacion: "Wavelength instala infraestructura de AWS dentro de las redes 5G de los operadores, junto a los dispositivos móviles."
+
+  - id: m01-q27
+    dominio: 3
+    enunciado: "Un estudio de animación ubicado en una ciudad lejana a cualquier región de AWS necesita que sus artistas trabajen sobre recursos de AWS con latencia de milisegundos. ¿Qué opción corresponde?"
+    opciones:
+      - "Zonas locales"
+      - "AWS Wavelength"
+      - "Una nueva zona de disponibilidad propia"
+      - "AWS Global Accelerator"
+    correctas: [0]
+    explicacion: "Una zona local extiende una región a una ciudad grande para dar latencia muy baja a los usuarios de esa ciudad."
+
+  - id: m01-q28
+    dominio: 3
+    enunciado: "¿En qué casos conviene desplegar una aplicación en más de una región de AWS? Elige dos."
+    opciones:
+      - "Para recuperarse si falla una región completa"
+      - "Para acercar la aplicación a usuarios de otro continente"
+      - "Para resistir la falla de un centro de datos dentro de la región"
+      - "Para no pagar transferencia de datos"
+      - "Para evitar el uso de zonas de disponibilidad"
+    correctas: [0, 1]
+    explicacion: "Varias regiones sirven para recuperación ante desastres, latencia con usuarios lejanos y soberanía de datos. La falla de un centro de datos se resiste con varias zonas de la misma región."

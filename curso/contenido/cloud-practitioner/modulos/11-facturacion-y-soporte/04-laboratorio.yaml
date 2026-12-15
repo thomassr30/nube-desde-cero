@@ -1,0 +1,172 @@
+tipo: laboratorio
+titulo: "Laboratorio: un presupuesto y etiquetas de costo"
+minutos: 20
+introduccion: |
+  Vas a crear un presupuesto con un aviso, etiquetar un recurso para atribuir su costo y consultar las API de costos y de precios.
+
+  Trabaja como tu administrador, con `bash lab.sh como admin`. El emulador no cobra: los montos que devuelve son inventados.
+introduccion_consola: |
+  Vas a crear un presupuesto con un aviso, etiquetar un recurso para atribuir su costo y consultar Cost Explorer y la API de precios.
+
+  En StackPort, trabaja con la conexión `admin`. Ninguna de las dos consolas tiene pantallas de facturación, así que casi todo este laboratorio se hace en el API Explorer.
+pasos:
+  - id: presupuesto
+    titulo: Crea un presupuesto con un aviso
+    texto: |
+      Un presupuesto mensual de 10 dólares que avisa por correo al llegar al 80 %:
+
+      ```bash
+      aws budgets create-budget --account-id 000000000000 \
+        --budget '{"BudgetName":"curso-presupuesto","BudgetLimit":{"Amount":"10","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' \
+        --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":80,"ThresholdType":"PERCENTAGE"},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"finanzas@example.com"}]}]'
+
+      aws budgets describe-budget --account-id 000000000000 --budget-name curso-presupuesto \
+        --query "Budget.[BudgetName,BudgetLimit.Amount,TimeUnit]" --output text
+      ```
+
+      `ACTUAL` avisa sobre el gasto ya ocurrido. Con `FORECASTED`, el aviso llegaría antes, cuando la proyección indique que el mes va a terminar sobre el límite.
+    consola: |
+      Un presupuesto mensual de 10 dólares que avisa por correo al llegar al 80 %:
+
+      ```explorador budgets CreateBudget
+      {
+        "AccountId": "000000000000",
+        "Budget": {
+          "BudgetName": "curso-presupuesto",
+          "BudgetLimit": {"Amount": "10", "Unit": "USD"},
+          "TimeUnit": "MONTHLY",
+          "BudgetType": "COST"
+        },
+        "NotificationsWithSubscribers": [
+          {
+            "Notification": {"NotificationType": "ACTUAL", "ComparisonOperator": "GREATER_THAN", "Threshold": 80, "ThresholdType": "PERCENTAGE"},
+            "Subscribers": [{"SubscriptionType": "EMAIL", "Address": "finanzas@example.com"}]
+          }
+        ]
+      }
+      ```
+
+      Revísalo:
+
+      ```explorador budgets DescribeBudget
+      {
+        "AccountId": "000000000000",
+        "BudgetName": "curso-presupuesto"
+      }
+      ```
+
+      `ACTUAL` avisa sobre el gasto ya ocurrido. Con `FORECASTED`, el aviso llegaría antes, cuando la proyección indique que el mes va a terminar sobre el límite.
+    verificar:
+      - servicio: budgets
+        operacion: describe_budget
+        parametros:
+          AccountId: "000000000000"
+          BudgetName: curso-presupuesto
+        mostrar: "join(' ', ['Límite:', Budget.BudgetLimit.Amount, Budget.BudgetLimit.Unit, 'por período', Budget.TimeUnit])"
+        si_falla: No encuentro el presupuesto curso-presupuesto.
+      - servicio: budgets
+        operacion: describe_notifications_for_budget
+        parametros:
+          AccountId: "000000000000"
+          BudgetName: curso-presupuesto
+        esperar: "length(Notifications) > `0`"
+        si_falla: El presupuesto existe, pero no tiene ningún aviso configurado.
+    si_pasa: El presupuesto existe y tiene un aviso.
+
+  - id: etiquetas
+    titulo: Etiqueta un recurso para atribuir su costo
+    texto: |
+      Crea un bucket y márcalo con el proyecto y el centro de costo al que pertenece:
+
+      ```bash
+      aws s3 mb s3://curso-costos
+      aws s3api put-bucket-tagging --bucket curso-costos \
+        --tagging 'TagSet=[{Key=Proyecto,Value=curso},{Key=CentroDeCosto,Value=formacion}]'
+      ```
+
+      Busca todos los recursos de ese centro de costo, sin importar de qué servicio sean:
+
+      ```bash
+      aws resourcegroupstaggingapi get-resources \
+        --tag-filters Key=CentroDeCosto,Values=formacion \
+        --query "ResourceTagMappingList[].ResourceARN" --output text
+      ```
+
+      En una cuenta real faltaría un paso: activar `CentroDeCosto` como etiqueta de asignación de costos en la consola de facturación, para que aparezca en Cost Explorer.
+    consola: |
+      En la consola de Floci, en **Storage**, crea el bucket `curso-costos`.
+
+      Márcalo con el proyecto y el centro de costo al que pertenece. En StackPort, entra a **Resources**, luego a **s3**, abre `curso-costos` y entra a la pestaña **Tags**. Con **Add tag** agrega estas dos etiquetas y guarda con **Save tags**:
+
+      | Key | Value |
+      |---|---|
+      | `Proyecto` | `curso` |
+      | `CentroDeCosto` | `formacion` |
+
+      Busca todos los recursos de ese centro de costo, sin importar de qué servicio sean:
+
+      ```explorador resourcegroupstaggingapi GetResources
+      {
+        "TagFilters": [{"Key": "CentroDeCosto", "Values": ["formacion"]}]
+      }
+      ```
+
+      En una cuenta real faltaría un paso: activar `CentroDeCosto` como etiqueta de asignación de costos en la consola de facturación, para que aparezca en Cost Explorer.
+    verificar:
+      servicio: resourcegroupstaggingapi
+      operacion: get_resources
+      parametros:
+        TagFilters:
+          - Key: CentroDeCosto
+            Values: [formacion]
+      esperar: "length(ResourceTagMappingList) > `0`"
+      mostrar: "ResourceTagMappingList[0].ResourceARN"
+    si_pasa: Hay al menos un recurso etiquetado con ese centro de costo.
+    si_falla: No encuentro recursos con la etiqueta CentroDeCosto igual a formacion.
+
+  - id: consultar
+    titulo: Consulta costos y precios
+    texto: |
+      Cost Explorer responde cuánto se gastó, agrupado como pidas:
+
+      ```bash
+      aws ce get-cost-and-usage \
+        --time-period Start=2026-11-01,End=2026-12-01 \
+        --granularity MONTHLY --metrics UnblendedCost \
+        --group-by Type=DIMENSION,Key=SERVICE \
+        --query "ResultsByTime[0].Groups[0:5].[Keys[0],Metrics.UnblendedCost.Amount]" --output table
+      ```
+
+      La API de precios responde cuánto cuesta algo antes de usarlo:
+
+      ```bash
+      aws pricing describe-services --service-code AmazonEC2 \
+        --query "Services[0].AttributeNames[0:8]" --output text
+      ```
+
+      Este paso no tiene verificación automática. Márcalo cuando hayas visto las dos respuestas.
+    consola: |
+      Cost Explorer responde cuánto se gastó, agrupado como pidas:
+
+      ```explorador ce GetCostAndUsage
+      {
+        "TimePeriod": {"Start": "2026-11-01", "End": "2026-12-01"},
+        "Granularity": "MONTHLY",
+        "Metrics": ["UnblendedCost"],
+        "GroupBy": [{"Type": "DIMENSION", "Key": "SERVICE"}]
+      }
+      ```
+
+      La API de precios responde cuánto cuesta algo antes de usarlo:
+
+      ```explorador pricing DescribeServices
+      {
+        "ServiceCode": "AmazonEC2"
+      }
+      ```
+
+      En la consola de AWS, lo mismo se ve en Cost Explorer y en la Calculadora de precios de AWS.
+
+      Este paso no tiene verificación automática. Márcalo cuando hayas visto las dos respuestas.
+cierre: |
+  Presupuesto para enterarse a tiempo, etiquetas para saber de quién es cada gasto, y las API de costos para mirar hacia atrás y hacia adelante. Con eso se cubre lo práctico del dominio; el resto es reconocer qué herramienta sirve en cada momento.

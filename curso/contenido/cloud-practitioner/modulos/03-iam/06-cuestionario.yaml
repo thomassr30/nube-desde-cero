@@ -1,0 +1,306 @@
+tipo: cuestionario
+titulo: "Cuestionario del módulo 3"
+introduccion: "Preguntas sobre el usuario raíz, usuarios, grupos, roles, políticas y buenas prácticas de IAM."
+preguntas:
+  - id: m03-q01
+    enunciado: "Una empresa acaba de crear su cuenta de AWS. ¿Cuál es la primera medida recomendada para protegerla?"
+    opciones:
+      - "Crear llaves de acceso para el usuario raíz"
+      - "Activar MFA en el usuario raíz"
+      - "Compartir la contraseña raíz con el equipo de operaciones"
+      - "Eliminar el usuario raíz"
+    correctas: [1]
+    explicacion: "El usuario raíz tiene acceso total y no se puede restringir, por eso lo primero es protegerlo con MFA. No se puede eliminar, y no debe tener llaves de acceso."
+
+  - id: m03-q02
+    enunciado: "¿Cuál de estas tareas solo puede realizar el usuario raíz?"
+    opciones:
+      - "Crear usuarios de IAM"
+      - "Lanzar instancias de EC2"
+      - "Cerrar la cuenta de AWS"
+      - "Crear buckets de S3"
+    correctas: [2]
+    explicacion: "Cerrar la cuenta y cambiar sus datos de acceso son tareas reservadas al usuario raíz. Las demás se delegan a identidades de IAM."
+
+  - id: m03-q03
+    enunciado: "¿Qué describe mejor el principio de mínimo privilegio?"
+    opciones:
+      - "Dar a todos los usuarios acceso de administrador para evitar bloqueos"
+      - "Dar solo los permisos necesarios para realizar una tarea"
+      - "Usar un único usuario compartido por equipo"
+      - "Dar acceso total y quitar permisos cuando ocurra un incidente"
+    correctas: [1]
+    explicacion: "Mínimo privilegio es partir sin permisos y otorgar solo los que la tarea requiere."
+
+  - id: m03-q04
+    enunciado: "Una aplicación que corre en una instancia de EC2 necesita leer objetos de un bucket de S3. ¿Cuál es la forma más segura de darle acceso?"
+    opciones:
+      - "Guardar las llaves de acceso de un usuario en el código de la aplicación"
+      - "Asociar un rol de IAM a la instancia"
+      - "Usar las credenciales del usuario raíz"
+      - "Hacer público el bucket"
+    correctas: [1]
+    explicacion: "Un rol asociado a la instancia entrega credenciales temporales que rotan solas, sin llaves permanentes que guardar."
+
+  - id: m03-q05
+    enunciado: "Un usuario pertenece a un grupo cuya política permite `s3:DeleteObject`. Además tiene una política en línea que niega explícitamente `s3:DeleteObject`. ¿Qué ocurre cuando intenta borrar un objeto?"
+    opciones:
+      - "Se permite, porque la política del grupo se evalúa primero"
+      - "Se permite, porque las políticas en línea no pueden negar"
+      - "Se niega, porque la denegación explícita siempre prevalece"
+      - "Depende del orden en que se adjuntaron las políticas"
+    correctas: [2]
+    explicacion: "Una denegación explícita gana siempre sobre cualquier permiso, sin importar de dónde venga."
+
+  - id: m03-q06
+    enunciado: "Se crea un usuario de IAM nuevo y no se le adjunta ninguna política ni se agrega a ningún grupo. ¿Qué puede hacer?"
+    opciones:
+      - "Todo, hasta que se le restrinja"
+      - "Solo leer recursos"
+      - "Nada"
+      - "Solo usar servicios gratuitos"
+    correctas: [2]
+    explicacion: "En IAM todo está negado por defecto. Es la denegación implícita."
+
+  - id: m03-q07
+    enunciado: "¿Qué necesita un desarrollador para usar AWS CLI con su usuario de IAM?"
+    opciones:
+      - "Su contraseña de la consola"
+      - "Una llave de acceso, formada por un identificador y una llave secreta"
+      - "Un certificado de AWS Certificate Manager"
+      - "Un par de llaves de EC2"
+    correctas: [1]
+    explicacion: "El acceso programático usa llaves de acceso. La contraseña sirve para la consola web."
+
+  - id: m03-q08
+    enunciado: "¿Cuál es la forma recomendada de dar los mismos permisos a diez desarrolladores?"
+    opciones:
+      - "Adjuntar las políticas a cada usuario por separado"
+      - "Crear un grupo, adjuntarle las políticas y agregar a los usuarios"
+      - "Compartir un solo usuario entre los diez"
+      - "Entregarles las credenciales del usuario raíz"
+    correctas: [1]
+    explicacion: "Los permisos se administran por grupo. Cada persona conserva su identidad propia y hereda los permisos del grupo."
+
+  - id: m03-q09
+    enunciado: "¿Qué entrega un rol de IAM a quien lo asume?"
+    opciones:
+      - "Una contraseña permanente"
+      - "Credenciales temporales"
+      - "Una llave de acceso que no vence"
+      - "Un certificado TLS"
+    correctas: [1]
+    explicacion: "Al asumir un rol, AWS STS entrega credenciales temporales que vencen solas."
+
+  - id: m03-q10
+    enunciado: "Una empresa con varias cuentas de AWS quiere que sus empleados inicien sesión una sola vez, con las credenciales corporativas, para acceder a todas. ¿Qué servicio conviene?"
+    opciones:
+      - "Amazon Cognito"
+      - "AWS IAM Identity Center"
+      - "AWS Secrets Manager"
+      - "Amazon GuardDuty"
+    correctas: [1]
+    explicacion: "IAM Identity Center ofrece inicio de sesión único para el personal en varias cuentas. Cognito es para los usuarios finales de una aplicación."
+
+  - id: m03-q11
+    enunciado: "Una aplicación móvil necesita que sus clientes se registren e inicien sesión, también con cuentas de redes sociales. ¿Qué servicio se usa?"
+    opciones:
+      - "AWS IAM Identity Center"
+      - "Amazon Cognito"
+      - "AWS Organizations"
+      - "AWS Directory Service"
+    correctas: [1]
+    explicacion: "Cognito administra el registro y el inicio de sesión de los usuarios de aplicaciones web y móviles."
+
+  - id: m03-q12
+    enunciado: "Un administrador necesita una lista de todos los usuarios de la cuenta con el estado de sus contraseñas, llaves de acceso y MFA. ¿Qué herramienta de IAM la entrega?"
+    opciones:
+      - "El informe de credenciales"
+      - "IAM Access Analyzer"
+      - "AWS Artifact"
+      - "El simulador de políticas"
+    correctas: [0]
+    explicacion: "El informe de credenciales lista a todos los usuarios y el estado de cada una de sus credenciales."
+
+  - id: m03-q13
+    enunciado: "Una empresa quiere saber si alguno de sus buckets o roles está compartido con una entidad externa a su cuenta. ¿Qué herramienta lo identifica?"
+    opciones:
+      - "El informe de credenciales"
+      - "IAM Access Analyzer"
+      - "Amazon Inspector"
+      - "AWS Config"
+    correctas: [1]
+    explicacion: "IAM Access Analyzer analiza las políticas de los recursos y señala los que permiten acceso desde fuera de la cuenta."
+
+  - id: m03-q14
+    enunciado: "¿Cuáles son buenas prácticas de IAM? Elige dos."
+    opciones:
+      - "Rotar las llaves de acceso con regularidad"
+      - "Compartir un usuario entre los miembros de un equipo"
+      - "Guardar las llaves de acceso en el repositorio de código"
+      - "Exigir MFA a los usuarios con privilegios"
+      - "Usar el usuario raíz para las tareas diarias"
+    correctas: [0, 3]
+    explicacion: "Rotar llaves y exigir MFA reducen el riesgo de credenciales comprometidas. Las otras opciones son prácticas que AWS desaconseja."
+
+  - id: m03-q15
+    enunciado: "¿Qué afirmación sobre IAM es correcta?"
+    opciones:
+      - "Es un servicio regional y hay que configurarlo en cada región"
+      - "Es un servicio global y no tiene costo adicional"
+      - "Solo administra el acceso a Amazon S3"
+      - "Reemplaza a los grupos de seguridad de las instancias"
+    correctas: [1]
+    explicacion: "IAM es global: sus usuarios, grupos, roles y políticas valen en todas las regiones, y usarlo no tiene costo."
+
+  - id: m03-q16
+    enunciado: "En una política de IAM, ¿qué elemento indica sobre qué recursos se aplica la declaración?"
+    opciones:
+      - "Effect"
+      - "Action"
+      - "Resource"
+      - "Version"
+    correctas: [2]
+    explicacion: "Resource contiene el ARN de los recursos. Effect indica si se permite o se niega, y Action indica las operaciones."
+
+  - id: m03-q17
+    enunciado: "Un auditor externo necesita revisar durante una semana los recursos de la cuenta de una empresa, usando su propia cuenta de AWS. ¿Qué conviene crear?"
+    opciones:
+      - "Un usuario de IAM con llaves de acceso permanentes"
+      - "Un rol de IAM que el auditor pueda asumir desde su cuenta"
+      - "Una copia de las credenciales del usuario raíz"
+      - "Un grupo de seguridad"
+    correctas: [1]
+    explicacion: "El acceso entre cuentas se resuelve con un rol. El auditor lo asume desde su cuenta y recibe credenciales temporales, sin crear un usuario nuevo."
+
+  - id: m03-q18
+    enunciado: "Según el modelo de responsabilidad compartida, ¿quién es responsable de activar MFA para los usuarios de IAM de una cuenta?"
+    opciones:
+      - "AWS"
+      - "El cliente"
+      - "El proveedor de identidad"
+      - "Nadie, viene activado por defecto"
+    correctas: [1]
+    explicacion: "La configuración de las identidades y sus credenciales es responsabilidad del cliente."
+
+  - id: m03-q19
+    enunciado: "Una empresa quiere que sus empleados entren a AWS con las credenciales de su directorio corporativo, sin crear un usuario de IAM para cada uno. ¿Cómo se llama este mecanismo?"
+    opciones:
+      - "Federación de identidades"
+      - "Facturación consolidada"
+      - "Rotación de llaves de acceso"
+      - "Política de contraseñas"
+    correctas: [0]
+    explicacion: "Con la federación, AWS confía en un directorio externo y entrega credenciales temporales a quien inicia sesión en él."
+
+  - id: m03-q20
+    enunciado: "¿Qué ventaja tiene la federación de identidades cuando un empleado deja la empresa?"
+    opciones:
+      - "Al desactivarlo en el directorio corporativo pierde también el acceso a AWS"
+      - "Sus llaves de acceso siguen funcionando para no interrumpir procesos"
+      - "AWS elimina su cuenta de AWS automáticamente"
+      - "No tiene ninguna ventaja frente a usuarios de IAM"
+    correctas: [0]
+    explicacion: "Las identidades se administran en un solo lugar. Desactivar a la persona en el directorio corta su acceso a todo, AWS incluido."
+
+  - id: m03-q21
+    enunciado: "¿Qué agrega la autenticación multifactor al inicio de sesión?"
+    opciones:
+      - "Un segundo factor, como un código de una aplicación o una llave física, además de la contraseña"
+      - "Una contraseña más larga"
+      - "Permisos de administrador temporales"
+      - "El cifrado de los datos del usuario"
+    correctas: [0]
+    explicacion: "Con MFA no basta conocer la contraseña: también hay que tener el dispositivo que entrega el segundo factor."
+
+  - id: m03-q22
+    enunciado: "¿Qué se puede definir en una política de contraseñas de IAM? Elige dos."
+    opciones:
+      - "El largo mínimo de las contraseñas"
+      - "Que las contraseñas venzan después de un tiempo"
+      - "Qué servicios puede usar cada usuario"
+      - "La región donde se guardan las contraseñas"
+      - "El costo de cada inicio de sesión"
+    correctas: [0, 1]
+    explicacion: "La política de contraseñas fija largo, complejidad, vencimiento y reutilización. Qué puede hacer cada usuario se define con políticas de permisos."
+
+  - id: m03-q23
+    enunciado: "Un desarrollador subió por error una llave de acceso a un repositorio público. ¿Qué debería hacer primero?"
+    opciones:
+      - "Desactivar y eliminar la llave filtrada, y crear una nueva"
+      - "Borrar el repositorio y seguir usando la llave"
+      - "Cambiar la contraseña de la consola del usuario"
+      - "Activar Amazon Macie en la cuenta"
+    correctas: [0]
+    explicacion: "Una llave filtrada sirve a cualquiera hasta que se desactiva. Lo primero es desactivarla y reemplazarla; borrar el repositorio no la invalida."
+
+  - id: m03-q24
+    enunciado: "Una aplicación necesita guardar la dirección de su base de datos y otros valores de configuración que no requieren rotación automática. ¿Qué opción es la más adecuada y económica?"
+    opciones:
+      - "Parameter Store, de AWS Systems Manager"
+      - "AWS Secrets Manager"
+      - "AWS KMS"
+      - "AWS Artifact"
+    correctas: [0]
+    explicacion: "Parameter Store guarda configuración y secretos simples sin costo en su nivel estándar. Secrets Manager es de pago y se elige cuando hay que rotar secretos."
+
+  - id: m03-q25
+    enunciado: "¿Qué es una política administrada por AWS?"
+    opciones:
+      - "Una política predefinida que AWS crea y mantiene para casos comunes, como el acceso de solo lectura"
+      - "Una política escrita dentro de un único usuario"
+      - "Una política que se adjunta a un bucket de S3"
+      - "Una política que solo puede usar el usuario raíz"
+    correctas: [0]
+    explicacion: "AWS mantiene políticas listas para casos frecuentes. Las administradas por el cliente se escriben y mantienen a medida."
+
+  - id: m03-q26
+    enunciado: "¿Qué servicio entrega las credenciales temporales cuando alguien asume un rol de IAM?"
+    opciones:
+      - "AWS STS"
+      - "AWS KMS"
+      - "Amazon Cognito"
+      - "AWS Secrets Manager"
+    correctas: [0]
+    explicacion: "AWS Security Token Service emite las credenciales temporales de los roles, que vencen solas."
+
+  - id: m03-q27
+    enunciado: "¿Cuáles son formas recomendadas de proteger el usuario raíz? Elige dos."
+    opciones:
+      - "Activarle MFA"
+      - "No crearle llaves de acceso"
+      - "Usarlo para la administración diaria"
+      - "Compartir su contraseña con el equipo de TI"
+      - "Desactivar CloudTrail para que no quede registro"
+    correctas: [0, 1]
+    explicacion: "El usuario raíz se protege con MFA, sin llaves de acceso y reservándolo para las pocas tareas que solo él puede hacer."
+
+  - id: m03-q28
+    enunciado: "El único administrador de IAM de una cuenta se quitó por error todos sus permisos y nadie más puede administrar IAM. ¿Quién puede restaurarlos?"
+    opciones:
+      - "El usuario raíz de la cuenta"
+      - "Cualquier usuario de IAM con permisos de solo lectura"
+      - "AWS Trusted Advisor, de forma automática"
+      - "Nadie; la cuenta queda bloqueada para siempre"
+    correctas: [0]
+    explicacion: "Restablecer los permisos de IAM cuando el único administrador los perdió es una de las tareas reservadas al usuario raíz."
+
+  - id: m03-q29
+    enunciado: "Un administrador quiere recortar los permisos de un rol para dejar solo los servicios que realmente usa. ¿Qué información de IAM le ayuda?"
+    opciones:
+      - "La información de último acceso"
+      - "AWS Artifact"
+      - "El informe de costos y uso"
+      - "AWS Health Dashboard"
+    correctas: [0]
+    explicacion: "El último acceso muestra qué servicios usó cada identidad y cuándo, para quitar los permisos que sobran y acercarse al mínimo privilegio."
+
+  - id: m03-q30
+    enunciado: "Una empresa quiere conectar sus recursos de AWS con su Microsoft Active Directory. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS Directory Service"
+      - "Amazon Cognito"
+      - "AWS Organizations"
+      - "AWS Secrets Manager"
+    correctas: [0]
+    explicacion: "Directory Service ofrece Active Directory administrado en AWS o conecta con el que la empresa ya tiene."

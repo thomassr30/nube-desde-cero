@@ -1,0 +1,183 @@
+tipo: laboratorio
+titulo: "Laboratorio: dos zonas de disponibilidad"
+minutos: 20
+introduccion: |
+  La alta disponibilidad en AWS empieza por repartir recursos en más de una zona. En este laboratorio vas a crear una red con una subred en cada zona y a etiquetarla para poder atribuir su costo.
+
+  Trabaja en la terminal del laboratorio, que se abre con `bash lab.sh consola`.
+introduccion_consola: |
+  La alta disponibilidad en AWS empieza por repartir recursos en más de una zona. En este laboratorio vas a crear una red con una subred en cada zona y a etiquetarla para poder atribuir su costo.
+
+  La consola de Floci crea redes y subredes, pero sus formularios no aceptan etiquetas, y este laboratorio las necesita. Por eso los recursos se crean en el API Explorer de StackPort, y en la consola de Floci se miran.
+pasos:
+  - id: explorar
+    titulo: Mira las regiones y las zonas
+    texto: |
+      Lista las regiones que conoce el emulador y las zonas de la región en la que trabajas:
+
+      ```bash
+      aws ec2 describe-regions --query "Regions[].RegionName" --output table
+      aws ec2 describe-availability-zones --query "AvailabilityZones[].ZoneName" --output text
+      ```
+
+      Las zonas terminan en letra: `us-east-1a`, `us-east-1b`, `us-east-1c`. Son tres centros de datos distintos dentro de la misma región.
+
+      Este paso no tiene verificación automática. Márcalo cuando hayas visto las dos listas.
+    consola: |
+      En el API Explorer de StackPort, lista las regiones que conoce el emulador:
+
+      ```explorador ec2 DescribeRegions
+      {}
+      ```
+
+      Y las zonas de la región en la que trabajas:
+
+      ```explorador ec2 DescribeAvailabilityZones
+      {}
+      ```
+
+      Las zonas terminan en letra: `us-east-1a`, `us-east-1b`, `us-east-1c`. Son tres centros de datos distintos dentro de la misma región.
+
+      Este paso no tiene verificación automática. Márcalo cuando hayas visto las dos listas.
+
+  - id: red
+    titulo: Crea una red
+    texto: |
+      Una VPC es una red privada dentro de una región. Créala con una etiqueta de nombre:
+
+      ```bash
+      aws ec2 create-vpc --cidr-block 10.213.0.0/24 \
+        --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=curso-red}]'
+      ```
+
+      Guarda su identificador en una variable para los pasos que siguen:
+
+      ```bash
+      VPC=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=curso-red \
+        --query "Vpcs[0].VpcId" --output text)
+      echo $VPC
+      ```
+
+      Una VPC abarca toda la región. Todavía no está en ninguna zona.
+    consola: |
+      Una VPC es una red privada dentro de una región. Créala con una etiqueta de nombre:
+
+      ```explorador ec2 CreateVpc
+      {
+        "CidrBlock": "10.213.0.0/24",
+        "TagSpecifications": [
+          {"ResourceType": "vpc", "Tags": [{"Key": "Name", "Value": "curso-red"}]}
+        ]
+      }
+      ```
+
+      En la respuesta, copia el valor de `VpcId`, que empieza con `vpc-`. Lo necesitas en los pasos que siguen.
+
+      Una VPC abarca toda la región. Todavía no está en ninguna zona.
+    verificar:
+      servicio: ec2
+      operacion: describe_vpcs
+      parametros:
+        Filters:
+          - Name: tag:Name
+            Values: [curso-red]
+      esperar: "length(Vpcs) > `0`"
+      mostrar: "join(' ', ['Red', Vpcs[0].VpcId, 'con rango', Vpcs[0].CidrBlock])"
+    si_pasa: La red existe.
+    si_falla: No encuentro una VPC con la etiqueta Name igual a curso-red.
+
+  - id: subredes
+    titulo: Crea una subred en cada zona
+    texto: |
+      A diferencia de la VPC, una subred vive en una sola zona. Crea dos, una en cada zona:
+
+      ```bash
+      aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.213.0.0/26 \
+        --availability-zone us-east-1a \
+        --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=curso-subred-a}]'
+
+      aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.213.0.64/26 \
+        --availability-zone us-east-1b \
+        --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=curso-subred-b}]'
+      ```
+
+      Si la zona `us-east-1a` fallara, lo que tengas en la subred de `us-east-1b` seguiría funcionando.
+    consola: |
+      A diferencia de la VPC, una subred vive en una sola zona. Crea dos, una en cada zona. En los dos bloques, reemplaza `<ID de tu VPC>` por el `VpcId` que copiaste:
+
+      ```explorador ec2 CreateSubnet
+      {
+        "VpcId": "<ID de tu VPC>",
+        "CidrBlock": "10.213.0.0/26",
+        "AvailabilityZone": "us-east-1a",
+        "TagSpecifications": [
+          {"ResourceType": "subnet", "Tags": [{"Key": "Name", "Value": "curso-subred-a"}]}
+        ]
+      }
+      ```
+
+      ```explorador ec2 CreateSubnet
+      {
+        "VpcId": "<ID de tu VPC>",
+        "CidrBlock": "10.213.0.64/26",
+        "AvailabilityZone": "us-east-1b",
+        "TagSpecifications": [
+          {"ResourceType": "subnet", "Tags": [{"Key": "Name", "Value": "curso-subred-b"}]}
+        ]
+      }
+      ```
+
+      Abre la consola de Floci, entra a **Networking** y mira la sección **Subnets**: las dos subredes aparecen con su rango. Si la zona `us-east-1a` fallara, lo que tengas en la subred de `us-east-1b` seguiría funcionando.
+    verificar:
+      servicio: ec2
+      operacion: describe_subnets
+      parametros:
+        Filters:
+          - Name: tag:Name
+            Values: [curso-subred-a, curso-subred-b]
+      esperar: "contains(Subnets[].AvailabilityZone, 'us-east-1a') && contains(Subnets[].AvailabilityZone, 'us-east-1b')"
+      mostrar: "join(' y ', sort(Subnets[].AvailabilityZone))"
+    si_pasa: Hay subredes en dos zonas distintas.
+    si_falla: Necesito las subredes curso-subred-a en us-east-1a y curso-subred-b en us-east-1b.
+
+  - id: etiqueta
+    titulo: Etiqueta la red para atribuir su costo
+    texto: |
+      Las etiquetas son pares de clave y valor que se pegan a los recursos. Sirven para ordenar y, en una cuenta real, para saber cuánto gasta cada proyecto.
+
+      ```bash
+      aws ec2 create-tags --resources $VPC --tags Key=Proyecto,Value=curso
+      ```
+
+      Compruébalo:
+
+      ```bash
+      aws ec2 describe-vpcs --vpc-ids $VPC --query "Vpcs[0].Tags" --output table
+      ```
+    consola: |
+      Las etiquetas son pares de clave y valor que se pegan a los recursos. Sirven para ordenar y, en una cuenta real, para saber cuánto gasta cada proyecto. Agrega una a la red, otra vez con tu `VpcId`:
+
+      ```explorador ec2 CreateTags
+      {
+        "Resources": ["<ID de tu VPC>"],
+        "Tags": [{"Key": "Proyecto", "Value": "curso"}]
+      }
+      ```
+
+      Compruébalo en StackPort: en **Resources**, entra a **ec2**, abre la pestaña **VPCs** y busca `curso-red`.
+    verificar:
+      servicio: ec2
+      operacion: describe_vpcs
+      parametros:
+        Filters:
+          - Name: tag:Proyecto
+            Values: [curso]
+          - Name: tag:Name
+            Values: [curso-red]
+      esperar: "length(Vpcs) > `0`"
+    si_pasa: La red tiene la etiqueta Proyecto con el valor curso.
+    si_falla: La red curso-red todavía no tiene la etiqueta Proyecto con el valor curso.
+cierre: |
+  Quedaste con una red repartida en dos zonas y etiquetada. Es la base de cualquier arquitectura de alta disponibilidad: los servidores, las bases de datos y los balanceadores se reparten después entre esas subredes.
+
+  En una cuenta real, la etiqueta `Proyecto` se puede activar como etiqueta de asignación de costos y aparece como filtro en los informes de gasto. El módulo 7 vuelve sobre las redes en detalle.

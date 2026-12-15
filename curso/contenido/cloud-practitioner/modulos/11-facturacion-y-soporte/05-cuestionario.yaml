@@ -1,0 +1,325 @@
+tipo: cuestionario
+titulo: "Cuestionario del módulo 11"
+introduccion: "Preguntas sobre modelos de precio, herramientas de costos y planes de soporte."
+preguntas:
+  - id: m11-q01
+    enunciado: "Una empresa ejecuta trabajos de procesamiento por lotes que pueden detenerse y reanudarse sin problema. ¿Qué opción de compra de EC2 ofrece el mayor ahorro?"
+    opciones:
+      - "Instancias de spot"
+      - "Bajo demanda"
+      - "Hosts dedicados"
+      - "Instancias reservadas"
+    correctas: [0]
+    explicacion: "Las instancias de spot tienen el mayor descuento, a cambio de que AWS pueda interrumpirlas."
+
+  - id: m11-q02
+    enunciado: "Una aplicación necesita servidores encendidos de forma constante durante los próximos tres años. ¿Qué opciones reducen el costo frente al precio bajo demanda? Elige dos."
+    opciones:
+      - "Instancias reservadas"
+      - "Savings Plans"
+      - "Instancias de spot"
+      - "Hosts dedicados bajo demanda"
+      - "Aumentar el tamaño de las instancias"
+    correctas: [0, 1]
+    explicacion: "Las instancias reservadas y los Savings Plans dan descuento a cambio de un compromiso de uno o tres años."
+
+  - id: m11-q03
+    enunciado: "Una empresa tiene licencias de software que se cuentan por núcleo físico del servidor y debe usarlas en AWS. ¿Qué opción de EC2 necesita?"
+    opciones:
+      - "Hosts dedicados"
+      - "Instancias de spot"
+      - "Bajo demanda"
+      - "Savings Plans"
+    correctas: [0]
+    explicacion: "Un host dedicado es un servidor físico completo, lo que permite usar licencias atadas al hardware."
+
+  - id: m11-q04
+    enunciado: "Antes de migrar, una empresa quiere estimar cuánto costará mensualmente la arquitectura que planea crear en AWS. ¿Qué herramienta debería usar?"
+    opciones:
+      - "La calculadora de precios de AWS"
+      - "AWS Cost Explorer"
+      - "AWS Budgets"
+      - "El informe de costos y uso"
+    correctas: [0]
+    explicacion: "La calculadora de precios estima costos de recursos que todavía no existen."
+
+  - id: m11-q05
+    enunciado: "Una empresa quiere recibir un aviso cuando su gasto mensual proyectado supere un monto definido. ¿Qué servicio lo hace?"
+    opciones:
+      - "AWS Budgets"
+      - "La calculadora de precios de AWS"
+      - "AWS Artifact"
+      - "AWS Config"
+    correctas: [0]
+    explicacion: "Budgets permite definir presupuestos y avisar por gasto real o proyectado."
+
+  - id: m11-q06
+    enunciado: "Un analista quiere ver en gráficos cómo se distribuyó el gasto de los últimos meses por servicio y proyectar el de los próximos. ¿Qué herramienta corresponde?"
+    opciones:
+      - "AWS Cost Explorer"
+      - "AWS Budgets"
+      - "AWS Trusted Advisor"
+      - "Amazon CloudWatch"
+    correctas: [0]
+    explicacion: "Cost Explorer visualiza y analiza el gasto pasado y entrega proyecciones."
+
+  - id: m11-q07
+    enunciado: "¿Qué herramienta entrega el detalle más completo de costos y uso, línea por línea?"
+    opciones:
+      - "El informe de costos y uso"
+      - "AWS Budgets"
+      - "La calculadora de precios de AWS"
+      - "AWS Health Dashboard"
+    correctas: [0]
+    explicacion: "El informe de costos y uso contiene el mayor nivel de detalle disponible."
+
+  - id: m11-q08
+    enunciado: "Una empresa quiere saber cuánto gasta cada uno de sus proyectos dentro de una misma cuenta. ¿Qué debería usar?"
+    opciones:
+      - "Etiquetas de asignación de costos"
+      - "Grupos de seguridad"
+      - "Políticas de control de servicios"
+      - "Réplicas de lectura"
+    correctas: [0]
+    explicacion: "Las etiquetas de asignación de costos permiten clasificar el gasto por proyecto, equipo o centro de costo."
+
+  - id: m11-q09
+    enunciado: "¿Cuál es un beneficio de la facturación consolidada de AWS Organizations?"
+    opciones:
+      - "Cada cuenta recibe su propio nivel gratuito ilimitado"
+      - "El consumo de las cuentas se suma para alcanzar descuentos por volumen"
+      - "Elimina el cobro por transferencia de datos"
+      - "Otorga automáticamente el plan de soporte Enterprise"
+    correctas: [1]
+    explicacion: "Al sumar el consumo de todas las cuentas se alcanzan antes los tramos de descuento, y hay una sola factura."
+
+  - id: m11-q10
+    enunciado: "En general, ¿qué transferencia de datos cobra AWS?"
+    opciones:
+      - "Los datos que entran a AWS desde internet"
+      - "Los datos que salen de AWS hacia internet"
+      - "Ambas por igual"
+      - "Ninguna"
+    correctas: [1]
+    explicacion: "La entrada de datos no se cobra. La salida hacia internet sí."
+
+  - id: m11-q11
+    enunciado: "Según la guía del examen CLF-C02, ¿qué plan de soporte incluye un gerente técnico de cuenta designado?"
+    opciones:
+      - "Basic"
+      - "Developer"
+      - "Business"
+      - "Enterprise"
+    correctas: [3]
+    explicacion: "El gerente técnico de cuenta designado corresponde al plan Enterprise."
+
+  - id: m11-q12
+    enunciado: "Según la guía del examen CLF-C02, ¿cuál es el plan de menor costo que entrega soporte técnico por teléfono las 24 horas y todas las revisiones de AWS Trusted Advisor?"
+    opciones:
+      - "Developer"
+      - "Business"
+      - "Enterprise On-Ramp"
+      - "Enterprise"
+    correctas: [1]
+    explicacion: "Business es el primer plan con soporte telefónico permanente y el conjunto completo de revisiones de Trusted Advisor."
+
+  - id: m11-q13
+    enunciado: "¿Qué incluye el plan de soporte Basic?"
+    opciones:
+      - "Soporte técnico por teléfono las 24 horas"
+      - "Un gerente técnico de cuenta"
+      - "Documentación, foros y soporte para temas de cuenta y facturación"
+      - "Respuesta en 15 minutos ante caídas críticas"
+    correctas: [2]
+    explicacion: "Basic no incluye soporte técnico. Cubre documentación, comunidad y consultas de cuenta y facturación."
+
+  - id: m11-q14
+    enunciado: "Una empresa busca software de seguridad de un tercero que pueda desplegar en AWS y pagar a través de su factura de AWS. ¿Dónde lo encuentra?"
+    opciones:
+      - "AWS Marketplace"
+      - "AWS Artifact"
+      - "AWS Service Catalog"
+      - "AWS re:Post"
+    correctas: [0]
+    explicacion: "Marketplace es el catálogo de software de terceros que se compra y factura a través de AWS."
+
+  - id: m11-q15
+    enunciado: "El servidor de una empresa está recibiendo un ataque que proviene de direcciones IP de AWS. ¿A quién debería reportarlo?"
+    opciones:
+      - "Al equipo de confianza y seguridad de AWS"
+      - "A AWS Marketplace"
+      - "A la red de socios de AWS"
+      - "A AWS Trusted Advisor"
+    correctas: [0]
+    explicacion: "El equipo de confianza y seguridad recibe los reportes de abuso de recursos de AWS."
+
+  - id: m11-q16
+    enunciado: "Una empresa sin experiencia en la nube quiere contratar a una consultora certificada que la ayude a migrar. ¿Qué recurso de AWS le permite encontrarla?"
+    opciones:
+      - "La red de socios de AWS"
+      - "AWS Budgets"
+      - "AWS Health Dashboard"
+      - "El Centro de conocimientos"
+    correctas: [0]
+    explicacion: "La red de socios reúne a empresas consultoras y tecnológicas validadas por AWS."
+
+  - id: m11-q17
+    enunciado: "¿Cuál de estas afirmaciones describe el modelo de pago por uso de AWS?"
+    opciones:
+      - "Se paga un monto fijo anual sin importar el consumo"
+      - "Se paga solo por los recursos consumidos, sin contratos de largo plazo obligatorios"
+      - "Se paga por adelantado toda la capacidad estimada"
+      - "Solo se paga si se supera el nivel gratuito durante tres meses seguidos"
+    correctas: [1]
+    explicacion: "El pago por uso significa pagar lo consumido, sin compromisos ni cargos por terminar."
+
+  - id: m11-q18
+    enunciado: "¿Qué herramienta identifica instancias de EC2 con muy poco uso y recomienda acciones para reducir costos, entre otras revisiones de buenas prácticas?"
+    opciones:
+      - "AWS Trusted Advisor"
+      - "AWS Artifact"
+      - "Amazon Inspector"
+      - "AWS Budgets"
+    correctas: [0]
+    explicacion: "Trusted Advisor incluye revisiones de optimización de costos, como la detección de recursos infrautilizados."
+
+  - id: m11-q19
+    enunciado: "Una empresa quiere usar AWS por un pico de trabajo de dos semanas, sin compromiso y sin riesgo de interrupciones. ¿Qué opción de compra de EC2 le conviene?"
+    opciones:
+      - "Bajo demanda"
+      - "Instancias de spot"
+      - "Instancias reservadas a tres años"
+      - "Hosts dedicados"
+    correctas: [0]
+    explicacion: "Bajo demanda no exige compromiso y no se interrumpe. Spot es más barato, pero puede interrumpirse."
+
+  - id: m11-q20
+    enunciado: "Una empresa necesita asegurar que habrá instancias de un tipo específico disponibles en una zona de disponibilidad durante un evento de una semana, sin comprometerse por uno o tres años. ¿Qué opción corresponde?"
+    opciones:
+      - "Reservas de capacidad bajo demanda"
+      - "Instancias reservadas a un año"
+      - "Instancias de spot"
+      - "Savings Plans"
+    correctas: [0]
+    explicacion: "Las reservas de capacidad apartan instancias en una zona sin plazo mínimo. Se pagan mientras existen, aunque no se usen."
+
+  - id: m11-q21
+    enunciado: "¿Qué diferencia a los hosts dedicados de las instancias dedicadas?"
+    opciones:
+      - "Con un host dedicado el cliente ve y controla el servidor físico, lo que permite usar licencias por núcleo"
+      - "Las instancias dedicadas comparten hardware con otros clientes"
+      - "Los hosts dedicados no se cobran"
+      - "Solo las instancias dedicadas se pueden detener"
+    correctas: [0]
+    explicacion: "Ambos usan hardware exclusivo. El host dedicado además da visibilidad del servidor físico, necesaria para algunas licencias."
+
+  - id: m11-q22
+    enunciado: "¿Qué ventaja tienen los Savings Plans frente a las instancias reservadas de un tipo específico?"
+    opciones:
+      - "El descuento se mantiene aunque cambie el tipo de instancia, porque el compromiso es de gasto por hora"
+      - "No exigen ningún compromiso"
+      - "Permiten interrumpir las instancias"
+      - "Incluyen soporte Enterprise"
+    correctas: [0]
+    explicacion: "En un Savings Plan el compromiso es un monto por hora. Con un Compute Savings Plan el descuento sigue aunque cambie la familia, el tamaño o la región de la instancia; un EC2 Instance Savings Plan queda atado a una familia en una región, pero admite cambiar de tamaño."
+
+  - id: m11-q23
+    enunciado: "Una empresa compró instancias reservadas en una de las cuentas de su organización, que usa facturación consolidada. ¿Qué ocurre con el descuento?"
+    opciones:
+      - "Puede aplicarse al uso equivalente de otras cuentas de la organización"
+      - "Solo se aplica en la cuenta que lo compró"
+      - "Se pierde si otra cuenta lanza instancias"
+      - "Se convierte en créditos de soporte"
+    correctas: [0]
+    explicacion: "Con facturación consolidada, los descuentos de reservas y Savings Plans se comparten entre las cuentas de la organización."
+
+  - id: m11-q24
+    enunciado: "¿Cuál de estas transferencias de datos genera un cobro?"
+    opciones:
+      - "Copiar datos de una región de AWS a otra"
+      - "Subir datos desde internet a un bucket de S3"
+      - "Recibir peticiones de usuarios en una instancia de EC2"
+      - "Cargar un archivo desde la oficina a Amazon EFS"
+    correctas: [0]
+    explicacion: "La entrada de datos a AWS no se cobra. Sí se cobra la salida hacia internet y el traslado entre regiones."
+
+  - id: m11-q25
+    enunciado: "Una empresa revende servicios de AWS a sus clientes y necesita mostrarle a cada uno una factura con tarifas propias. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS Billing Conductor"
+      - "AWS Budgets"
+      - "AWS Cost Explorer"
+      - "La calculadora de precios de AWS"
+    correctas: [0]
+    explicacion: "Billing Conductor arma una versión de la factura con tarifas y agrupaciones a medida."
+
+  - id: m11-q26
+    enunciado: "Una empresa emergente busca créditos de uso de AWS, capacitación y apoyo técnico para sus primeros años. ¿Qué programa corresponde?"
+    opciones:
+      - "AWS Activate"
+      - "AWS Marketplace"
+      - "La red de socios de AWS"
+      - "AWS Managed Services"
+    correctas: [0]
+    explicacion: "AWS Activate es el programa de AWS para empresas emergentes."
+
+  - id: m11-q27
+    enunciado: "Una empresa quiere que AWS opere su infraestructura en la nube, con monitoreo, parches, respaldos y gestión de incidentes. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS Managed Services"
+      - "AWS Trusted Advisor"
+      - "El plan de soporte Basic"
+      - "AWS Activate"
+    correctas: [0]
+    explicacion: "AWS Managed Services opera la infraestructura del cliente para que su equipo se concentre en las aplicaciones."
+
+  - id: m11-q28
+    enunciado: "Un equipo busca estrategias, guías y patrones probados por AWS para migrar y modernizar sus aplicaciones. ¿Qué recurso consulta?"
+    opciones:
+      - "AWS Prescriptive Guidance"
+      - "AWS Artifact"
+      - "AWS Health Dashboard"
+      - "AWS Budgets"
+    correctas: [0]
+    explicacion: "Prescriptive Guidance publica estrategias, guías y patrones probados para migrar y modernizar."
+
+  - id: m11-q29
+    enunciado: "¿Dónde puede un desarrollador publicar preguntas técnicas y recibir respuestas de la comunidad y de expertos de AWS?"
+    opciones:
+      - "AWS re:Post"
+      - "AWS Artifact"
+      - "AWS Trusted Advisor"
+      - "AWS Marketplace"
+    correctas: [0]
+    explicacion: "re:Post es el sitio de preguntas y respuestas de la comunidad de AWS."
+
+  - id: m11-q30
+    enunciado: "Una empresa grande quiere que consultores de la propia AWS la acompañen en su proyecto de migración. ¿Qué corresponde?"
+    opciones:
+      - "Los servicios profesionales de AWS"
+      - "AWS Activate"
+      - "AWS re:Post"
+      - "El plan de soporte Developer"
+    correctas: [0]
+    explicacion: "Los servicios profesionales de AWS son consultores de AWS. Para consultoras externas está la red de socios."
+
+  - id: m11-q31
+    enunciado: "Una empresa quiere que un programa reciba automáticamente los avisos de mantenimiento de AWS que afectan a sus recursos, para reaccionar sin intervención. ¿Qué usa?"
+    opciones:
+      - "La API de AWS Health"
+      - "AWS Artifact"
+      - "AWS Budgets"
+      - "Amazon Inspector"
+    correctas: [0]
+    explicacion: "La API de AWS Health entrega a un programa los eventos de la vista de la cuenta. Requiere un plan de soporte Business o superior; el plan Developer no la incluye."
+
+  - id: m11-q32
+    enunciado: "¿Qué tipos de oferta incluye el nivel gratuito de AWS? Elige dos."
+    opciones:
+      - "Ofertas siempre gratuitas, con un límite mensual"
+      - "Pruebas gratuitas por un tiempo corto"
+      - "Un descuento permanente del 50 % en todas las instancias"
+      - "Soporte Enterprise sin costo"
+      - "Transferencia de datos ilimitada"
+    correctas: [0, 1]
+    explicacion: "El nivel gratuito combina ofertas siempre gratuitas con límite mensual, pruebas por un tiempo corto y beneficios para cuentas nuevas."

@@ -1,0 +1,182 @@
+tipo: laboratorio
+titulo: "Laboratorio: una tabla y una base de datos"
+minutos: 30
+introduccion: |
+  Vas a crear una tabla de DynamoDB con ítems de forma distinta, y una instancia de RDS con PostgreSQL cuya contraseña se genera y se guarda en Secrets Manager.
+
+  Trabaja como tu administrador, con `bash lab.sh como admin`. La primera vez, Floci descarga la imagen de PostgreSQL y puede tardar un par de minutos.
+introduccion_consola: |
+  Vas a crear una tabla de DynamoDB con ítems de forma distinta, y una instancia de RDS con PostgreSQL cuya contraseña se genera y se guarda en Secrets Manager.
+
+  En StackPort, trabaja con la conexión `admin`. La primera vez, Floci descarga la imagen de PostgreSQL y puede tardar un par de minutos.
+pasos:
+  - id: tabla
+    titulo: Crea una tabla de DynamoDB
+    texto: |
+      Una tabla solo necesita su clave. No se declaran más columnas:
+
+      ```bash
+      aws dynamodb create-table --table-name curso-productos \
+        --attribute-definitions AttributeName=id,AttributeType=S \
+        --key-schema AttributeName=id,KeyType=HASH \
+        --billing-mode PAY_PER_REQUEST
+      aws dynamodb wait table-exists --table-name curso-productos
+      ```
+
+      `PAY_PER_REQUEST` es el modo bajo demanda: no se reserva capacidad y se paga por cada lectura y escritura.
+    consola: |
+      Una tabla solo necesita su clave. No se declaran más columnas.
+
+      En la consola de Floci, entra a **DynamoDB** y presiona **Create table**. Completa:
+
+      | Campo | Valor |
+      |---|---|
+      | Table name | `curso-productos` |
+      | Partition key | `id` |
+      | Partition key type | `String` |
+
+      Deja la clave de ordenamiento vacía y confirma con **Create table**. La consola crea la tabla en modo bajo demanda: no se reserva capacidad y se paga por cada lectura y escritura.
+    verificar:
+      servicio: dynamodb
+      operacion: describe_table
+      parametros:
+        TableName: curso-productos
+      esperar: "Table.TableStatus == 'ACTIVE'"
+      mostrar: "join(' ', ['Tabla', Table.TableName, 'en modo', Table.BillingModeSummary.BillingMode])"
+    si_pasa: La tabla está activa.
+    si_falla: No encuentro la tabla curso-productos activa.
+
+  - id: items
+    titulo: Guarda ítems con atributos distintos
+    texto: |
+      Guarda dos productos. El segundo tiene un atributo que el primero no:
+
+      ```bash
+      aws dynamodb put-item --table-name curso-productos \
+        --item '{"id":{"S":"1"},"nombre":{"S":"Casco"},"precio":{"N":"45000"}}'
+      aws dynamodb put-item --table-name curso-productos \
+        --item '{"id":{"S":"2"},"nombre":{"S":"Guantes"},"precio":{"N":"18000"},"talla":{"S":"L"}}'
+      ```
+
+      Lee uno por su clave y luego recorre la tabla:
+
+      ```bash
+      aws dynamodb get-item --table-name curso-productos --key '{"id":{"S":"2"}}'
+      aws dynamodb scan --table-name curso-productos --query "Items[].nombre.S" --output text
+      ```
+
+      Leer por clave es la operación rápida de DynamoDB. Recorrer la tabla completa con `scan` es lo que se evita en producción.
+    consola: |
+      Guarda dos productos. En StackPort, entra a **Resources**, luego a **dynamodb**, abre `curso-productos` y presiona **Create item**. Deja seleccionado **Plain JSON**, reemplaza el contenido por el primer producto y confirma con **Create item**:
+
+      ```json
+      {"id": "1", "nombre": "Casco", "precio": 45000}
+      ```
+
+      Repite con el segundo, que tiene un atributo que el primero no:
+
+      ```json
+      {"id": "2", "nombre": "Guantes", "precio": 18000, "talla": "L"}
+      ```
+
+      La tabla muestra los dos ítems, cada uno con sus propios atributos. Lee uno por su clave en el API Explorer:
+
+      ```explorador dynamodb GetItem
+      {
+        "TableName": "curso-productos",
+        "Key": {"id": {"S": "2"}}
+      }
+      ```
+
+      El API Explorer usa el formato de DynamoDB, donde cada valor lleva su tipo: `S` para texto, `N` para números. Leer por clave es la operación rápida de DynamoDB. Recorrer la tabla completa, lo que hace el botón **Scan** de StackPort, es lo que se evita en producción.
+    verificar:
+      servicio: dynamodb
+      operacion: scan
+      parametros:
+        TableName: curso-productos
+      esperar: "Count >= `2`"
+      mostrar: "join(', ', Items[].nombre.S)"
+    si_pasa: La tabla tiene los productos.
+    si_falla: La tabla curso-productos todavía no tiene dos ítems.
+
+  - id: clave
+    titulo: Genera la contraseña y guárdala
+    texto: |
+      La contraseña de la base de datos no se inventa ni se escribe a mano. Secrets Manager genera una y la guarda:
+
+      ```bash
+      CLAVE=$(aws secretsmanager get-random-password --password-length 20 \
+        --exclude-punctuation --query RandomPassword --output text)
+      aws secretsmanager create-secret --name curso/postgres --secret-string "$CLAVE"
+      ```
+
+      La variable `CLAVE` existe solo en esta terminal. Úsala en el paso siguiente sin cerrarla.
+    consola: |
+      La contraseña de la base de datos no se inventa ni se escribe a mano. Pídele una a Secrets Manager en el API Explorer:
+
+      ```explorador secretsmanager GetRandomPassword
+      {
+        "PasswordLength": 20,
+        "ExcludePunctuation": true
+      }
+      ```
+
+      Copia el valor de `RandomPassword`. En la consola de Floci, entra a **Secrets Manager**, presiona **Create secret**, escribe `curso/postgres` en **Secret name**, pega la contraseña en **Secret value** y confirma con **Create**.
+    verificar:
+      servicio: secretsmanager
+      operacion: describe_secret
+      parametros:
+        SecretId: curso/postgres
+      mostrar: "join(' ', ['Secreto', Name])"
+    si_pasa: La contraseña está guardada en Secrets Manager.
+    si_falla: No encuentro el secreto curso/postgres.
+
+  - id: rds
+    titulo: Crea una instancia de RDS
+    texto: |
+      Crea una instancia de PostgreSQL y espera a que quede disponible:
+
+      ```bash
+      aws rds create-db-instance --db-instance-identifier curso-postgres \
+        --engine postgres --db-instance-class db.t3.micro --allocated-storage 20 \
+        --master-username curso --master-user-password "$CLAVE" \
+        --db-name tienda --no-multi-az
+      aws rds wait db-instance-available --db-instance-identifier curso-postgres
+
+      aws rds describe-db-instances --db-instance-identifier curso-postgres \
+        --query "DBInstances[0].[DBInstanceStatus,Engine,Endpoint.Address,Endpoint.Port,MultiAZ]" \
+        --output table
+      ```
+
+      Elegiste motor, tamaño y disco, y no instalaste nada. La columna `MultiAZ` dice `False`: es una sola instancia en una zona, suficiente para pruebas y no para producción.
+
+      Si tienes un cliente de PostgreSQL en tu equipo, puedes conectarte a `localhost`, puerto 7001, usuario `curso`, base `tienda`. La contraseña se lee con `aws secretsmanager get-secret-value --secret-id curso/postgres --query SecretString --output text`.
+    consola: |
+      En la consola de Floci, entra a **Database** y presiona **Create DB instance**. Completa:
+
+      | Campo | Valor |
+      |---|---|
+      | DB instance identifier | `curso-postgres` |
+      | Engine | `PostgreSQL` |
+      | DB instance class | `db.t3.micro` |
+      | Master user password | la contraseña que guardaste en `curso/postgres` |
+      | Master username | `curso` |
+      | Allocated storage | `20` |
+      | Database name | `tienda` |
+
+      Confirma con **Create DB Instance** y espera a que el estado pase a `available`. Elegiste motor, tamaño y disco, y no instalaste nada. La instancia queda en una sola zona, sin Multi-AZ: suficiente para pruebas y no para producción.
+
+      Si tienes un cliente de PostgreSQL en tu equipo, puedes conectarte a `localhost`, puerto 7001, usuario `curso`, base `tienda`. La contraseña la lees en la consola de Floci, en **Secrets Manager**, abriendo `curso/postgres`.
+    verificar:
+      servicio: rds
+      operacion: describe_db_instances
+      parametros:
+        DBInstanceIdentifier: curso-postgres
+      esperar: "DBInstances[0].DBInstanceStatus == 'available'"
+      mostrar: "join(' ', ['Motor', DBInstances[0].Engine, 'en', DBInstances[0].Endpoint.Address, 'puerto', to_string(DBInstances[0].Endpoint.Port)])"
+    si_pasa: La instancia está disponible.
+    si_falla: La instancia curso-postgres no existe o todavía no está disponible.
+cierre: |
+  Con DynamoDB no elegiste servidor, disco ni motor: solo una clave. Con RDS elegiste todo eso, pero no lo instalaste ni lo mantienes. Los dos son servicios administrados; cambia cuánto decides tú.
+
+  La instancia de RDS queda encendida. Si quieres liberar recursos de tu equipo, detenla con `aws rds stop-db-instance --db-instance-identifier curso-postgres`.

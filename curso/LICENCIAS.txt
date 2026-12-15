@@ -1,0 +1,16 @@
+Software de terceros incluido en esta carpeta
+
+Tipografías, con licencia SIL Open Font License 1.1. El texto completo de cada
+licencia está junto a los archivos, en web/fuentes/.
+
+  Plus Jakarta Sans  https://github.com/tokotype/PlusJakartaSans
+  JetBrains Mono     https://github.com/JetBrains/JetBrainsMono
+
+Bibliotecas de Python, en servidor/vendor/, cada una con su licencia en su carpeta:
+
+  Markdown 3.11.4    licencia BSD de 3 cláusulas   https://github.com/Python-Markdown/markdown
+  PyYAML 6.0.4       licencia MIT                  https://github.com/yaml/pyyaml
+
+Componentes que el laboratorio descarga al iniciar y que no forman parte de este
+repositorio: Floci, StackPort, AWS Emulator, AWS CLI y las imágenes base de AWS
+Lambda, Amazon Linux y PostgreSQL. Cada uno se rige por la licencia de su autor.

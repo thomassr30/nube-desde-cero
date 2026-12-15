@@ -1,0 +1,242 @@
+tipo: laboratorio
+titulo: "Laboratorio: versiones, clases y respaldos"
+minutos: 25
+introduccion: |
+  Vas a activar el versionado de un bucket, guardar un objeto en una clase más barata, escribir una regla de ciclo de vida y respaldar un disco con una instantánea.
+
+  Trabaja como tu administrador, con `bash lab.sh como admin`.
+introduccion_consola: |
+  Vas a activar el versionado de un bucket, guardar un objeto en una clase más barata, escribir una regla de ciclo de vida y respaldar un disco con una instantánea.
+
+  En StackPort, trabaja con la conexión `admin`.
+pasos:
+  - id: versionado
+    titulo: Activa el versionado
+    texto: |
+      Crea un bucket y activa el versionado:
+
+      ```bash
+      aws s3 mb s3://curso-archivo
+      aws s3api put-bucket-versioning --bucket curso-archivo \
+        --versioning-configuration Status=Enabled
+      ```
+
+      Sube dos veces un archivo con el mismo nombre y distinto contenido:
+
+      ```bash
+      echo "Primera versión" > /trabajo/documento.txt
+      aws s3 cp /trabajo/documento.txt s3://curso-archivo/documento.txt
+      echo "Segunda versión" > /trabajo/documento.txt
+      aws s3 cp /trabajo/documento.txt s3://curso-archivo/documento.txt
+
+      aws s3api list-object-versions --bucket curso-archivo --prefix documento.txt \
+        --query "Versions[].[VersionId,IsLatest,LastModified]" --output table
+      ```
+
+      La segunda subida no destruyó la primera. Las dos versiones siguen ahí.
+    consola: |
+      En la consola de Floci, en **Storage**, crea un bucket llamado `curso-archivo`.
+
+      Para activar el versionado, ve a StackPort: **Resources**, luego **s3**, abre `curso-archivo`, entra a la pestaña **Settings** y enciende **Bucket versioning**.
+
+      Crea en la carpeta `trabajo` un archivo `documento.txt` con el texto `Primera versión` y súbelo al bucket desde la consola de Floci, con **Upload**. Después cambia el texto del archivo a `Segunda versión`, guárdalo y vuelve a subirlo con el mismo nombre.
+
+      Pide las versiones del objeto en el API Explorer:
+
+      ```explorador s3 ListObjectVersions
+      {
+        "Bucket": "curso-archivo",
+        "Prefix": "documento.txt"
+      }
+      ```
+
+      Aparecen dos versiones, y solo la más nueva tiene `IsLatest` en `true`. La segunda subida no destruyó la primera.
+    verificar:
+      - servicio: s3
+        operacion: get_bucket_versioning
+        parametros:
+          Bucket: curso-archivo
+        esperar: "Status == 'Enabled'"
+        si_falla: El bucket curso-archivo no existe o no tiene el versionado activado.
+      - servicio: s3
+        operacion: list_object_versions
+        parametros:
+          Bucket: curso-archivo
+          Prefix: documento.txt
+        esperar: "length(Versions) >= `2`"
+        mostrar: "join(' ', ['Versiones de documento.txt:', to_string(length(Versions))])"
+        si_falla: Todavía no hay dos versiones de documento.txt en el bucket.
+    si_pasa: El versionado está activo y el objeto tiene más de una versión.
+
+  - id: clase
+    titulo: Guarda un objeto en una clase más barata
+    texto: |
+      La clase de almacenamiento se elige por objeto. Sube un archivo de poco uso a Standard-IA:
+
+      ```bash
+      aws s3 cp /trabajo/documento.txt s3://curso-archivo/historico/2024.txt \
+        --storage-class STANDARD_IA
+      aws s3api head-object --bucket curso-archivo --key historico/2024.txt \
+        --query StorageClass --output text
+      ```
+    consola: |
+      La clase de almacenamiento se elige por objeto. Al subir desde el navegador no se puede elegir, pero sí al copiar un objeto. Copia `documento.txt` a `historico/2024.txt` en Standard-IA, la clase para datos de poco uso:
+
+      ```explorador s3 CopyObject
+      {
+        "Bucket": "curso-archivo",
+        "Key": "historico/2024.txt",
+        "CopySource": "curso-archivo/documento.txt",
+        "StorageClass": "STANDARD_IA"
+      }
+      ```
+
+      Comprueba la clase de la copia:
+
+      ```explorador s3 HeadObject
+      {
+        "Bucket": "curso-archivo",
+        "Key": "historico/2024.txt"
+      }
+      ```
+
+      `StorageClass` dice `STANDARD_IA`.
+    verificar:
+      servicio: s3
+      operacion: head_object
+      parametros:
+        Bucket: curso-archivo
+        Key: historico/2024.txt
+      esperar: "StorageClass == 'STANDARD_IA'"
+      mostrar: "join(' ', ['Clase:', StorageClass])"
+    si_pasa: El objeto está en la clase Standard-IA.
+    si_falla: No encuentro historico/2024.txt en la clase STANDARD_IA.
+
+  - id: ciclo
+    titulo: Escribe una regla de ciclo de vida
+    texto: |
+      En vez de mover objetos a mano, una regla lo hace por antigüedad. Esta archiva en Glacier lo que lleve 90 días bajo `historico/` y lo elimina al año:
+
+      ```bash
+      cat > /trabajo/ciclo.json <<'FIN'
+      {
+        "Rules": [
+          {
+            "ID": "archivar-historico",
+            "Status": "Enabled",
+            "Filter": { "Prefix": "historico/" },
+            "Transitions": [ { "Days": 90, "StorageClass": "GLACIER" } ],
+            "Expiration": { "Days": 365 }
+          }
+        ]
+      }
+      FIN
+
+      aws s3api put-bucket-lifecycle-configuration --bucket curso-archivo \
+        --lifecycle-configuration file:///trabajo/ciclo.json
+      aws s3api get-bucket-lifecycle-configuration --bucket curso-archivo
+      ```
+
+      El emulador guarda la regla, pero no deja pasar los días. En AWS, S3 la aplicaría sola.
+    consola: |
+      En vez de mover objetos a mano, una regla lo hace por antigüedad. Esta archiva en Glacier lo que lleve 90 días bajo `historico/` y lo elimina al año. La pantalla de StackPort solo arma reglas de borrado, así que esta va en el API Explorer:
+
+      ```explorador s3 PutBucketLifecycleConfiguration
+      {
+        "Bucket": "curso-archivo",
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "ID": "archivar-historico",
+              "Status": "Enabled",
+              "Filter": {"Prefix": "historico/"},
+              "Transitions": [{"Days": 90, "StorageClass": "GLACIER"}],
+              "Expiration": {"Days": 365}
+            }
+          ]
+        }
+      }
+      ```
+
+      La regla aparece en StackPort, en la pestaña **Settings** del bucket, bajo **Lifecycle rules**. El emulador guarda la regla, pero no deja pasar los días. En AWS, S3 la aplicaría sola.
+    verificar:
+      servicio: s3
+      operacion: get_bucket_lifecycle_configuration
+      parametros:
+        Bucket: curso-archivo
+      esperar: "Rules[?ID=='archivar-historico'].Status | [0] == 'Enabled'"
+      mostrar: "join(' ', ['Transición a', Rules[0].Transitions[0].StorageClass, 'a los', to_string(Rules[0].Transitions[0].Days), 'días'])"
+    si_pasa: La regla de ciclo de vida está activa.
+    si_falla: No encuentro la regla archivar-historico activa en curso-archivo.
+
+  - id: disco
+    titulo: Crea un disco y respáldalo
+    texto: |
+      Crea un volumen de EBS de 1 GiB en una zona y guarda su identificador:
+
+      ```bash
+      aws ec2 create-volume --size 1 --availability-zone us-east-1a --volume-type gp3 \
+        --tag-specifications 'ResourceType=volume,Tags=[{Key=Name,Value=curso-disco}]'
+
+      DISCO=$(aws ec2 describe-volumes --filters Name=tag:Name,Values=curso-disco \
+        --query "Volumes[0].VolumeId" --output text)
+      ```
+
+      Toma una instantánea:
+
+      ```bash
+      aws ec2 create-snapshot --volume-id $DISCO --description "Respaldo del curso" \
+        --tag-specifications 'ResourceType=snapshot,Tags=[{Key=Name,Value=curso-respaldo}]'
+      aws ec2 describe-snapshots --filters Name=tag:Name,Values=curso-respaldo \
+        --query "Snapshots[].[SnapshotId,VolumeId,State]" --output table
+      ```
+
+      El volumen pertenece a `us-east-1a`. La instantánea no: desde ella se puede crear un volumen nuevo en cualquier zona de la región.
+    consola: |
+      Crea un volumen de EBS de 1 GiB en una zona:
+
+      ```explorador ec2 CreateVolume
+      {
+        "Size": 1,
+        "AvailabilityZone": "us-east-1a",
+        "VolumeType": "gp3",
+        "TagSpecifications": [
+          {"ResourceType": "volume", "Tags": [{"Key": "Name", "Value": "curso-disco"}]}
+        ]
+      }
+      ```
+
+      Copia el `VolumeId` de la respuesta y toma una instantánea:
+
+      ```explorador ec2 CreateSnapshot
+      {
+        "VolumeId": "<ID de tu volumen>",
+        "Description": "Respaldo del curso",
+        "TagSpecifications": [
+          {"ResourceType": "snapshot", "Tags": [{"Key": "Name", "Value": "curso-respaldo"}]}
+        ]
+      }
+      ```
+
+      El volumen pertenece a `us-east-1a`. La instantánea no: desde ella se puede crear un volumen nuevo en cualquier zona de la región.
+    verificar:
+      - servicio: ec2
+        operacion: describe_volumes
+        parametros:
+          Filters:
+            - Name: tag:Name
+              Values: [curso-disco]
+        esperar: "length(Volumes) > `0`"
+        si_falla: No encuentro un volumen con la etiqueta Name igual a curso-disco.
+      - servicio: ec2
+        operacion: describe_snapshots
+        parametros:
+          Filters:
+            - Name: tag:Name
+              Values: [curso-respaldo]
+        esperar: "length(Snapshots) > `0`"
+        mostrar: "join(' ', ['Instantánea', Snapshots[0].SnapshotId, 'del volumen', Snapshots[0].VolumeId])"
+        si_falla: No encuentro una instantánea con la etiqueta Name igual a curso-respaldo.
+    si_pasa: El volumen existe y tiene una instantánea.
+cierre: |
+  El versionado protege de errores, las clases y el ciclo de vida bajan el costo de lo que se usa poco, y las instantáneas respaldan los discos. En el examen, casi todas las preguntas de almacenamiento se resuelven eligiendo entre esas herramientas.

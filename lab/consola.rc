@@ -1,0 +1,6 @@
+# Configuración de la terminal del laboratorio.
+complete -C aws_completer aws 2>/dev/null
+# Con un perfil activo se quitan las llaves de la cuenta raíz para que mande el perfil.
+if [ -n "${AWS_PROFILE:-}" ]; then unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; fi
+PS1="[lab ${LAB_ETIQUETA:-floci}] \w \$ "
+echo "AWS CLI listo contra ${AWS_ENDPOINT_URL}. Tus archivos están en /trabajo. Escribe exit para salir."

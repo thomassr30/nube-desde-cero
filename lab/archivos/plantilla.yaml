@@ -1,0 +1,11 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Pila minima del laboratorio (una cola y un tema)
+Resources:
+  ColaLab:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: lab-cola-cfn
+  TemaLab:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: lab-tema-cfn

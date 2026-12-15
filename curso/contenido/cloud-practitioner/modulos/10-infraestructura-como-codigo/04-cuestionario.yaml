@@ -1,0 +1,124 @@
+tipo: cuestionario
+titulo: "Cuestionario del módulo 10"
+introduccion: "Preguntas sobre las formas de desplegar y operar en AWS y la infraestructura como código."
+preguntas:
+  - id: m10-q01
+    enunciado: "Una empresa quiere crear el mismo entorno en tres regiones de forma idéntica y repetible, a partir de un archivo de texto. ¿Qué servicio debería usar?"
+    opciones:
+      - "AWS CloudFormation"
+      - "AWS Config"
+      - "Amazon CloudWatch"
+      - "AWS Trusted Advisor"
+    correctas: [0]
+    explicacion: "CloudFormation aprovisiona recursos a partir de plantillas, de forma repetible."
+
+  - id: m10-q02
+    enunciado: "¿Cuál es un beneficio de la infraestructura como código?"
+    opciones:
+      - "Elimina la necesidad de permisos de IAM"
+      - "Permite crear entornos de forma repetible y con menos errores manuales"
+      - "Hace que los recursos no tengan costo"
+      - "Reemplaza al modelo de responsabilidad compartida"
+    correctas: [1]
+    explicacion: "Al describir la infraestructura en archivos, los entornos se crean igual cada vez y los cambios quedan registrados."
+
+  - id: m10-q03
+    enunciado: "En CloudFormation, ¿cómo se llama el conjunto de recursos que se crea y administra como una unidad a partir de una plantilla?"
+    opciones:
+      - "Pila"
+      - "Conjunto de cambios"
+      - "Módulo"
+      - "Catálogo"
+    correctas: [0]
+    explicacion: "Una pila agrupa los recursos de una plantilla. Se crea, actualiza y elimina como un todo."
+
+  - id: m10-q04
+    enunciado: "Un equipo quiere ver qué recursos se modificarían antes de aplicar una actualización a una pila de CloudFormation. ¿Qué debería usar?"
+    opciones:
+      - "Un conjunto de cambios"
+      - "Una instantánea"
+      - "Una réplica de lectura"
+      - "Un informe de credenciales"
+    correctas: [0]
+    explicacion: "El conjunto de cambios muestra las modificaciones propuestas sin ejecutarlas."
+
+  - id: m10-q05
+    enunciado: "Un equipo de desarrolladores prefiere definir su infraestructura en TypeScript en vez de YAML. ¿Qué herramienta de AWS lo permite?"
+    opciones:
+      - "AWS CDK"
+      - "AWS Artifact"
+      - "AWS Batch"
+      - "AWS DataSync"
+    correctas: [0]
+    explicacion: "AWS CDK permite escribir la infraestructura en lenguajes de programación y genera plantillas de CloudFormation."
+
+  - id: m10-q06
+    enunciado: "Una aplicación escrita en Java necesita leer y escribir en una tabla de DynamoDB. ¿Qué debería usar para llamar al servicio desde el código?"
+    opciones:
+      - "Un SDK de AWS"
+      - "La consola de administración"
+      - "AWS CloudFormation"
+      - "AWS Organizations"
+    correctas: [0]
+    explicacion: "Los SDK entregan bibliotecas para usar los servicios de AWS desde el código de una aplicación."
+
+  - id: m10-q07
+    enunciado: "¿Cuáles de estas son formas de acceso programático a AWS? Elige dos."
+    opciones:
+      - "La AWS CLI"
+      - "Un SDK de AWS"
+      - "La consola de administración de AWS"
+      - "AWS Artifact"
+      - "AWS Trusted Advisor"
+    correctas: [0, 1]
+    explicacion: "La CLI, los SDK y las herramientas de infraestructura como código acceden a AWS de forma programática, con llaves de acceso o credenciales temporales."
+
+  - id: m10-q08
+    enunciado: "¿Cuánto cuesta usar AWS CloudFormation para crear recursos de AWS?"
+    opciones:
+      - "Un cobro fijo mensual por pila"
+      - "No tiene costo adicional; se paga por los recursos creados"
+      - "Un porcentaje del costo de los recursos"
+      - "Solo es gratuito con un plan de soporte Enterprise"
+    correctas: [1]
+    explicacion: "CloudFormation no cobra por administrar recursos de AWS. Se paga por los recursos que la pila crea."
+
+  - id: m10-q09
+    enunciado: "Una empresa mantiene parte de sus sistemas en su centro de datos y parte en AWS, conectados entre sí. ¿Qué modelo de despliegue describe esa situación?"
+    opciones:
+      - "Híbrido"
+      - "En la nube"
+      - "Local"
+      - "Multiinquilino"
+    correctas: [0]
+    explicacion: "El modelo híbrido combina infraestructura local con recursos en la nube."
+
+  - id: m10-q10
+    enunciado: "¿Qué ocurre con los recursos de una pila de CloudFormation cuando se elimina la pila?"
+    opciones:
+      - "Quedan creados y hay que eliminarlos a mano"
+      - "Se eliminan junto con la pila, salvo que se indique conservarlos"
+      - "Se transfieren a otra cuenta"
+      - "Pasan a la clase Glacier"
+    correctas: [1]
+    explicacion: "Eliminar la pila elimina sus recursos. Es posible marcar algunos para conservarlos con una política de eliminación."
+
+  - id: m10-q11
+    enunciado: "¿Para qué tarea es más adecuada la consola de administración de AWS?"
+    opciones:
+      - "Desplegar el mismo entorno cien veces"
+      - "Explorar un servicio y hacer una tarea puntual"
+      - "Integrar AWS dentro del código de una aplicación"
+      - "Ejecutar despliegues automáticos nocturnos"
+    correctas: [1]
+    explicacion: "La consola es práctica para explorar y para tareas únicas. Lo repetitivo se automatiza con CLI, SDK o infraestructura como código."
+
+  - id: m10-q12
+    enunciado: "Un administrador quiere ejecutar comandos de AWS CLI desde el navegador, sin instalar nada en su equipo ni configurar llaves. ¿Qué herramienta corresponde?"
+    opciones:
+      - "AWS CloudShell"
+      - "AWS Cloud Development Kit"
+      - "Session Manager, de AWS Systems Manager"
+      - "Un SDK de AWS"
+    correctas: [0]
+    explicacion: "CloudShell es una terminal en el navegador, abierta desde la consola, con AWS CLI configurada con los permisos de quien la abre. Session Manager abre una terminal dentro de una instancia."

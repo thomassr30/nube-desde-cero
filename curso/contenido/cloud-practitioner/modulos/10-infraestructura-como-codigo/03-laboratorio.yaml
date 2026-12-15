@@ -1,0 +1,229 @@
+tipo: laboratorio
+titulo: "Laboratorio: una pila de principio a fin"
+minutos: 25
+introduccion: |
+  Vas a escribir una plantilla, crear una pila con ella, revisar un conjunto de cambios, actualizar la pila y eliminarla.
+
+  Trabaja como tu administrador, con `bash lab.sh como admin`. Verifica cada paso antes de seguir: el último elimina lo que crean los anteriores.
+introduccion_consola: |
+  Vas a declarar una cola y un bucket en una plantilla, crear la pila, revisar un cambio antes de aplicarlo y borrar todo de una vez.
+
+  En StackPort, trabaja con la conexión `admin`.
+pasos:
+  - id: crear
+    titulo: Escribe la plantilla y crea la pila
+    texto: |
+      ```bash
+      cat > /trabajo/pila.yaml <<'FIN'
+      AWSTemplateFormatVersion: "2010-09-09"
+      Description: Pila del curso
+      Parameters:
+        Entorno:
+          Type: String
+          Default: laboratorio
+      Resources:
+        ColaTareas:
+          Type: AWS::SQS::Queue
+          Properties:
+            QueueName: !Sub "curso-pila-${Entorno}-tareas"
+        BucketInformes:
+          Type: AWS::S3::Bucket
+          Properties:
+            BucketName: !Sub "curso-pila-${Entorno}-informes"
+      Outputs:
+        UrlDeLaCola:
+          Value: !Ref ColaTareas
+      FIN
+
+      aws cloudformation validate-template --template-body file:///trabajo/pila.yaml
+
+      aws cloudformation create-stack --stack-name curso-pila \
+        --template-body file:///trabajo/pila.yaml
+      aws cloudformation wait stack-create-complete --stack-name curso-pila
+
+      aws cloudformation describe-stack-resources --stack-name curso-pila \
+        --query "StackResources[].[LogicalResourceId,ResourceType,ResourceStatus]" --output table
+      ```
+
+      No ejecutaste `create-queue` ni `mb`. Declaraste una cola y un bucket, y CloudFormation los creó.
+    consola: |
+      En la consola de Floci, entra a **CloudFormation** y presiona **Create stack**. En **Stack name** escribe `curso-pila`. El campo **Template body** recibe la plantilla en JSON y en una sola línea; pega esta:
+
+      ```json
+      {"AWSTemplateFormatVersion": "2010-09-09", "Description": "Pila del curso", "Parameters": {"Entorno": {"Type": "String", "Default": "laboratorio"}}, "Resources": {"ColaTareas": {"Type": "AWS::SQS::Queue", "Properties": {"QueueName": {"Fn::Sub": "curso-pila-${Entorno}-tareas"}}}, "BucketInformes": {"Type": "AWS::S3::Bucket", "Properties": {"BucketName": {"Fn::Sub": "curso-pila-${Entorno}-informes"}}}}, "Outputs": {"UrlDeLaCola": {"Value": {"Ref": "ColaTareas"}}}}
+      ```
+
+      Confirma con **Create stack**. CloudFormation acepta plantillas en JSON y en YAML; la versión con comandos de este laboratorio usa YAML, que es más fácil de leer.
+
+      Mira qué creó la pila en el API Explorer de StackPort:
+
+      ```explorador cloudformation DescribeStackResources
+      {
+        "StackName": "curso-pila"
+      }
+      ```
+
+      No creaste la cola ni el bucket. Los declaraste, y CloudFormation los creó.
+    verificar:
+      - servicio: cloudformation
+        operacion: describe_stacks
+        parametros:
+          StackName: curso-pila
+        esperar: "contains(['CREATE_COMPLETE', 'UPDATE_COMPLETE'], Stacks[0].StackStatus)"
+        mostrar: "join(' ', ['Estado de la pila:', Stacks[0].StackStatus])"
+        si_falla: La pila curso-pila no existe o no terminó de crearse.
+      - servicio: sqs
+        operacion: get_queue_url
+        parametros:
+          QueueName: curso-pila-laboratorio-tareas
+        si_falla: La pila existe, pero no encuentro la cola que debía crear.
+    si_pasa: La pila está creada y su cola existe.
+    si_falla: La pila curso-pila todavía no está completa.
+
+  - id: actualizar
+    titulo: Revisa los cambios y actualiza la pila
+    texto: |
+      Agrega un tema de SNS a la plantilla. Se reescribe el archivo completo:
+
+      ```bash
+      cat > /trabajo/pila.yaml <<'FIN'
+      AWSTemplateFormatVersion: "2010-09-09"
+      Description: Pila del curso
+      Parameters:
+        Entorno:
+          Type: String
+          Default: laboratorio
+      Resources:
+        ColaTareas:
+          Type: AWS::SQS::Queue
+          Properties:
+            QueueName: !Sub "curso-pila-${Entorno}-tareas"
+        BucketInformes:
+          Type: AWS::S3::Bucket
+          Properties:
+            BucketName: !Sub "curso-pila-${Entorno}-informes"
+        TemaAvisos:
+          Type: AWS::SNS::Topic
+          Properties:
+            TopicName: !Sub "curso-pila-${Entorno}-avisos"
+      Outputs:
+        UrlDeLaCola:
+          Value: !Ref ColaTareas
+      FIN
+      ```
+
+      Antes de aplicar, pide un conjunto de cambios para ver qué pasaría:
+
+      ```bash
+      aws cloudformation create-change-set --stack-name curso-pila \
+        --change-set-name agregar-tema --template-body file:///trabajo/pila.yaml
+      sleep 3
+      aws cloudformation describe-change-set --stack-name curso-pila \
+        --change-set-name agregar-tema \
+        --query "Changes[].ResourceChange.[Action,LogicalResourceId,ResourceType]" --output table
+      ```
+
+      Solo se agrega el tema; la cola y el bucket no se tocan. Aplica el cambio:
+
+      ```bash
+      aws cloudformation update-stack --stack-name curso-pila \
+        --template-body file:///trabajo/pila.yaml
+      aws cloudformation wait stack-update-complete --stack-name curso-pila
+      ```
+    consola: |
+      Vas a agregar un tema de SNS a la plantilla. Para cambiar una pila, la plantilla nueva se deja en S3 y se le indica a CloudFormation dónde está.
+
+      Crea en la carpeta `trabajo` un archivo `pila.yaml` con este contenido:
+
+      ```yaml
+      AWSTemplateFormatVersion: "2010-09-09"
+      Description: Pila del curso
+      Parameters:
+        Entorno:
+          Type: String
+          Default: laboratorio
+      Resources:
+        ColaTareas:
+          Type: AWS::SQS::Queue
+          Properties:
+            QueueName: !Sub "curso-pila-${Entorno}-tareas"
+        BucketInformes:
+          Type: AWS::S3::Bucket
+          Properties:
+            BucketName: !Sub "curso-pila-${Entorno}-informes"
+        TemaAvisos:
+          Type: AWS::SNS::Topic
+          Properties:
+            TopicName: !Sub "curso-pila-${Entorno}-avisos"
+      Outputs:
+        UrlDeLaCola:
+          Value: !Ref ColaTareas
+      ```
+
+      En la consola de Floci, en **Storage**, crea el bucket `curso-plantillas` y sube `pila.yaml`.
+
+      Antes de aplicar, pide un conjunto de cambios para ver qué pasaría:
+
+      ```explorador cloudformation CreateChangeSet
+      {
+        "StackName": "curso-pila",
+        "ChangeSetName": "agregar-tema",
+        "TemplateURL": "https://curso-plantillas.s3.amazonaws.com/pila.yaml"
+      }
+      ```
+
+      Espera unos segundos y revísalo:
+
+      ```explorador cloudformation DescribeChangeSet
+      {
+        "StackName": "curso-pila",
+        "ChangeSetName": "agregar-tema"
+      }
+      ```
+
+      En `Changes` hay una sola acción, `Add`, para `TemaAvisos`: la cola y el bucket no se tocan. Aplica el conjunto de cambios que acabas de revisar:
+
+      ```explorador cloudformation ExecuteChangeSet
+      {
+        "StackName": "curso-pila",
+        "ChangeSetName": "agregar-tema"
+      }
+      ```
+    verificar:
+      - servicio: cloudformation
+        operacion: describe_stacks
+        parametros:
+          StackName: curso-pila
+        esperar: "Stacks[0].StackStatus == 'UPDATE_COMPLETE'"
+        si_falla: La pila curso-pila todavía no está en estado UPDATE_COMPLETE.
+      - servicio: sns
+        operacion: list_topics
+        esperar: "length(Topics[?ends_with(TopicArn, ':curso-pila-laboratorio-avisos')]) > `0`"
+        si_falla: La pila se actualizó, pero no encuentro el tema que debía crear.
+    si_pasa: La pila se actualizó y el tema existe.
+
+  - id: eliminar
+    titulo: Elimina la pila
+    texto: |
+      ```bash
+      aws cloudformation delete-stack --stack-name curso-pila
+      aws cloudformation wait stack-delete-complete --stack-name curso-pila
+
+      aws sqs list-queues --queue-name-prefix curso-pila
+      ```
+
+      La cola, el bucket y el tema desaparecieron con la pila. No hubo que recordar qué se había creado.
+    consola: |
+      En la consola de Floci, entra a **CloudFormation** y borra `curso-pila` con su botón de eliminar. Confirma con **Confirm**.
+
+      La cola, el bucket y el tema desaparecen con la pila: en **SQS** ya no está `curso-pila-laboratorio-tareas`. No hubo que recordar qué se había creado.
+    verificar:
+      servicio: cloudformation
+      operacion: describe_stacks
+      parametros:
+        StackName: curso-pila
+      esperar_error: ValidationError
+    si_pasa: La pila ya no existe.
+    si_falla: La pila curso-pila todavía existe.
+cierre: |
+  Con tres comandos creaste, cambiaste y eliminaste un entorno. El archivo `pila.yaml` que quedó en tu carpeta de trabajo es la descripción completa de esa infraestructura: se puede versionar, revisar y volver a aplicar cuando haga falta.

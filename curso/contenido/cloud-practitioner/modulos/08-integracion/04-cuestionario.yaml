@@ -1,0 +1,263 @@
+tipo: cuestionario
+titulo: "Cuestionario del módulo 8"
+introduccion: "Preguntas sobre integración de aplicaciones y los demás servicios que el examen pide reconocer."
+preguntas:
+  - id: m08-q01
+    enunciado: "Una aplicación recibe pedidos más rápido de lo que su sistema de facturación puede procesarlos. ¿Qué servicio permite guardar los pedidos hasta que puedan procesarse, sin perderlos?"
+    opciones:
+      - "Amazon SQS"
+      - "Amazon SNS"
+      - "Amazon CloudFront"
+      - "AWS X-Ray"
+    correctas: [0]
+    explicacion: "SQS es una cola de mensajes. Los mensajes esperan hasta que un consumidor los retira."
+
+  - id: m08-q02
+    enunciado: "Cuando se publica un producto nuevo, una empresa quiere avisar al mismo tiempo por correo, por SMS y a una cola de otro sistema. ¿Qué servicio envía el mismo mensaje a varios suscriptores?"
+    opciones:
+      - "Amazon SQS"
+      - "Amazon SNS"
+      - "AWS Step Functions"
+      - "Amazon Athena"
+    correctas: [1]
+    explicacion: "SNS es un servicio de publicación y suscripción que entrega cada mensaje a todos los suscriptores del tema."
+
+  - id: m08-q03
+    enunciado: "¿Qué principio de diseño se aplica al poner una cola de SQS entre dos componentes de una aplicación?"
+    opciones:
+      - "Escalado vertical"
+      - "Acoplamiento débil"
+      - "Cifrado en tránsito"
+      - "Mínimo privilegio"
+    correctas: [1]
+    explicacion: "La cola desacopla los componentes, de modo que la falla o la lentitud de uno no detiene al otro."
+
+  - id: m08-q04
+    enunciado: "Una empresa quiere ejecutar una función de Lambda automáticamente cada noche a las dos de la mañana. ¿Qué servicio puede programar esa ejecución?"
+    opciones:
+      - "Amazon EventBridge"
+      - "Amazon SQS"
+      - "AWS CodeDeploy"
+      - "Amazon Kinesis"
+    correctas: [0]
+    explicacion: "EventBridge ejecuta reglas programadas, además de enrutar eventos."
+
+  - id: m08-q05
+    enunciado: "Un proceso de aprobación de créditos tiene varios pasos en secuencia, con decisiones y reintentos. ¿Qué servicio lo coordina?"
+    opciones:
+      - "AWS Step Functions"
+      - "Amazon SNS"
+      - "Amazon SES"
+      - "AWS Glue"
+    correctas: [0]
+    explicacion: "Step Functions orquesta flujos de trabajo de varios pasos con lógica de decisión y manejo de errores."
+
+  - id: m08-q06
+    enunciado: "Una empresa quiere consultar con SQL archivos guardados en Amazon S3, sin cargar los datos en una base de datos ni administrar servidores. ¿Qué servicio debería usar?"
+    opciones:
+      - "Amazon Athena"
+      - "Amazon RDS"
+      - "Amazon EMR"
+      - "Amazon ElastiCache"
+    correctas: [0]
+    explicacion: "Athena consulta datos directamente en S3 con SQL y no requiere infraestructura."
+
+  - id: m08-q07
+    enunciado: "¿Qué servicio se usa para crear paneles e informes de inteligencia de negocios?"
+    opciones:
+      - "Amazon QuickSight"
+      - "Amazon Kinesis"
+      - "AWS Glue"
+      - "Amazon Polly"
+    correctas: [0]
+    explicacion: "QuickSight es el servicio de visualización e inteligencia de negocios. Hoy se llama AWS Quick Sight y forma parte de AWS Quick; el examen usa el nombre QuickSight."
+
+  - id: m08-q08
+    enunciado: "Una aplicación necesita convertir texto en voz que suene natural. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon Transcribe"
+      - "Amazon Polly"
+      - "Amazon Comprehend"
+      - "Amazon Lex"
+    correctas: [1]
+    explicacion: "Polly convierte texto en voz. Transcribe hace lo contrario."
+
+  - id: m08-q09
+    enunciado: "Una empresa quiere detectar objetos y rostros en las fotografías que suben sus usuarios. ¿Qué servicio debería usar?"
+    opciones:
+      - "Amazon Rekognition"
+      - "Amazon Textract"
+      - "Amazon Translate"
+      - "Amazon Kendra"
+    correctas: [0]
+    explicacion: "Rekognition analiza imágenes y video."
+
+  - id: m08-q10
+    enunciado: "Una empresa quiere usar modelos fundacionales de IA generativa a través de una API, sin administrar infraestructura. ¿Qué servicio lo ofrece?"
+    opciones:
+      - "Amazon Bedrock"
+      - "Amazon EMR"
+      - "AWS Glue"
+      - "Amazon Connect"
+    correctas: [0]
+    explicacion: "Bedrock da acceso a modelos fundacionales mediante una API administrada."
+
+  - id: m08-q11
+    enunciado: "Una empresa quiere entregar escritorios virtuales completos a sus empleados que trabajan desde casa. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon WorkSpaces"
+      - "Amazon Connect"
+      - "AWS Amplify"
+      - "Amazon Lightsail"
+    correctas: [0]
+    explicacion: "WorkSpaces entrega escritorios virtuales administrados."
+
+  - id: m08-q12
+    enunciado: "¿Qué servicio ofrece un centro de contacto en la nube para atención de clientes?"
+    opciones:
+      - "Amazon Connect"
+      - "Amazon SES"
+      - "Amazon SNS"
+      - "AWS AppSync"
+    correctas: [0]
+    explicacion: "Amazon Connect es el servicio de centro de contacto."
+
+  - id: m08-q13
+    enunciado: "Un equipo quiere automatizar los pasos de compilación, prueba y despliegue cada vez que cambia el código. ¿Qué servicio encadena esas etapas?"
+    opciones:
+      - "AWS CodePipeline"
+      - "AWS X-Ray"
+      - "Amazon EventBridge"
+      - "AWS Batch"
+    correctas: [0]
+    explicacion: "CodePipeline modela y automatiza la canalización de entrega continua, y usa CodeBuild y CodeDeploy en sus etapas."
+
+  - id: m08-q14
+    enunciado: "Una aplicación distribuida responde lento y el equipo necesita ver cuánto tarda cada servicio por el que pasa una petición. ¿Qué herramienta ayuda?"
+    opciones:
+      - "AWS X-Ray"
+      - "AWS Config"
+      - "Amazon Macie"
+      - "AWS Artifact"
+    correctas: [0]
+    explicacion: "X-Ray rastrea las peticiones a través de los componentes y muestra dónde se consume el tiempo."
+
+  - id: m08-q15
+    enunciado: "Una empresa necesita procesar en tiempo real los datos que emiten miles de sensores. ¿Qué servicio está pensado para flujos de datos en tiempo real?"
+    opciones:
+      - "Amazon Kinesis"
+      - "Amazon Redshift"
+      - "Amazon S3 Glacier"
+      - "AWS Backup"
+    correctas: [0]
+    explicacion: "Kinesis recibe y procesa flujos de datos en tiempo real."
+
+  - id: m08-q16
+    enunciado: "¿Qué servicio extrae texto y datos de formularios y documentos escaneados?"
+    opciones:
+      - "Amazon Textract"
+      - "Amazon Comprehend"
+      - "Amazon Rekognition"
+      - "Amazon Polly"
+    correctas: [0]
+    explicacion: "Textract lee documentos y extrae texto, tablas y campos de formularios."
+
+  - id: m08-q17
+    enunciado: "Un equipo necesita buscar y analizar en tiempo casi real millones de líneas de registros de sus aplicaciones, con búsqueda de texto completo. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon OpenSearch Service"
+      - "Amazon Kendra"
+      - "Amazon QuickSight"
+      - "AWS Glue"
+    correctas: [0]
+    explicacion: "OpenSearch Service indexa registros y texto para buscarlos y analizarlos. Kendra responde preguntas en lenguaje natural sobre documentos."
+
+  - id: m08-q18
+    enunciado: "Una empresa de diseño quiere que sus clientes usen una aplicación de escritorio desde el navegador, sin instalarla en sus equipos. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon WorkSpaces Applications, antes AppStream 2.0"
+      - "Amazon WorkSpaces"
+      - "AWS Amplify"
+      - "Amazon Connect"
+    correctas: [0]
+    explicacion: "WorkSpaces Applications, que el examen todavía llama AppStream 2.0, transmite aplicaciones de escritorio al navegador. WorkSpaces entrega un escritorio completo."
+
+  - id: m08-q19
+    enunciado: "Una empresa quiere que contratistas externos entren a sus aplicaciones web internas desde un navegador administrado, sin darles un escritorio completo y sin que los datos queden en sus equipos. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon WorkSpaces Secure Browser"
+      - "Amazon WorkSpaces"
+      - "Amazon AppStream 2.0"
+      - "Amazon CloudFront"
+    correctas: [0]
+    explicacion: "WorkSpaces Secure Browser entrega solo un navegador seguro y administrado para aplicaciones web internas."
+
+  - id: m08-q20
+    enunciado: "Una empresa de energía instala medidores inteligentes en cien mil hogares y necesita recibir sus lecturas de forma segura en AWS. ¿Qué servicio conecta esos dispositivos?"
+    opciones:
+      - "AWS IoT Core"
+      - "Amazon Connect"
+      - "AWS AppSync"
+      - "Amazon SES"
+    correctas: [0]
+    explicacion: "IoT Core conecta dispositivos con la nube de forma segura, recibe sus mensajes y los enruta a otros servicios."
+
+  - id: m08-q21
+    enunciado: "Una empresa quiere un asistente de IA generativa listo para usar, que responda preguntas de sus empleados a partir de la información interna de la empresa. Según la guía del examen CLF-C02, ¿qué servicio corresponde?"
+    opciones:
+      - "Amazon Q Business"
+      - "Amazon SageMaker AI"
+      - "Amazon Polly"
+      - "Amazon Rekognition"
+    correctas: [0]
+    explicacion: "Amazon Q es un asistente listo para empresas y desarrolladores. SageMaker AI sirve para construir y entrenar modelos propios. AWS cerró Amazon Q Business a clientes nuevos y hoy recomienda Amazon Quick para este caso."
+
+  - id: m08-q22
+    enunciado: "Un equipo de ciencia de datos quiere construir, entrenar y desplegar sus propios modelos de aprendizaje automático con los datos de la empresa. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon SageMaker AI"
+      - "Amazon Bedrock"
+      - "Amazon Translate"
+      - "Amazon Lex"
+    correctas: [0]
+    explicacion: "SageMaker AI cubre el ciclo completo de un modelo propio. Bedrock da acceso a modelos fundacionales ya entrenados."
+
+  - id: m08-q23
+    enunciado: "Los empleados de una empresa necesitan encontrar respuestas en miles de documentos internos escribiendo preguntas en lenguaje natural. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon Kendra"
+      - "Amazon Textract"
+      - "Amazon Comprehend"
+      - "Amazon Lex"
+    correctas: [0]
+    explicacion: "Kendra es búsqueda inteligente sobre documentos de la empresa. Textract extrae texto de documentos, pero no responde preguntas."
+
+  - id: m08-q24
+    enunciado: "Una empresa quiere agregar a su sitio un chatbot que converse con los clientes por texto y por voz. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon Lex"
+      - "Amazon Polly"
+      - "Amazon Transcribe"
+      - "Amazon Rekognition"
+    correctas: [0]
+    explicacion: "Lex construye interfaces conversacionales de texto y voz. Polly solo convierte texto en voz, y Transcribe voz en texto."
+
+  - id: m08-q25
+    enunciado: "¿Qué servicio prepara y transforma datos de varias fuentes antes de analizarlos, en un proceso conocido como ETL?"
+    opciones:
+      - "AWS Glue"
+      - "Amazon Athena"
+      - "Amazon QuickSight"
+      - "Amazon Kinesis"
+    correctas: [0]
+    explicacion: "Glue es el servicio de extracción, transformación y carga. Athena consulta, QuickSight muestra y Kinesis recibe flujos."
+
+  - id: m08-q26
+    enunciado: "Un equipo de frontend quiere construir y alojar una aplicación web y móvil, con su servidor de fondo, usando un solo servicio. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS Amplify"
+      - "Amazon WorkSpaces"
+      - "AWS X-Ray"
+      - "Amazon Connect"
+    correctas: [0]
+    explicacion: "Amplify reúne lo necesario para construir, alojar y conectar aplicaciones web y móviles."

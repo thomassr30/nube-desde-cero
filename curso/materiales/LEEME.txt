@@ -1,0 +1,2 @@
+Materiales del curso. En la consola del laboratorio esta carpeta aparece como /materiales.
+Cada .zip contiene el archivo .py del mismo nombre, listo para crear una función Lambda.

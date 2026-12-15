@@ -1,0 +1,1 @@
+Carpeta de trabajo. Lo que dejes aquí aparece como /trabajo en la consola del laboratorio.

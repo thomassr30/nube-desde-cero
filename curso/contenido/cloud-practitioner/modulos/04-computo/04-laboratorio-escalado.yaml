@@ -1,0 +1,337 @@
+tipo: laboratorio
+titulo: "Laboratorio: un grupo que escala detrás de un balanceador"
+minutos: 30
+introduccion: |
+  Vas a armar la pieza clásica de la elasticidad en AWS: un balanceador de carga que reparte el tráfico y un grupo de Auto Scaling que mantiene la cantidad de instancias, en dos zonas de disponibilidad. Después lo harás crecer, verás cómo reemplaza una instancia que falla y lo borrarás.
+
+  Trabaja como tu administrador, con `bash lab.sh como admin`, en una sola terminal. Floci crea contenedores reales para cada instancia, así que el último paso, borrar todo, es importante.
+introduccion_consola: |
+  Vas a armar la pieza clásica de la elasticidad en AWS: un balanceador de carga que reparte el tráfico y un grupo de Auto Scaling que mantiene la cantidad de instancias, en dos zonas de disponibilidad. Después lo harás crecer, verás cómo reemplaza una instancia que falla y lo borrarás.
+
+  En StackPort, trabaja con la conexión `admin`. Varios pasos usan identificadores que entrega un paso anterior: ten a mano un archivo de texto para ir copiándolos. Floci crea contenedores reales para cada instancia, así que el último paso, borrar todo, es importante.
+pasos:
+  - id: plantilla
+    titulo: Crea la plantilla de lanzamiento
+    texto: |
+      Una ==plantilla de lanzamiento== guarda cómo debe ser cada instancia: imagen, tipo y demás opciones. Auto Scaling la usa cada vez que necesita una instancia nueva.
+
+      ```bash
+      aws ec2 create-launch-template --launch-template-name curso-plantilla \
+        --launch-template-data '{"ImageId":"ami-alpine","InstanceType":"t3.micro"}'
+      ```
+    consola: |
+      Una ==plantilla de lanzamiento== guarda cómo debe ser cada instancia: imagen, tipo y demás opciones. Auto Scaling la usa cada vez que necesita una instancia nueva. La consola de Floci no tiene plantillas; créala en el API Explorer de StackPort:
+
+      ```explorador ec2 CreateLaunchTemplate
+      {
+        "LaunchTemplateName": "curso-plantilla",
+        "LaunchTemplateData": {"ImageId": "ami-alpine", "InstanceType": "t3.micro"}
+      }
+      ```
+    verificar:
+      servicio: ec2
+      operacion: describe_launch_templates
+      parametros:
+        LaunchTemplateNames: [curso-plantilla]
+      mostrar: "join(' ', ['Plantilla', LaunchTemplates[0].LaunchTemplateName, 'versión', to_string(LaunchTemplates[0].LatestVersionNumber)])"
+    si_pasa: La plantilla existe.
+    si_falla: No encuentro la plantilla curso-plantilla.
+
+  - id: balanceador
+    titulo: Crea el balanceador y su grupo de destino
+    texto: |
+      Usa la VPC predeterminada y dos de sus subredes, cada una en una zona distinta:
+
+      ```bash
+      VPC=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query "Vpcs[0].VpcId" --output text)
+      SUBREDES=$(aws ec2 describe-subnets --filters Name=vpc-id,Values=$VPC Name=default-for-az,Values=true \
+        --query "Subnets[0:2].SubnetId" --output text)
+      aws ec2 describe-subnets --subnet-ids $SUBREDES --query "Subnets[].[SubnetId,AvailabilityZone]" --output table
+      ```
+
+      Un ==grupo de destino== es la lista de instancias que reciben tráfico. El balanceador de aplicación escucha en el puerto 80 y reenvía al grupo:
+
+      ```bash
+      DESTINO=$(aws elbv2 create-target-group --name curso-web --protocol HTTP --port 80 --vpc-id $VPC \
+        --query "TargetGroups[0].TargetGroupArn" --output text)
+      BALANCEADOR=$(aws elbv2 create-load-balancer --name curso-balanceador --subnets $SUBREDES \
+        --query "LoadBalancers[0].LoadBalancerArn" --output text)
+      aws elbv2 create-listener --load-balancer-arn $BALANCEADOR --protocol HTTP --port 80 \
+        --default-actions Type=forward,TargetGroupArn=$DESTINO
+      aws elbv2 describe-load-balancers --names curso-balanceador \
+        --query "LoadBalancers[0].[Type,State.Code,DNSName]" --output text
+      ```
+
+      El nombre DNS es la dirección pública que usarían tus clientes. Nunca apuntan a una instancia, siempre al balanceador.
+    consola: |
+      Vas a usar la VPC predeterminada y dos de sus subredes, cada una en una zona distinta. Búscalas en el API Explorer:
+
+      ```explorador ec2 DescribeSubnets
+      {
+        "Filters": [{"Name": "default-for-az", "Values": ["true"]}]
+      }
+      ```
+
+      De la respuesta, copia el `SubnetId` de la subred de `us-east-1a`, el de la de `us-east-1b`, y el `VpcId`, que es el mismo en todas.
+
+      Un ==grupo de destino== es la lista de instancias que reciben tráfico. Créalo con tu `VpcId`:
+
+      ```explorador elbv2 CreateTargetGroup
+      {
+        "Name": "curso-web",
+        "Protocol": "HTTP",
+        "Port": 80,
+        "VpcId": "<ID de la VPC predeterminada>"
+      }
+      ```
+
+      Copia su `TargetGroupArn` de la respuesta.
+
+      Ahora el balanceador. En la consola de Floci, entra a **ELB** y presiona **Create load balancer**. Completa:
+
+      | Campo | Valor |
+      |---|---|
+      | Load balancer name | `curso-balanceador` |
+      | Subnet IDs | los dos `SubnetId`, separados por una coma |
+      | Type | `application` |
+      | Scheme | `internet-facing` |
+
+      Para unir el balanceador con el grupo de destino falta un ==listener==, que escucha en el puerto 80 y reenvía al grupo. Primero obtén el ARN del balanceador:
+
+      ```explorador elbv2 DescribeLoadBalancers
+      {
+        "Names": ["curso-balanceador"]
+      }
+      ```
+
+      Copia su `LoadBalancerArn` y crea el listener:
+
+      ```explorador elbv2 CreateListener
+      {
+        "LoadBalancerArn": "<ARN del balanceador>",
+        "Protocol": "HTTP",
+        "Port": 80,
+        "DefaultActions": [{"Type": "forward", "TargetGroupArn": "<ARN del grupo de destino>"}]
+      }
+      ```
+
+      En la respuesta de `DescribeLoadBalancers` aparece también el `DNSName`: la dirección pública que usarían tus clientes. Nunca apuntan a una instancia, siempre al balanceador.
+    verificar:
+      servicio: elbv2
+      operacion: describe_load_balancers
+      parametros:
+        Names: [curso-balanceador]
+      esperar: "LoadBalancers[0].Type == 'application' && length(LoadBalancers[0].AvailabilityZones) >= `2`"
+      mostrar: "join(' ', ['Balanceador de tipo', LoadBalancers[0].Type, 'en', to_string(length(LoadBalancers[0].AvailabilityZones)), 'zonas'])"
+    si_pasa: El balanceador de aplicación está en dos zonas.
+    si_falla: No encuentro el balanceador curso-balanceador de tipo aplicación en al menos dos zonas.
+
+  - id: grupo
+    titulo: Crea el grupo de Auto Scaling
+    texto: |
+      El grupo mantendrá entre 2 y 4 instancias, partiendo con 2, repartidas en las dos subredes y registradas en el grupo de destino:
+
+      ```bash
+      aws autoscaling create-auto-scaling-group --auto-scaling-group-name curso-grupo \
+        --launch-template LaunchTemplateName=curso-plantilla \
+        --min-size 2 --max-size 4 --desired-capacity 2 \
+        --vpc-zone-identifier "$(echo $SUBREDES | tr ' ' ',')" \
+        --target-group-arns $DESTINO
+      ```
+
+      Espera unos segundos y mira dónde quedó cada instancia:
+
+      ```bash
+      sleep 20
+      aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names curso-grupo \
+        --query "AutoScalingGroups[0].Instances[].[InstanceId,AvailabilityZone,LifecycleState]" --output table
+      ```
+
+      Las dos instancias quedan en zonas distintas. Si una zona falla, la otra sigue atendiendo.
+    consola: |
+      El grupo mantendrá entre 2 y 4 instancias, partiendo con 2, repartidas en las dos subredes y registradas en el grupo de destino. En `VPCZoneIdentifier` van los dos `SubnetId` separados por una coma:
+
+      ```explorador autoscaling CreateAutoScalingGroup
+      {
+        "AutoScalingGroupName": "curso-grupo",
+        "LaunchTemplate": {"LaunchTemplateName": "curso-plantilla"},
+        "MinSize": 2,
+        "MaxSize": 4,
+        "DesiredCapacity": 2,
+        "VPCZoneIdentifier": "<ID de la subred de us-east-1a>,<ID de la subred de us-east-1b>",
+        "TargetGroupARNs": ["<ARN del grupo de destino>"]
+      }
+      ```
+
+      Espera unos 20 segundos. En StackPort, entra a **Resources**, luego a **ec2**, y abre la pestaña **Auto Scaling groups**: `curso-grupo` tiene dos instancias. En la consola de Floci, en **Compute**, aparecen como instancias en zonas distintas. Si una zona falla, la otra sigue atendiendo.
+    verificar:
+      servicio: autoscaling
+      operacion: describe_auto_scaling_groups
+      parametros:
+        AutoScalingGroupNames: [curso-grupo]
+      esperar: "length(AutoScalingGroups[0].Instances[?LifecycleState=='InService']) >= `2`"
+      mostrar: "join(' ', ['Instancias en servicio:', to_string(length(AutoScalingGroups[0].Instances[?LifecycleState=='InService'])), 'en las zonas', join(', ', AutoScalingGroups[0].Instances[].AvailabilityZone)])"
+    si_pasa: El grupo tiene al menos dos instancias en servicio.
+    si_falla: El grupo curso-grupo no existe o todavía no tiene dos instancias en servicio. Si acabas de crearlo, espera unos segundos y verifica otra vez.
+
+  - id: escalar
+    titulo: Haz crecer el grupo
+    texto: |
+      Hay dos formas de cambiar la cantidad de instancias. A mano, fijando la capacidad deseada:
+
+      ```bash
+      aws autoscaling set-desired-capacity --auto-scaling-group-name curso-grupo --desired-capacity 3
+      ```
+
+      O con una ==política de seguimiento de objetivo==, que agrega o quita instancias para mantener una métrica cerca de un valor. Esta mantiene el uso promedio de CPU cerca del 50 %:
+
+      ```bash
+      aws autoscaling put-scaling-policy --auto-scaling-group-name curso-grupo \
+        --policy-name cpu-al-50 --policy-type TargetTrackingScaling \
+        --target-tracking-configuration '{"PredefinedMetricSpecification":{"PredefinedMetricType":"ASGAverageCPUUtilization"},"TargetValue":50}'
+      ```
+
+      La política es la forma habitual en producción: el grupo crece cuando sube la carga y se reduce cuando baja. Eso es la elasticidad.
+    consola: |
+      Hay dos formas de cambiar la cantidad de instancias. A mano, fijando la capacidad deseada:
+
+      ```explorador autoscaling SetDesiredCapacity
+      {
+        "AutoScalingGroupName": "curso-grupo",
+        "DesiredCapacity": 3
+      }
+      ```
+
+      O con una ==política de seguimiento de objetivo==, que agrega o quita instancias para mantener una métrica cerca de un valor. Esta mantiene el uso promedio de CPU cerca del 50 %:
+
+      ```explorador autoscaling PutScalingPolicy
+      {
+        "AutoScalingGroupName": "curso-grupo",
+        "PolicyName": "cpu-al-50",
+        "PolicyType": "TargetTrackingScaling",
+        "TargetTrackingConfiguration": {
+          "PredefinedMetricSpecification": {"PredefinedMetricType": "ASGAverageCPUUtilization"},
+          "TargetValue": 50
+        }
+      }
+      ```
+
+      La política es la forma habitual en producción: el grupo crece cuando sube la carga y se reduce cuando baja. Eso es la elasticidad.
+    verificar:
+      - servicio: autoscaling
+        operacion: describe_auto_scaling_groups
+        parametros:
+          AutoScalingGroupNames: [curso-grupo]
+        esperar: "AutoScalingGroups[0].DesiredCapacity >= `3`"
+        mostrar: "join(' ', ['Capacidad deseada:', to_string(AutoScalingGroups[0].DesiredCapacity)])"
+        si_falla: La capacidad deseada de curso-grupo todavía es menor que 3.
+      - servicio: autoscaling
+        operacion: describe_policies
+        parametros:
+          AutoScalingGroupName: curso-grupo
+        esperar: "contains(ScalingPolicies[].PolicyType, 'TargetTrackingScaling')"
+        si_falla: El grupo no tiene una política de seguimiento de objetivo.
+    si_pasa: El grupo creció a tres instancias y tiene una política de escalado.
+
+  - id: reemplazo
+    titulo: Comprueba que reemplaza lo que falla
+    texto: |
+      Termina una de las instancias del grupo, como si hubiera fallado:
+
+      ```bash
+      UNA=$(aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names curso-grupo \
+        --query "AutoScalingGroups[0].Instances[0].InstanceId" --output text)
+      aws ec2 terminate-instances --instance-ids $UNA
+      echo "Terminada: $UNA"
+      ```
+
+      Espera unos 40 segundos y vuelve a mirar el grupo:
+
+      ```bash
+      sleep 40
+      aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names curso-grupo \
+        --query "AutoScalingGroups[0].Instances[].[InstanceId,LifecycleState]" --output table
+      ```
+
+      La instancia terminada ya no está y hay otra nueva en su lugar. Nadie tuvo que intervenir.
+    consola: |
+      Mira qué instancias tiene el grupo:
+
+      ```explorador autoscaling DescribeAutoScalingGroups
+      {
+        "AutoScalingGroupNames": ["curso-grupo"]
+      }
+      ```
+
+      Copia el `InstanceId` de una de ellas. En la consola de Floci, entra a **Compute**, haz clic en esa instancia, presiona **Terminate** y confirma con **Confirm terminate**, como si hubiera fallado.
+
+      Espera unos 40 segundos y vuelve a ejecutar `DescribeAutoScalingGroups`. La instancia terminada ya no está y hay otra nueva en su lugar. Nadie tuvo que intervenir.
+    verificar:
+      servicio: autoscaling
+      operacion: describe_auto_scaling_groups
+      parametros:
+        AutoScalingGroupNames: [curso-grupo]
+      esperar: "length(AutoScalingGroups[0].Instances[?LifecycleState=='InService']) >= AutoScalingGroups[0].DesiredCapacity"
+      mostrar: "join(' ', ['Instancias en servicio:', join(', ', AutoScalingGroups[0].Instances[?LifecycleState=='InService'].InstanceId)])"
+    si_pasa: El grupo volvió a tener todas las instancias que debe tener.
+    si_falla: El grupo todavía no recupera la cantidad deseada. Espera unos segundos y verifica otra vez.
+
+  - id: borrar
+    titulo: Borra el grupo y el balanceador
+    texto: |
+      En AWS real, cada instancia y el balanceador se cobran por hora. Aquí ocupan memoria en tu equipo. Bórralos:
+
+      ```bash
+      aws autoscaling delete-auto-scaling-group --auto-scaling-group-name curso-grupo --force-delete
+      aws elbv2 delete-load-balancer --load-balancer-arn $BALANCEADOR
+      sleep 10
+      aws elbv2 delete-target-group --target-group-arn $DESTINO
+      aws ec2 delete-launch-template --launch-template-name curso-plantilla
+      ```
+
+      `--force-delete` termina también las instancias del grupo.
+    consola: |
+      En AWS real, cada instancia y el balanceador se cobran por hora. Aquí ocupan memoria en tu equipo. Borra el grupo; `ForceDelete` termina también sus instancias:
+
+      ```explorador autoscaling DeleteAutoScalingGroup
+      {
+        "AutoScalingGroupName": "curso-grupo",
+        "ForceDelete": true
+      }
+      ```
+
+      Borra el balanceador:
+
+      ```explorador elbv2 DeleteLoadBalancer
+      {
+        "LoadBalancerArn": "<ARN del balanceador>"
+      }
+      ```
+
+      Espera unos 10 segundos y borra el grupo de destino y la plantilla:
+
+      ```explorador elbv2 DeleteTargetGroup
+      {
+        "TargetGroupArn": "<ARN del grupo de destino>"
+      }
+      ```
+
+      ```explorador ec2 DeleteLaunchTemplate
+      {
+        "LaunchTemplateName": "curso-plantilla"
+      }
+      ```
+    verificar:
+      - servicio: autoscaling
+        operacion: describe_auto_scaling_groups
+        parametros:
+          AutoScalingGroupNames: [curso-grupo]
+        esperar: "length(AutoScalingGroups) == `0`"
+        si_falla: El grupo curso-grupo todavía existe.
+      - servicio: elbv2
+        operacion: describe_load_balancers
+        esperar: "!contains(LoadBalancers[].LoadBalancerName, 'curso-balanceador')"
+        si_falla: El balanceador curso-balanceador todavía existe.
+    si_pasa: El grupo y el balanceador ya no existen.
+cierre: |
+  Un balanceador delante, un grupo de Auto Scaling detrás y al menos dos zonas: es la respuesta a casi todas las preguntas del examen que hablan de alta disponibilidad y elasticidad para servidores. El balanceador reparte, el grupo mantiene la cantidad y las zonas aíslan las fallas.
