@@ -282,7 +282,7 @@ function pintarLeccion(zona, mod, uni) {
 
 // ----------------------------------------------------------- laboratorio
 
-// Un laboratorio se puede hacer con comandos o en la consola web (StackPort). La elección
+// Un laboratorio se puede hacer con comandos o en la consola web de Floci, con StackPort de apoyo. La elección
 // vale para todos los laboratorios y se guarda en este navegador.
 const MODO_GUARDADO = "nube-desde-cero:modo-laboratorio";
 let modoElegido = null;
@@ -308,7 +308,7 @@ function pintarLaboratorio(zona, mod, uni, datos) {
       <button type="button" data-modo="consola" aria-pressed="${enConsola}">En la consola</button>
     </div>
     <p class="modo-nota">${enConsola
-      ? `Los pasos se hacen en la consola de Floci, en <a href="http://localhost:4566/_floci/ui">localhost:4566/_floci/ui</a>, y en StackPort, en <a href="http://localhost:8080">localhost:8080</a>. El resultado y la verificación son los mismos que con comandos.`
+      ? `Los recursos se crean en la consola de Floci, en <a href="http://localhost:4566/_floci/ui">localhost:4566/_floci/ui</a>. Algunos pasos usan StackPort, en <a href="http://localhost:8080">localhost:8080</a>, para revisar o probar lo creado. El resultado y la verificación son los mismos que con comandos.`
       : `Los pasos se hacen en la terminal, dentro de la consola del laboratorio. También puedes hacerlos en la consola web.`}</p>` : "";
 
   zona.innerHTML = `
@@ -809,7 +809,7 @@ async function vistaCursos() {
     <header class="portada">
       <h1>${esc(portal.titulo)}</h1>
       <p class="portada-bajada">${esc(portal.descripcion)}</p>
-      <p class="portada-examen">Todos los cursos usan el mismo laboratorio: Floci y AWS Emulator responden como AWS, y StackPort es la consola web. Cada curso guarda su propio avance.</p>
+      <p class="portada-examen">Todos los cursos usan el mismo laboratorio: Floci y AWS Emulator responden como AWS. Los recursos se crean en la consola de Floci y se revisan en StackPort. Cada curso guarda su propio avance.</p>
     </header>
     <section class="seccion temario cursos" aria-labelledby="titulo-cursos">
       <h2 id="titulo-cursos">Cursos</h2>

@@ -7,7 +7,8 @@ usan el mismo laboratorio. Incluye:
 
 - **Floci 2.6.0**: emulador principal. Guarda el estado en disco y exige permisos IAM.
 - **AWS Emulator**: emulador oficial de AWS. Todo en memoria; sirve para contrastar.
-- **StackPort**: consola web conectada a los dos emuladores.
+- **Consola web de Floci**: donde se crean los recursos desde el navegador.
+- **StackPort**: muestra los recursos de los dos emuladores e incluye el API Explorer.
 - **Portal de cursos**: el catálogo de cursos y, en cada uno, lecciones, laboratorios que
   se verifican contra los emuladores, cuestionarios y simulacro de examen.
 
