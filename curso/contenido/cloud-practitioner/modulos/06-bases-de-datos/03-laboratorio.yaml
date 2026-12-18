@@ -27,15 +27,7 @@ pasos:
     consola: |
       Una tabla solo necesita su clave. No se declaran más columnas.
 
-      En la consola de Floci, entra a **DynamoDB** y presiona **Create table**. Completa:
-
-      | Campo | Valor |
-      |---|---|
-      | Table name | `curso-productos` |
-      | Partition key | `id` |
-      | Partition key type | `String` |
-
-      Deja la clave de ordenamiento vacía y confirma con **Create table**. La consola crea la tabla en modo bajo demanda: no se reserva capacidad y se paga por cada lectura y escritura.
+      En StackPort, entra a **dynamodb** y presiona **Create table**. En **Table name** escribe `curso-productos` y en **Partition key** escribe `id`, de tipo `String`. No agregues clave de ordenamiento y deja **Default settings**: la tabla queda en modo bajo demanda, sin capacidad reservada, y se paga por cada lectura y escritura. Confirma con **Create table**.
     verificar:
       servicio: dynamodb
       operacion: describe_table
@@ -67,7 +59,7 @@ pasos:
 
       Leer por clave es la operación rápida de DynamoDB. Recorrer la tabla completa con `scan` es lo que se evita en producción.
     consola: |
-      Guarda dos productos. En StackPort, entra a **Resources**, luego a **dynamodb**, abre `curso-productos` y presiona **Create item**. Deja seleccionado **Plain JSON**, reemplaza el contenido por el primer producto y confirma con **Create item**:
+      Guarda dos productos. En **dynamodb**, abre `curso-productos` y presiona **Create item**. Deja seleccionado **Plain JSON**, reemplaza el contenido por el primer producto y confirma con **Create item**:
 
       ```json
       {"id": "1", "nombre": "Casco", "precio": 45000}
@@ -112,16 +104,9 @@ pasos:
 
       La variable `CLAVE` existe solo en esta terminal. Úsala en el paso siguiente sin cerrarla.
     consola: |
-      La contraseña de la base de datos no se inventa ni se escribe a mano. Pídele una a Secrets Manager en el API Explorer:
+      La contraseña de la base de datos no se inventa ni se escribe a mano. En **secretsmanager**, presiona **Create**, y en **Other actions** elige **Generate a password**. Deja el largo en `20`, deja marcada la casilla que excluye la puntuación y confirma. Copia la contraseña con su botón.
 
-      ```explorador secretsmanager GetRandomPassword
-      {
-        "PasswordLength": 20,
-        "ExcludePunctuation": true
-      }
-      ```
-
-      Copia el valor de `RandomPassword`. En la consola de Floci, entra a **Secrets Manager**, presiona **Create secret**, escribe `curso/postgres` en **Secret name**, pega la contraseña en **Secret value** y confirma con **Create**.
+      Guárdala: en la misma página presiona **Create secret**, escribe `curso/postgres` en **Secret name**, pega la contraseña en **Secret value** y confirma con **Create secret**.
     verificar:
       servicio: secretsmanager
       operacion: describe_secret
@@ -152,21 +137,21 @@ pasos:
 
       Si tienes un cliente de PostgreSQL en tu equipo, puedes conectarte a `localhost`, puerto 7001, usuario `curso`, base `tienda`. La contraseña se lee con `aws secretsmanager get-secret-value --secret-id curso/postgres --query SecretString --output text`.
     consola: |
-      En la consola de Floci, entra a **Database** y presiona **Create DB instance**. Completa:
+      En **rds**, presiona **Create** y elige **Create database**. Completa:
 
       | Campo | Valor |
       |---|---|
       | DB instance identifier | `curso-postgres` |
       | Engine | `PostgreSQL` |
-      | DB instance class | `db.t3.micro` |
-      | Master user password | la contraseña que guardaste en `curso/postgres` |
+      | Instance class | `db.t3.micro` |
+      | Allocated storage (GiB) | `20` |
       | Master username | `curso` |
-      | Allocated storage | `20` |
-      | Database name | `tienda` |
+      | Master password | la contraseña que guardaste en `curso/postgres` |
+      | Initial database name | `tienda` |
 
-      Confirma con **Create DB Instance** y espera a que el estado pase a `available`. Elegiste motor, tamaño y disco, y no instalaste nada. La instancia queda en una sola zona, sin Multi-AZ: suficiente para pruebas y no para producción.
+      Deja sin marcar **Multi-AZ** y confirma con **Create database**. Espera a que el estado pase a `available`. Elegiste motor, tamaño y disco, y no instalaste nada. La instancia queda en una sola zona: suficiente para pruebas y no para producción.
 
-      Si tienes un cliente de PostgreSQL en tu equipo, puedes conectarte a `localhost`, puerto 7001, usuario `curso`, base `tienda`. La contraseña la lees en la consola de Floci, en **Secrets Manager**, abriendo `curso/postgres`.
+      Si tienes un cliente de PostgreSQL en tu equipo, puedes conectarte a `localhost`, puerto 7001, usuario `curso`, base `tienda`. La contraseña la lees en **secretsmanager**, abriendo `curso/postgres`.
     verificar:
       servicio: rds
       operacion: describe_db_instances

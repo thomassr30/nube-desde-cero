@@ -8,11 +8,7 @@ introduccion: |
 introduccion_consola: |
   Vas a hacer lo que se hace en una cuenta nueva: fijar una política de contraseñas, crear un administrador y dejar de usar la cuenta raíz. Después crearás una usuaria con permisos acotados, comprobarás que IAM le niega lo que no tiene permitido, le escribirás una política propia y le darás un rol.
 
-  En la consola, cambiar de usuario se hace con las **conexiones** de StackPort: cada conexión guarda las llaves de un usuario, y el selector de arriba a la derecha elige con cuál trabajas. Es lo mismo que iniciar sesión con otro usuario en la consola de AWS. Floci exige los permisos de IAM, así que las denegaciones que veas son reales.
-
-  ::: ojo
-  La consola de Floci trabaja siempre como la cuenta raíz del laboratorio y no tiene inicio de sesión. Aquí la usarás para crear usuarios y políticas. Todo lo que deba hacerse como `admin` o como `ana` se hace en StackPort, con su conexión.
-  :::
+  En StackPort, cambiar de usuario se hace con las **conexiones**: cada conexión guarda las llaves de un usuario, y el selector de arriba a la derecha elige con cuál trabajas. Es lo mismo que iniciar sesión con otro usuario en la consola de AWS. Floci exige los permisos de IAM, así que las denegaciones que veas son reales.
 pasos:
   - id: contrasenas
     titulo: Fija la política de contraseñas
@@ -27,17 +23,9 @@ pasos:
       aws iam get-account-password-policy
       ```
     consola: |
-      La política de contraseñas vale para todos los usuarios de la cuenta. En StackPort, con el selector en `floci`, ábrela en el API Explorer:
+      La política de contraseñas vale para todos los usuarios de la cuenta. En StackPort, con el selector en `floci`, entra a **iam**, presiona **Create**, y en **Other actions** elige **Set password policy**.
 
-      ```explorador iam UpdateAccountPasswordPolicy
-      {
-        "MinimumPasswordLength": 14,
-        "RequireSymbols": true,
-        "RequireNumbers": true,
-        "RequireUppercaseCharacters": true,
-        "RequireLowercaseCharacters": true
-      }
-      ```
+      Escribe `14` en **Minimum length** y deja marcadas las cuatro exigencias: mayúscula, minúscula, número y símbolo. Confirma con **Set password policy**.
 
       Revisa cómo quedó:
 
@@ -68,33 +56,14 @@ pasos:
 
       El usuario `admin` no tiene ninguna política propia. Todo lo que puede hacer lo hereda del grupo.
     consola: |
-      Los permisos van al grupo, no al usuario. Primero crea el usuario: en la consola de Floci, entra a **Identity** y presiona **Create**. En **Kind** elige `users`, en **Name** escribe `admin` y confirma con **Create**.
+      Los permisos van al grupo, no al usuario. En **iam**, presiona **Create** y elige **Create group**. Completa:
 
-      La consola de Floci no maneja grupos, así que el grupo se crea en el API Explorer de StackPort:
+      | Campo | Valor |
+      |---|---|
+      | Group name | `administradores` |
+      | Attach policy | `AdministratorAccess` |
 
-      ```explorador iam CreateGroup
-      {
-        "GroupName": "administradores"
-      }
-      ```
-
-      Adjúntale la política administrada `AdministratorAccess`:
-
-      ```explorador iam AttachGroupPolicy
-      {
-        "GroupName": "administradores",
-        "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
-      }
-      ```
-
-      Y agrega a `admin` al grupo:
-
-      ```explorador iam AddUserToGroup
-      {
-        "GroupName": "administradores",
-        "UserName": "admin"
-      }
-      ```
+      Confirma con **Create group**. Después crea el usuario: **Create**, **Create user**, con **User name** `admin` y **Add to group** `administradores`.
 
       El usuario `admin` no tiene ninguna política propia. Todo lo que puede hacer lo hereda del grupo.
     verificar:
@@ -141,15 +110,9 @@ pasos:
 
       El ARN ya no termina en `:root`. Desde aquí, todo el curso se hace con `bash lab.sh como admin`.
     consola: |
-      Para trabajar como `admin` necesitas una llave de acceso:
+      Para trabajar como `admin` necesitas una llave de acceso. En **iam**, presiona **Create**, elige **Create access key** y elige al usuario `admin`. Confirma con **Create access key**.
 
-      ```explorador iam CreateAccessKey
-      {
-        "UserName": "admin"
-      }
-      ```
-
-      La respuesta trae `AccessKeyId` y `SecretAccessKey`. La llave secreta se muestra solo esta vez: cópiala ahora.
+      La ventana muestra el **Access key ID** y la **Secret access key**, cada uno con su botón para copiar. La llave secreta se muestra solo esta vez: cópiala ahora.
 
       Agrega una conexión de StackPort con esas llaves. Entra a **Settings**, presiona **Add endpoint** y completa:
 
@@ -158,7 +121,7 @@ pasos:
       | Name | `admin` |
       | Endpoint URL | `http://floci:4566` |
       | Region | `us-east-1` |
-      | Authentication | `Static Credentials`, con tu `AccessKeyId` y tu `SecretAccessKey` |
+      | Authentication | `Static Credentials`, con tu Access key ID y tu Secret access key |
 
       Confirma con **Add endpoint**. Después, en el selector de arriba a la derecha, elige `admin` y comprueba quién eres:
 
@@ -197,35 +160,9 @@ pasos:
       aws configure --profile ana
       ```
     consola: |
-      Como `admin`, crea un grupo con permiso de solo lectura sobre S3:
+      Como `admin`, crea un grupo con permiso de solo lectura sobre S3: en **iam**, **Create**, **Create group**, con **Group name** `lectores` y **Attach policy** `AmazonS3ReadOnlyAccess`.
 
-      ```explorador iam CreateGroup
-      {
-        "GroupName": "lectores"
-      }
-      ```
-
-      ```explorador iam AttachGroupPolicy
-      {
-        "GroupName": "lectores",
-        "PolicyArn": "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
-      }
-      ```
-
-      Crea a la usuaria `ana` en la consola de Floci, igual que hiciste con `admin`: **Identity**, **Create**, kind `users`, name `ana`. Luego agrégala al grupo y créale una llave:
-
-      ```explorador iam AddUserToGroup
-      {
-        "GroupName": "lectores",
-        "UserName": "ana"
-      }
-      ```
-
-      ```explorador iam CreateAccessKey
-      {
-        "UserName": "ana"
-      }
-      ```
+      Crea a la usuaria: **Create**, **Create user**, con **User name** `ana` y **Add to group** `lectores`. Créale una llave con **Create access key**, igual que hiciste con `admin`, y copia las dos partes.
 
       Con esas llaves, agrega en **Settings** una conexión llamada `ana`, igual que la de `admin`: endpoint `http://floci:4566`, región `us-east-1` y `Static Credentials`.
     verificar:
@@ -264,7 +201,7 @@ pasos:
     consola: |
       En el selector de arriba a la derecha, elige la conexión `ana`. Ahora StackPort trabaja con sus llaves.
 
-      Entra a **Resources** y luego a **s3**. Leer le está permitido: ves la lista de buckets.
+      Entra a **s3**. Leer le está permitido: ves la lista de buckets.
 
       Crear un bucket no. Presiona **Create bucket** e intenta crear uno llamado `curso-intento-de-ana`. StackPort muestra el error `AccessDenied`, con la explicación de AWS: ninguna política basada en identidad permite `s3:CreateBucket`. Es la denegación implícita.
 
@@ -317,26 +254,29 @@ pasos:
 
       Subir funciona. Borrar no, porque la política solo nombra `s3:PutObject`. Eso es mínimo privilegio.
     consola: |
-      `ana` necesita subir archivos a un solo bucket. Con la conexión `admin`, entra a **Resources**, luego a **s3**, y crea el bucket `curso-entregas`.
+      `ana` necesita subir archivos a un solo bucket. Con la conexión `admin`, entra a **s3** y crea el bucket `curso-entregas`.
 
-      Escribe una política que permita exactamente eso. En la consola de Floci, entra a **Identity** y presiona **Create**. En **Kind** elige `policies`, en **Name** escribe `curso-subir-entregas`, y en **Policy document (JSON)** pega esta línea:
+      Escribe una política que permita exactamente eso. En **iam**, presiona **Create** y elige **Create policy**. En **Policy name** escribe `curso-subir-entregas`, y en **Policy document** reemplaza el ejemplo por:
 
       ```json
-      {"Version": "2012-10-17", "Statement": [{"Sid": "SubirEntregas", "Effect": "Allow", "Action": "s3:PutObject", "Resource": "arn:aws:s3:::curso-entregas/*"}]}
-      ```
-
-      Adjúntala a `ana` en el API Explorer de StackPort, con la conexión `admin`:
-
-      ```explorador iam AttachUserPolicy
       {
-        "UserName": "ana",
-        "PolicyArn": "arn:aws:iam::000000000000:policy/curso-subir-entregas"
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "SubirEntregas",
+            "Effect": "Allow",
+            "Action": "s3:PutObject",
+            "Resource": "arn:aws:s3:::curso-entregas/*"
+          }
+        ]
       }
       ```
 
-      Prueba los límites de la política como `ana`. Crea en la carpeta `trabajo` un archivo `entrega.txt` con el texto `Entrega 1`. Cambia el selector a `ana`, abre `curso-entregas` en **Resources**, presiona **Upload** y súbelo. Funciona.
+      Confirma con **Create policy**. Adjúntala a `ana`: **Create**, y en **Other actions**, **Attach policy**. En **Attach to** elige `User`, en **User** elige `ana` y en **Policy** elige `curso-subir-entregas`. Confirma con **Attach policy**.
 
-      Ahora márcalo en la lista y presiona **Delete selected**. StackPort muestra `AccessDenied`: la política solo nombra `s3:PutObject`. Eso es mínimo privilegio.
+      Prueba los límites de la política como `ana`. Cambia el selector a `ana`, entra a **s3**, presiona **Create** y elige **Create text object**: bucket `curso-entregas`, key `entrega.txt`, contenido `Entrega 1`. Funciona.
+
+      Ahora abre `curso-entregas`, haz clic en `entrega.txt`, presiona **Delete object** y confirma con **Delete**. StackPort muestra el rechazo: ninguna política basada en identidad permite `s3:DeleteObject`. La política solo nombra `s3:PutObject`. Eso es mínimo privilegio.
     verificar:
       - perfil: ana
         servicio: s3
@@ -408,20 +348,16 @@ pasos:
 
       La respuesta es `AccessDenied`. En vez de darle ese permiso para siempre, crea un rol de auditoría que ella pueda asumir. La política de confianza dice quién puede asumirlo.
 
-      En la consola de Floci, entra a **Identity** y presiona **Create**. En **Kind** elige `roles`, en **Name** escribe `curso-auditor`, y en **Trust policy (JSON)** pega esta línea:
+      Cambia el selector a `admin`. En **iam**, presiona **Create** y elige **Create role**. Completa:
 
-      ```json
-      {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::000000000000:user/ana"}, "Action": "sts:AssumeRole"}]}
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Role name | `curso-auditor` |
+      | Who can use it | `A user or account (by ARN)` |
+      | User or account ARN | `arn:aws:iam::000000000000:user/ana` |
+      | Attach policy | `ReadOnlyAccess` |
 
-      Con la conexión `admin`, adjúntale al rol la política de solo lectura:
-
-      ```explorador iam AttachRolePolicy
-      {
-        "RoleName": "curso-auditor",
-        "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
-      }
-      ```
+      Confirma con **Create role**. Con esas opciones, StackPort escribe la política de confianza por ti: permite a `ana` la acción `sts:AssumeRole`.
 
       Vuelve a la conexión `ana` y asume el rol:
 

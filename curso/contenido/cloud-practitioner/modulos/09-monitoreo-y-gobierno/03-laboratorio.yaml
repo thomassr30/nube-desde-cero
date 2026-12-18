@@ -36,27 +36,16 @@ pasos:
     consola: |
       Los registros se guardan en grupos, y dentro de cada grupo hay flujos, normalmente uno por servidor.
 
-      En la consola de Floci, entra a **CloudWatch Logs**, presiona **Create log group**, escribe `/curso/app` y confirma. Crea el flujo y escribe dos eventos en el API Explorer de StackPort:
+      En StackPort, entra a **logs**, presiona **Create log group**, escribe `/curso/app` y confirma. Después presiona **Create** y elige **Create log stream**, con **Log group** `/curso/app` y **Log stream name** `servidor-1`.
 
-      ```explorador logs CreateLogStream
-      {
-        "logGroupName": "/curso/app",
-        "logStreamName": "servidor-1"
-      }
+      Escribe dos eventos: **Create**, **Other actions**, **Write log events**. Elige el grupo, escribe `servidor-1` en **Log stream name**, y en **Messages** una línea por evento:
+
+      ```text
+      ERROR No se pudo conectar a la base de datos
+      INFO Pedido 1001 procesado
       ```
 
-      ```explorador logs PutLogEvents
-      {
-        "logGroupName": "/curso/app",
-        "logStreamName": "servidor-1",
-        "logEvents": [
-          {"timestamp": 1767225600000, "message": "ERROR No se pudo conectar a la base de datos"},
-          {"timestamp": 1767225601000, "message": "INFO Pedido 1001 procesado"}
-        ]
-      }
-      ```
-
-      `timestamp` es la hora del evento en milisegundos. Floci acepta cualquier hora; en AWS real debe ser de los últimos 14 días. Busca solo los errores:
+      Confirma con **Write log events**. Busca solo los errores en el API Explorer:
 
       ```explorador logs FilterLogEvents
       {
@@ -99,34 +88,25 @@ pasos:
         --query "MetricAlarms[0].[AlarmName,StateValue,Threshold]" --output table
       ```
     consola: |
-      Publica una métrica propia:
+      Publica una métrica propia: en **monitoring**, presiona **Create**, y en **Other actions** elige **Send a metric value**, con **Namespace** `Curso/App`, **Metric name** `Errores` y **Value** `7`.
 
-      ```explorador cloudwatch PutMetricData
-      {
-        "Namespace": "Curso/App",
-        "MetricData": [{"MetricName": "Errores", "Value": 7}]
-      }
-      ```
+      Crea el tema para los avisos: en **sns**, **Create topic**, con el nombre `curso-alertas`.
 
-      Crea el tema para los avisos en la consola de Floci: **SNS**, **Create topic**, nombre `curso-alertas`.
+      La alarma vigila la suma de errores por minuto y avisa al tema cuando pasa de cinco. En **monitoring**, presiona **Create** y elige **Create alarm**. Completa:
 
-      La alarma vigila la suma de errores por minuto y avisa al tema cuando pasa de cinco. El formulario de alarmas de la consola de Floci no permite elegir a quién avisar, así que créala en el API Explorer:
+      | Campo | Valor |
+      |---|---|
+      | Alarm name | `curso-errores-altos` |
+      | Namespace | `Curso/App` |
+      | Metric name | `Errores` |
+      | Statistic | `Sum` |
+      | Period (seconds) | `60` |
+      | Evaluation periods | `1` |
+      | Condition | `>` |
+      | Threshold | `5` |
+      | Notify SNS topic | `curso-alertas` |
 
-      ```explorador cloudwatch PutMetricAlarm
-      {
-        "AlarmName": "curso-errores-altos",
-        "Namespace": "Curso/App",
-        "MetricName": "Errores",
-        "Statistic": "Sum",
-        "Period": 60,
-        "EvaluationPeriods": 1,
-        "Threshold": 5,
-        "ComparisonOperator": "GreaterThanThreshold",
-        "AlarmActions": ["arn:aws:sns:us-east-1:000000000000:curso-alertas"]
-      }
-      ```
-
-      La alarma aparece en la consola de Floci, en **CloudWatch**, y en StackPort, en **Resources**, **monitoring**, pestaña **Alarms**.
+      Confirma con **Create alarm**. La alarma aparece en **monitoring**, pestaña **Alarms**.
     verificar:
       servicio: cloudwatch
       operacion: describe_alarms
@@ -158,15 +138,7 @@ pasos:
 
       En AWS, el paso a `ALARM` habría enviado el aviso a todos los suscriptores del tema.
     consola: |
-      Para probar una alarma sin esperar a que la métrica cruce el umbral, se le puede forzar el estado:
-
-      ```explorador cloudwatch SetAlarmState
-      {
-        "AlarmName": "curso-errores-altos",
-        "StateValue": "ALARM",
-        "StateReason": "Prueba del curso"
-      }
-      ```
+      Para probar una alarma sin esperar a que la métrica cruce el umbral, se le puede forzar el estado. En **monitoring**, presiona **Create**, y en **Other actions** elige **Set alarm state**. Elige `curso-errores-altos`, deja el estado en `ALARM`, escribe `Prueba del curso` en **Reason** y confirma.
 
       El estado forzado dura hasta la siguiente evaluación: la alarma vuelve sola a lo que digan los datos. El cambio queda en su historial:
 
@@ -201,7 +173,7 @@ pasos:
     consola: |
       Parameter Store guarda configuración fuera del código, en una jerarquía con forma de ruta.
 
-      En la consola de Floci, entra a **Parameter Store** y presiona **Create parameter**. Completa:
+      En **ssm**, presiona **Create** y elige **Create parameter**. Completa:
 
       | Campo | Valor |
       |---|---|
@@ -234,30 +206,11 @@ pasos:
 
       En una organización real, a la unidad `Desarrollo` se le adjuntaría una política de control de servicios y se moverían cuentas dentro.
     consola: |
-      Convierte la cuenta en la cuenta de administración de una organización:
+      En **organizations**, presiona **Create** y elige **Create organization**. Confirma: la cuenta pasa a ser la cuenta de administración de una organización nueva, con todas las funciones.
 
-      ```explorador organizations CreateOrganization
-      {
-        "FeatureSet": "ALL"
-      }
-      ```
+      Crea una unidad organizativa: **Create**, **Create organizational unit**. En **Parent** elige la raíz, que empieza con `r-`, y en **Name** escribe `Desarrollo`. Confirma.
 
-      Pide la raíz de la organización y copia su `Id`, que empieza con `r-`:
-
-      ```explorador organizations ListRoots
-      {}
-      ```
-
-      Crea una unidad organizativa bajo la raíz:
-
-      ```explorador organizations CreateOrganizationalUnit
-      {
-        "ParentId": "<ID de la raíz>",
-        "Name": "Desarrollo"
-      }
-      ```
-
-      En una organización real, a la unidad `Desarrollo` se le adjuntaría una política de control de servicios y se moverían cuentas dentro.
+      La página de **organizations** muestra la organización, la unidad `Desarrollo` y la cuenta. En una organización real, a la unidad se le adjuntaría una política de control de servicios y se moverían cuentas dentro.
     verificar:
       - servicio: organizations
         operacion: list_roots
@@ -333,86 +286,48 @@ pasos:
 
       AWS Emulator guarda todo en memoria. Si reinicias el laboratorio antes de verificar, tendrás que repetir el paso.
     consola: |
-      Floci registra las reglas de Config pero no las evalúa. AWS Emulator sí, y además exige lo mismo que AWS real, así que este paso se hace allí. En StackPort, cambia el selector de arriba a la derecha a `aws-emulator`. La consola de Floci no sirve para este paso, porque solo muestra Floci.
+      Floci registra las reglas de Config pero no las evalúa. AWS Emulator sí, y además exige lo mismo que AWS real, así que este paso se hace allí. En StackPort, cambia el selector de arriba a la derecha a `aws-emulator`.
 
-      Config necesita un rol para leer la configuración de tus recursos. Las políticas van como texto dentro del JSON:
+      Config necesita un rol para leer la configuración de tus recursos. En **iam**, presiona **Create** y elige **Create role**, con **Role name** `curso-config`, **Who can use it** `AWS Config` y **Attach policy** `AWS_ConfigRole`.
 
-      ```explorador iam CreateRole
+      También necesita un bucket donde dejar lo que registra. En **s3**, crea el bucket `curso-config-registros`. Dale una política que le permita escribir a Config: **Create**, **Other actions**, **Set bucket policy**. Elige el bucket y en **Bucket policy** pega:
+
+      ```json
       {
-        "RoleName": "curso-config",
-        "AssumeRolePolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"config.amazonaws.com\"}, \"Action\": \"sts:AssumeRole\"}]}"
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {"Service": "config.amazonaws.com"},
+            "Action": "s3:GetBucketAcl",
+            "Resource": "arn:aws:s3:::curso-config-registros"
+          },
+          {
+            "Effect": "Allow",
+            "Principal": {"Service": "config.amazonaws.com"},
+            "Action": "s3:PutObject",
+            "Resource": "arn:aws:s3:::curso-config-registros/AWSLogs/*",
+            "Condition": {"StringEquals": {"s3:x-amz-acl": "bucket-owner-full-control"}}
+          }
+        ]
       }
       ```
 
-      ```explorador iam AttachRolePolicy
-      {
-        "RoleName": "curso-config",
-        "PolicyArn": "arn:aws:iam::aws:policy/service-role/AWS_ConfigRole"
-      }
-      ```
+      Enciende el registro de configuración: en **config**, presiona **Create** y elige **Set up recording**, con **Role for AWS Config** `curso-config` y **Delivery bucket** `curso-config-registros`. Confirma.
 
-      También necesita un bucket donde dejar lo que registra. En **Resources**, **s3**, crea el bucket `curso-config-registros`, y dale una política que le permita escribir a Config:
+      Agrega una regla administrada por AWS que exige versionado en los buckets: **Create**, **Add managed rule**. Completa:
 
-      ```explorador s3 PutBucketPolicy
-      {
-        "Bucket": "curso-config-registros",
-        "Policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"config.amazonaws.com\"}, \"Action\": \"s3:GetBucketAcl\", \"Resource\": \"arn:aws:s3:::curso-config-registros\"}, {\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"config.amazonaws.com\"}, \"Action\": \"s3:PutObject\", \"Resource\": \"arn:aws:s3:::curso-config-registros/AWSLogs/*\", \"Condition\": {\"StringEquals\": {\"s3:x-amz-acl\": \"bucket-owner-full-control\"}}}]}"
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Rule name | `curso-versionado` |
+      | Managed rule | `S3_BUCKET_VERSIONING_ENABLED` |
+      | Resource type | `AWS::S3::Bucket` |
 
-      Enciende el registro de configuración, en tres operaciones:
+      Crea dos buckets para probarla en **s3**: `curso-con-versionado`, marcando **Enable versioning**, y `curso-sin-versionado`, sin marcarlo.
 
-      ```explorador config PutConfigurationRecorder
-      {
-        "ConfigurationRecorder": {
-          "name": "default",
-          "roleARN": "arn:aws:iam::000000000000:role/curso-config",
-          "recordingGroup": {"allSupported": true}
-        }
-      }
-      ```
+      Pide la evaluación: en **config**, **Create**, **Other actions**, **Evaluate rule now**, con la regla `curso-versionado`. Espera unos 20 segundos y presiona el botón de recargar de **Non-compliant resources**.
 
-      ```explorador config PutDeliveryChannel
-      {
-        "DeliveryChannel": {"name": "default", "s3BucketName": "curso-config-registros"}
-      }
-      ```
-
-      ```explorador config StartConfigurationRecorder
-      {
-        "ConfigurationRecorderName": "default"
-      }
-      ```
-
-      Crea una regla administrada por AWS que exige versionado en los buckets:
-
-      ```explorador config PutConfigRule
-      {
-        "ConfigRule": {
-          "ConfigRuleName": "curso-versionado",
-          "Source": {"Owner": "AWS", "SourceIdentifier": "S3_BUCKET_VERSIONING_ENABLED"},
-          "Scope": {"ComplianceResourceTypes": ["AWS::S3::Bucket"]}
-        }
-      }
-      ```
-
-      Crea dos buckets para probarla en **Resources**, **s3**: `curso-con-versionado` y `curso-sin-versionado`. Abre `curso-con-versionado`, entra a **Settings** y enciende **Bucket versioning**. Después pide la evaluación:
-
-      ```explorador config StartConfigRulesEvaluation
-      {
-        "ConfigRuleNames": ["curso-versionado"]
-      }
-      ```
-
-      Espera unos 20 segundos y mira el resultado:
-
-      ```explorador config GetComplianceDetailsByConfigRule
-      {
-        "ConfigRuleName": "curso-versionado"
-      }
-      ```
-
-      Config marca cada bucket como `COMPLIANT` o `NON_COMPLIANT`. El bucket de registros tampoco tiene versionado, así que también aparece como no conforme: la regla revisa todo, no solo lo que creaste para la prueba.
+      Config marca cada bucket como conforme o no conforme. `curso-sin-versionado` aparece en la lista de no conformes, y también el bucket de registros, que tampoco tiene versionado: la regla revisa todo, no solo lo que creaste para la prueba.
 
       AWS Emulator guarda todo en memoria. Si reinicias el laboratorio antes de verificar, tendrás que repetir el paso. Cuando termines, vuelve el selector a `admin`.
     verificar:

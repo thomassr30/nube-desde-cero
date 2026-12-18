@@ -8,7 +8,7 @@ introduccion: |
 introduccion_consola: |
   Vas a construir una VPC con una subred pública y una privada, darle salida a internet a la pública, escribir un grupo de seguridad y crear una zona de DNS con un registro.
 
-  En StackPort, trabaja con la conexión `admin`. Cada paso usa identificadores del anterior: ten a mano un archivo de texto para ir copiándolos. En la consola de Floci, todos los recursos de red están en **Networking**.
+  En StackPort, trabaja con la conexión `admin`. Todos los recursos de red se crean en la página de **ec2**, con su botón **Create**; los formularios te dejan elegir la VPC y las subredes por su nombre.
 pasos:
   - id: red
     titulo: Crea la VPC y sus dos subredes
@@ -33,36 +33,18 @@ pasos:
 
       Por ahora las dos subredes son iguales. Los nombres no hacen pública a ninguna.
     consola: |
-      La VPC y las subredes necesitan etiqueta de nombre, y los formularios de la consola de Floci no la aceptan. Créalas en el API Explorer de StackPort:
+      En **ec2**, presiona **Create** y elige **Create VPC**, con **Name** `curso-vpc` y **IPv4 CIDR block** `10.214.0.0/24`.
 
-      ```explorador ec2 CreateVpc
-      {
-        "CidrBlock": "10.214.0.0/24",
-        "TagSpecifications": [{"ResourceType": "vpc", "Tags": [{"Key": "Name", "Value": "curso-vpc"}]}]
-      }
-      ```
+      Después crea dos subredes con **Create subnet**:
 
-      Copia el `VpcId` y úsalo en las dos subredes:
+      | Campo | Pública | Privada |
+      |---|---|---|
+      | Name | `curso-publica` | `curso-privada` |
+      | VPC | `curso-vpc` | `curso-vpc` |
+      | IPv4 CIDR block | `10.214.0.0/26` | `10.214.0.64/26` |
+      | Availability Zone | `us-east-1a` | `us-east-1a` |
 
-      ```explorador ec2 CreateSubnet
-      {
-        "VpcId": "<ID de tu VPC>",
-        "CidrBlock": "10.214.0.0/26",
-        "AvailabilityZone": "us-east-1a",
-        "TagSpecifications": [{"ResourceType": "subnet", "Tags": [{"Key": "Name", "Value": "curso-publica"}]}]
-      }
-      ```
-
-      ```explorador ec2 CreateSubnet
-      {
-        "VpcId": "<ID de tu VPC>",
-        "CidrBlock": "10.214.0.64/26",
-        "AvailabilityZone": "us-east-1a",
-        "TagSpecifications": [{"ResourceType": "subnet", "Tags": [{"Key": "Name", "Value": "curso-privada"}]}]
-      }
-      ```
-
-      Copia también el `SubnetId` de `curso-publica`. Por ahora las dos subredes son iguales. Los nombres no hacen pública a ninguna.
+      Por ahora las dos subredes son iguales. Los nombres no hacen pública a ninguna.
     verificar:
       servicio: ec2
       operacion: describe_subnets
@@ -100,39 +82,18 @@ pasos:
 
       Esa ruta es lo que convierte a `curso-publica` en una subred pública. `curso-privada` no la tiene.
     consola: |
-      En la consola de Floci, en **Networking**, crea la puerta de enlace de internet: presiona el **+** de **Internet Gateways**, escribe `curso-salida` en **Name** y confirma con **Create**. Copia su identificador, que empieza con `igw-`.
+      La salida a internet necesita una puerta de enlace conectada a la VPC. En **ec2**, presiona **Create** y elige **Create internet gateway**, con **Name** `curso-salida` y **Attach to VPC** `curso-vpc`. Confirma.
 
-      Conéctala a la VPC en el API Explorer:
+      Ahora la tabla de rutas: **Create**, **Create route table**. Completa:
 
-      ```explorador ec2 AttachInternetGateway
-      {
-        "InternetGatewayId": "<ID de tu internet gateway>",
-        "VpcId": "<ID de tu VPC>"
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Name | `curso-rutas-publicas` |
+      | VPC | `curso-vpc` |
+      | Route 0.0.0.0/0 to internet gateway | `curso-salida` |
+      | Associate subnets | `curso-publica` |
 
-      Ahora la tabla de rutas. En la consola de Floci, presiona el **+** de **Route Tables**, elige `curso-vpc` en **VPC**, escribe `curso-rutas-publicas` en **Name** y confirma con **Create**. Copia su identificador, que empieza con `rtb-`.
-
-      Agrega la ruta que envía todo el tráfico externo hacia la puerta:
-
-      ```explorador ec2 CreateRoute
-      {
-        "RouteTableId": "<ID de tu tabla de rutas>",
-        "DestinationCidrBlock": "0.0.0.0/0",
-        "GatewayId": "<ID de tu internet gateway>"
-      }
-      ```
-
-      Y asocia la tabla solo a la subred pública:
-
-      ```explorador ec2 AssociateRouteTable
-      {
-        "RouteTableId": "<ID de tu tabla de rutas>",
-        "SubnetId": "<ID de la subred pública>"
-      }
-      ```
-
-      Esa ruta es lo que convierte a `curso-publica` en una subred pública. `curso-privada` no la tiene.
+      Confirma con **Create route table**. La ruta `0.0.0.0/0` envía todo el tráfico externo hacia la puerta, y la tabla queda asociada solo a la subred pública. Esa ruta es lo que convierte a `curso-publica` en una subred pública. `curso-privada` no la tiene.
     verificar:
       servicio: ec2
       operacion: describe_route_tables
@@ -166,27 +127,24 @@ pasos:
 
       No escribiste reglas de salida para las respuestas. El grupo tiene estado: lo que entra permitido puede responder.
     consola: |
-      Un grupo de seguridad nuevo no deja entrar nada. En la consola de Floci, presiona el **+** de **Security Groups** y completa:
+      Un grupo de seguridad nuevo no deja entrar nada. Abre HTTPS para cualquiera y SSH solo desde dentro de la VPC.
+
+      En **ec2**, presiona **Create** y elige **Create security group**. Completa:
 
       | Campo | Valor |
       |---|---|
-      | Name | `curso-web` |
+      | Security group name | `curso-web` |
       | Description | `Servidor web del curso` |
       | VPC | `curso-vpc` |
 
-      Confirma con **Create** y copia su identificador, que empieza con `sg-`. Abre HTTPS para cualquiera y SSH solo desde dentro de la VPC:
+      En **Inbound rules** escribe una regla por línea, con protocolo, puerto y origen:
 
-      ```explorador ec2 AuthorizeSecurityGroupIngress
-      {
-        "GroupId": "<ID de tu grupo de seguridad>",
-        "IpPermissions": [
-          {"IpProtocol": "tcp", "FromPort": 443, "ToPort": 443, "IpRanges": [{"CidrIp": "0.0.0.0/0"}]},
-          {"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22, "IpRanges": [{"CidrIp": "10.214.0.0/24"}]}
-        ]
-      }
+      ```text
+      tcp 443 0.0.0.0/0
+      tcp 22 10.214.0.0/24
       ```
 
-      No escribiste reglas de salida para las respuestas. El grupo tiene estado: lo que entra permitido puede responder.
+      Confirma con **Create security group**. No escribiste reglas de salida para las respuestas. El grupo tiene estado: lo que entra permitido puede responder.
     verificar:
       servicio: ec2
       operacion: describe_security_groups
@@ -216,30 +174,19 @@ pasos:
 
       El registro de tipo A asocia el nombre `www.curso.example.com` con una dirección IP. En AWS, esa zona respondería consultas desde los puntos de borde de todo el mundo.
     consola: |
-      Una zona alojada contiene los registros de un dominio. En la consola de Floci, entra a **Route 53**, presiona **Create hosted zone**, escribe `curso.example.com` en **Domain name** y confirma. Copia el identificador de la zona.
+      Una zona alojada contiene los registros de un dominio. En **route53**, presiona **Create** y elige **Create hosted zone**, con **Domain name** `curso.example.com`. Confirma.
 
-      Agrega un registro de tipo A en el API Explorer:
+      Agrega un registro: **Create**, **Create record**. Completa:
 
-      ```explorador route53 ChangeResourceRecordSets
-      {
-        "HostedZoneId": "<ID de tu zona>",
-        "ChangeBatch": {
-          "Changes": [
-            {
-              "Action": "CREATE",
-              "ResourceRecordSet": {
-                "Name": "www.curso.example.com",
-                "Type": "A",
-                "TTL": 300,
-                "ResourceRecords": [{"Value": "203.0.113.10"}]
-              }
-            }
-          ]
-        }
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Hosted zone | `curso.example.com.` |
+      | Record name | `www.curso.example.com` |
+      | Record type | `A` |
+      | Value | `203.0.113.10` |
+      | TTL (seconds) | `300` |
 
-      El registro de tipo A asocia el nombre `www.curso.example.com` con una dirección IP. En AWS, esa zona respondería consultas desde los puntos de borde de todo el mundo.
+      Confirma con **Create record**. El registro de tipo A asocia el nombre `www.curso.example.com` con una dirección IP. En AWS, esa zona respondería consultas desde los puntos de borde de todo el mundo.
     verificar:
       - servicio: route53
         operacion: list_hosted_zones_by_name

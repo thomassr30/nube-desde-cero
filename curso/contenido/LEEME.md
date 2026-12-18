@@ -88,7 +88,7 @@ Los tipos de nota son `examen`, `real` (En AWS real) y `ojo`.
         texto: |
           Instrucciones con comandos, en Markdown.
         consola: |                 # opcional: el mismo paso hecho en la consola web
-          Instrucciones en la consola de Floci o en StackPort, en Markdown.
+          Instrucciones en StackPort, en Markdown.
         verificar:                 # opcional; sin esto el paso se marca a mano
           objetivo: floci          # floci (por defecto) u oficial
           perfil: ana              # opcional: ejecuta como ese perfil de AWS CLI

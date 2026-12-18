@@ -8,7 +8,7 @@ introduccion: |
 introduccion_consola: |
   Vas a hacer cinco tareas que en el modelo de responsabilidad compartida le tocan al cliente: crear una llave de cifrado, cifrar un bucket con ella, cerrarlo al público, guardar un secreto y activar un registro de auditoría.
 
-  Usarás la consola de Floci para crear la llave, los buckets y el secreto, y el API Explorer de StackPort para las configuraciones que esa consola no tiene.
+  Todo se hace en StackPort, con el botón **Create** de cada servicio.
 pasos:
   - id: llave
     titulo: Crea una llave de cifrado
@@ -31,18 +31,16 @@ pasos:
 
       La respuesta `Enabled CUSTOMER` indica que la llave está activa y que la administras tú, no AWS.
     consola: |
-      En la consola de Floci, entra a **KMS** en el menú de la izquierda y presiona **Create key**. En **Description** escribe `Datos del curso`, deja lo demás como está y confirma con **Create key**.
+      En StackPort, entra a **kms**, presiona **Create** y elige **Create key**. Completa:
 
-      La llave aparece en la lista con un identificador largo, del tipo `1a2b3c4d-...`. Cópialo. Los identificadores son difíciles de recordar, así que dale un nombre legible con un alias. En el API Explorer de StackPort, reemplaza `<ID de tu llave>` por el que copiaste:
+      | Campo | Valor |
+      |---|---|
+      | Alias | `curso-datos` |
+      | Description | `Datos del curso` |
 
-      ```explorador kms CreateAlias
-      {
-        "AliasName": "alias/curso-datos",
-        "TargetKeyId": "<ID de tu llave>"
-      }
-      ```
+      Confirma con **Create key**. Los identificadores de las llaves son largos, del tipo `1a2b3c4d-...`; el alias le da un nombre legible, `alias/curso-datos`.
 
-      Comprueba la llave usando el alias:
+      Comprueba la llave usando el alias, en el API Explorer:
 
       ```explorador kms DescribeKey
       {
@@ -84,22 +82,19 @@ pasos:
 
       Esto es cifrado en reposo del lado del servidor: tú decides la política y S3 la aplica a cada objeto.
     consola: |
-      En la consola de Floci, en **Storage**, crea un bucket llamado `curso-privado`.
+      En **s3**, presiona **Create bucket** y crea `curso-privado`.
 
-      Después indícale que cifre todo lo que reciba con tu llave. En el API Explorer:
+      Indícale que cifre todo lo que reciba con tu llave. Presiona **Create**, y en **Other actions** elige **Set default encryption**. Completa:
 
-      ```explorador s3 PutBucketEncryption
-      {
-        "Bucket": "curso-privado",
-        "ServerSideEncryptionConfiguration": {
-          "Rules": [
-            {"ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "aws:kms", "KMSMasterKeyID": "alias/curso-datos"}}
-          ]
-        }
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Bucket | `curso-privado` |
+      | Encryption | `KMS key (SSE-KMS)` |
+      | KMS key | `alias/curso-datos` |
 
-      Crea en la carpeta `trabajo` un archivo de texto llamado `informe.txt` con la frase `Informe confidencial`. En la consola de Floci, abre `curso-privado`, presiona **Upload** y súbelo. No elegiste ningún cifrado al subirlo. Comprueba que quedó cifrado igual:
+      Confirma con **Set default encryption**. Después guarda un objeto: **Create**, **Create text object**, con bucket `curso-privado`, key `informe.txt` y contenido `Informe confidencial`.
+
+      No elegiste ningún cifrado al guardarlo. Comprueba que quedó cifrado igual:
 
       ```explorador s3 HeadObject
       {
@@ -141,19 +136,9 @@ pasos:
 
       En una cuenta real los buckets nuevos ya traen este bloqueo activado. Aquí lo activas a mano para ver las cuatro opciones que lo componen.
     consola: |
-      El bloqueo de acceso público impide que una política o una lista de control mal escrita deje el bucket abierto a internet. Actívalo en el API Explorer:
+      El bloqueo de acceso público impide que una política o una lista de control mal escrita deje el bucket abierto a internet.
 
-      ```explorador s3 PutPublicAccessBlock
-      {
-        "Bucket": "curso-privado",
-        "PublicAccessBlockConfiguration": {
-          "BlockPublicAcls": true,
-          "IgnorePublicAcls": true,
-          "BlockPublicPolicy": true,
-          "RestrictPublicBuckets": true
-        }
-      }
-      ```
+      En **s3**, presiona **Create**, y en **Other actions** elige **Block public access**. Elige el bucket `curso-privado` y deja marcadas las cuatro opciones. Confirma con **Block public access**.
 
       En una cuenta real los buckets nuevos ya traen este bloqueo activado. Aquí lo activas a mano para ver las cuatro opciones que lo componen.
     verificar:
@@ -184,14 +169,14 @@ pasos:
     consola: |
       Una llave de API no debe quedar escrita en el código. Guárdala en Secrets Manager.
 
-      En la consola de Floci, entra a **Secrets Manager** y presiona **Create secret**. Completa el formulario así y confirma con **Create**:
+      En StackPort, entra a **secretsmanager** y presiona **Create secret**. Completa:
 
       | Campo | Valor |
       |---|---|
       | Secret name | `curso/clave-api` |
       | Secret value | `valor-de-ejemplo-123` |
 
-      Una aplicación leería el valor en el momento de usarlo, así:
+      Deja **Plain text** y confirma con **Create secret**. Una aplicación leería el valor en el momento de usarlo, así:
 
       ```explorador secretsmanager GetSecretValue
       {
@@ -224,22 +209,14 @@ pasos:
     consola: |
       Un rastro de CloudTrail guarda en un bucket el registro de las llamadas a la API de la cuenta.
 
-      En la consola de Floci, en **Storage**, crea el bucket de destino: `curso-auditoria-registros`. Después crea el rastro en el API Explorer:
+      En **s3**, crea el bucket de destino: `curso-auditoria-registros`. Después entra a **cloudtrail**, presiona **Create** y elige **Create trail**. Completa:
 
-      ```explorador cloudtrail CreateTrail
-      {
-        "Name": "curso-auditoria",
-        "S3BucketName": "curso-auditoria-registros"
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Trail name | `curso-auditoria` |
+      | S3 bucket for the logs | `curso-auditoria-registros` |
 
-      Un rastro nuevo no registra nada hasta que lo enciendes:
-
-      ```explorador cloudtrail StartLogging
-      {
-        "Name": "curso-auditoria"
-      }
-      ```
+      Deja marcado **Start logging now** y confirma con **Create trail**. Un rastro nuevo no registra nada hasta que se enciende; esa casilla lo enciende al crearlo.
 
       En una cuenta real, el bucket necesita además una política que autorice a CloudTrail a escribir en él. AWS Emulator la exige igual que AWS; Floci no.
     verificar:

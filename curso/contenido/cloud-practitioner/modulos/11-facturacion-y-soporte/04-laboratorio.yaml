@@ -8,7 +8,7 @@ introduccion: |
 introduccion_consola: |
   Vas a crear un presupuesto con un aviso, etiquetar un recurso para atribuir su costo y consultar Cost Explorer y la API de precios.
 
-  En StackPort, trabaja con la conexión `admin`. Ninguna de las dos consolas tiene pantallas de facturación, así que casi todo este laboratorio se hace en el API Explorer.
+  En StackPort, trabaja con la conexión `admin`.
 pasos:
   - id: presupuesto
     titulo: Crea un presupuesto con un aviso
@@ -26,36 +26,19 @@ pasos:
 
       `ACTUAL` avisa sobre el gasto ya ocurrido. Con `FORECASTED`, el aviso llegaría antes, cuando la proyección indique que el mes va a terminar sobre el límite.
     consola: |
-      Un presupuesto mensual de 10 dólares que avisa por correo al llegar al 80 %:
+      Un presupuesto mensual de 10 dólares que avisa por correo al llegar al 80 %. En StackPort, entra a **budgets**, presiona **Create** y elige **Create budget**. Completa:
 
-      ```explorador budgets CreateBudget
-      {
-        "AccountId": "000000000000",
-        "Budget": {
-          "BudgetName": "curso-presupuesto",
-          "BudgetLimit": {"Amount": "10", "Unit": "USD"},
-          "TimeUnit": "MONTHLY",
-          "BudgetType": "COST"
-        },
-        "NotificationsWithSubscribers": [
-          {
-            "Notification": {"NotificationType": "ACTUAL", "ComparisonOperator": "GREATER_THAN", "Threshold": 80, "ThresholdType": "PERCENTAGE"},
-            "Subscribers": [{"SubscriptionType": "EMAIL", "Address": "finanzas@example.com"}]
-          }
-        ]
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Budget name | `curso-presupuesto` |
+      | Budget amount (USD) | `10` |
+      | Period | `MONTHLY` |
+      | Alert when actual cost passes (%) | `80` |
+      | Alert email | `finanzas@example.com` |
 
-      Revísalo:
+      Confirma con **Create budget**. La página de **budgets** muestra el presupuesto con su límite y su aviso.
 
-      ```explorador budgets DescribeBudget
-      {
-        "AccountId": "000000000000",
-        "BudgetName": "curso-presupuesto"
-      }
-      ```
-
-      `ACTUAL` avisa sobre el gasto ya ocurrido. Con `FORECASTED`, el aviso llegaría antes, cuando la proyección indique que el mes va a terminar sobre el límite.
+      El aviso es sobre el gasto ya ocurrido (`ACTUAL`). En AWS también existe el aviso por pronóstico (`FORECASTED`), que llega antes, cuando la proyección indica que el mes va a terminar sobre el límite.
     verificar:
       - servicio: budgets
         operacion: describe_budget
@@ -94,16 +77,14 @@ pasos:
 
       En una cuenta real faltaría un paso: activar `CentroDeCosto` como etiqueta de asignación de costos en la consola de facturación, para que aparezca en Cost Explorer.
     consola: |
-      En la consola de Floci, en **Storage**, crea el bucket `curso-costos`.
+      En **s3**, crea el bucket `curso-costos`. Márcalo con el proyecto y el centro de costo al que pertenece: **Create**, **Other actions**, **Set bucket tags**. Elige `curso-costos` y en **Tags** escribe una etiqueta por línea:
 
-      Márcalo con el proyecto y el centro de costo al que pertenece. En StackPort, entra a **Resources**, luego a **s3**, abre `curso-costos` y entra a la pestaña **Tags**. Con **Add tag** agrega estas dos etiquetas y guarda con **Save tags**:
+      ```text
+      Proyecto=curso
+      CentroDeCosto=formacion
+      ```
 
-      | Key | Value |
-      |---|---|
-      | `Proyecto` | `curso` |
-      | `CentroDeCosto` | `formacion` |
-
-      Busca todos los recursos de ese centro de costo, sin importar de qué servicio sean:
+      Confirma con **Set bucket tags**. Busca todos los recursos de ese centro de costo, sin importar de qué servicio sean:
 
       ```explorador resourcegroupstaggingapi GetResources
       {
@@ -146,7 +127,7 @@ pasos:
 
       Este paso no tiene verificación automática. Márcalo cuando hayas visto las dos respuestas.
     consola: |
-      Cost Explorer responde cuánto se gastó, agrupado como pidas:
+      Cost Explorer responde cuánto se gastó, agrupado como pidas. Son consultas, no recursos, así que se hacen en el API Explorer:
 
       ```explorador ce GetCostAndUsage
       {

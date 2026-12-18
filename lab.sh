@@ -155,12 +155,36 @@ imagenes_del_laboratorio() {
 
 tamano() { du -h "$1" 2>/dev/null | cut -f1; }
 
+huella_stackport() {
+  # Resume el contenido de la carpeta stackport, para saber si la imagen está al día.
+  (cd stackport && find . -type f | LC_ALL=C sort | while read -r f; do printf '%s\n' "$f"; cat "$f"; done) | cksum | cut -d' ' -f1
+}
+
+preparar_stackport() {
+  # StackPort se construye en este equipo con los formularios del curso: la primera vez
+  # y cada vez que cambia la carpeta stackport. Si no se puede, se usa la imagen oficial.
+  local huella actual
+  huella="$(huella_stackport)"
+  actual="$(docker image inspect --format '{{index .Config.Labels "nube-desde-cero.huella"}}' aws-lab/stackport:local 2>/dev/null)"
+  [ "$huella" = "$actual" ] && return 0
+  echo "== Construyendo StackPort con los formularios del curso (la primera vez tarda unos minutos) =="
+  if HUELLA_STACKPORT="$huella" $DC build stackport; then
+    return 0
+  fi
+  if ! docker image inspect aws-lab/stackport:local >/dev/null 2>&1; then
+    echo "AVISO: no se pudo construir StackPort. Se usa la versión oficial, sin los botones Create."
+    docker image inspect "$UTIL" >/dev/null 2>&1 || docker pull "$UTIL" >/dev/null
+    docker tag "$UTIL" aws-lab/stackport:local 2>/dev/null
+  else
+    echo "AVISO: no se pudo actualizar StackPort. Sigue la versión que ya estaba construida."
+  fi
+}
+
 direcciones() {
   cat <<'FIN'
   Portal de cursos                       http://localhost:8090
-  Consola web, para crear recursos       http://localhost:4566/_floci/ui
-  StackPort: API Explorer, conexiones
-    y AWS Emulator                       http://localhost:8080
+  StackPort, la consola web              http://localhost:8080
+  Consola de Floci                       http://localhost:4566/_floci/ui
   API de Floci                           http://localhost:4566
   API de AWS Emulator                    https://127.0.0.1:9297
   Bases de datos de RDS                  localhost, puertos 7001 a 7020
@@ -180,6 +204,7 @@ case "$orden" in
     mkdir -p estado/floci estado/aws-emulator estado/stackport estado/aws-cli estado/curso estado/tmp resultados trabajo puntos-de-control
     chmod a+rwx estado/aws-emulator 2>/dev/null || true
 
+    preparar_stackport
     echo "== Iniciando Floci, StackPort y el portal de cursos =="
     $DC up -d floci stackport curso || fallo "No se pudo iniciar. Si el mensaje dice toomanyrequests, ejecuta docker login o espera una hora."
     esperar_floci || fallo "Floci no respondió. Revisa: docker compose logs floci"

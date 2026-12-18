@@ -6,9 +6,9 @@ introduccion: |
 
   Deja abierta una terminal en la carpeta del laboratorio. Cada paso tiene un botón para verificar: el portal le pregunta al emulador y te muestra lo que respondió.
 introduccion_consola: |
-  Vas a crear un bucket de S3, subirle un archivo y mirarlo en las dos consolas web. Después repetirás el bucket en AWS Emulator para ver la diferencia entre los dos emuladores.
+  Vas a crear un bucket de S3, guardar un archivo en él y mirarlo en StackPort. Después repetirás el bucket en AWS Emulator para ver la diferencia entre los dos emuladores.
 
-  Ten abiertas las dos consolas: la de Floci, en [localhost:4566/_floci/ui](http://localhost:4566/_floci/ui), y StackPort, en [localhost:8080](http://localhost:8080). Cada paso tiene un botón para verificar: el portal le pregunta al emulador y te muestra lo que respondió.
+  Ten abierto [StackPort](http://localhost:8080). A la izquierda está la lista de servicios; cada uno tiene su página, y arriba a la derecha de la página, un botón **Create** con los formularios para crear recursos. Cada paso del laboratorio tiene un botón para verificar: el portal le pregunta al emulador y te muestra lo que respondió.
 pasos:
   - id: identidad
     titulo: Abre la consola y comprueba tu identidad
@@ -58,13 +58,13 @@ pasos:
     consola: |
       Un bucket es el contenedor donde S3 guarda archivos, que en S3 se llaman objetos.
 
-      En la consola de Floci, entra a **Storage** en el menú de la izquierda y presiona **Create bucket**. Escribe este nombre exacto y confirma con **Create bucket**:
+      En StackPort, entra a **s3** en la lista de servicios y presiona **Create bucket**. En **Bucket name** escribe este nombre exacto, deja lo demás como está y confirma con **Create bucket**:
 
       ```text
       curso-primer-bucket
       ```
 
-      El bucket aparece en la lista de recursos.
+      El bucket aparece en la lista.
     verificar:
       servicio: s3
       operacion: list_buckets
@@ -91,9 +91,17 @@ pasos:
 
       El archivo también quedó en la carpeta `trabajo/` de tu equipo.
     consola: |
-      Crea en tu equipo un archivo de texto llamado `nota.txt` con la frase `Mi primer objeto en S3`. Guárdalo en la carpeta `trabajo` del laboratorio, así lo tienes a mano.
+      En la página de **s3**, presiona **Create** arriba a la derecha y elige **Create text object**. Completa:
 
-      En la consola de Floci, en **Storage**, haz clic en `curso-primer-bucket`. Presiona **Upload**, elige `nota.txt` y espera a que aparezca en la lista del bucket.
+      | Campo | Valor |
+      |---|---|
+      | Bucket | `curso-primer-bucket` |
+      | Key | `nota.txt` |
+      | Content | `Mi primer objeto en S3` |
+
+      Deja **Storage class** en `STANDARD` y confirma con **Create text object**.
+
+      La clave es el nombre completo del objeto. Si tienes el archivo en tu equipo, también puedes abrir el bucket y subirlo con **Upload**.
     verificar:
       servicio: s3
       operacion: head_object
@@ -111,7 +119,9 @@ pasos:
 
       Este paso no tiene verificación automática. Márcalo cuando lo hayas visto.
     consola: |
-      Abre [StackPort](http://localhost:8080), entra a **Resources**, luego a **s3**, y haz clic en `curso-primer-bucket`. Ahí debe aparecer `nota.txt`. Las dos consolas muestran lo mismo porque le preguntan al mismo emulador.
+      En la página de **s3**, haz clic en `curso-primer-bucket`. Ahí aparece `nota.txt`; haz clic en él para ver su tamaño, su tipo y su contenido.
+
+      La consola de Floci, en [localhost:4566/_floci/ui](http://localhost:4566/_floci/ui), muestra lo mismo en **Storage**: las dos consolas le preguntan al mismo emulador.
 
       Este paso no tiene verificación automática. Márcalo cuando lo hayas visto.
 
@@ -133,9 +143,9 @@ pasos:
 
       El comando es idéntico; solo cambió el destino. Fíjate en la identidad: aquí no eres `root`, sino un usuario llamado `emulator` que AWS Emulator crea en cada arranque.
     consola: |
-      La consola de Floci solo muestra Floci. Para AWS Emulator se usa StackPort: en el selector de arriba a la derecha, cambia de `floci` a `aws-emulator`.
+      StackPort puede trabajar con los dos emuladores. En el selector de arriba a la derecha, cambia de `floci` a `aws-emulator`.
 
-      Entra a **Resources**, luego a **s3**, presiona **Create bucket** y escribe el mismo nombre:
+      Entra a **s3**, presiona **Create bucket** y crea uno con el mismo nombre:
 
       ```text
       curso-primer-bucket

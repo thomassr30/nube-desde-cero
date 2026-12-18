@@ -7,8 +7,10 @@ usan el mismo laboratorio. Incluye:
 
 - **Floci 2.6.0**: emulador principal. Guarda el estado en disco y exige permisos IAM.
 - **AWS Emulator**: emulador oficial de AWS. Todo en memoria; sirve para contrastar.
-- **Consola web de Floci**: donde se crean los recursos desde el navegador.
-- **StackPort**: muestra los recursos de los dos emuladores e incluye el API Explorer.
+- **StackPort**: la consola web de los dos emuladores, con formularios para crear recursos
+  y un API Explorer. Se construye en tu equipo con los agregados del curso; ver
+  [stackport/LEEME.md](stackport/LEEME.md).
+- **Consola web de Floci**: la consola propia de Floci, para mirar sus recursos.
 - **Portal de cursos**: el catálogo de cursos y, en cada uno, lecciones, laboratorios que
   se verifican contra los emuladores, cuestionarios y simulacro de examen.
 
@@ -82,20 +84,19 @@ No necesitas instalar AWS CLI: viene dentro del laboratorio.
 | Qué | Dirección |
 |---|---|
 | Portal de cursos | http://localhost:8090 |
-| Consola web de Floci | http://localhost:4566/_floci/ui (se abre en el puerto 4500) |
 | StackPort | http://localhost:8080 |
+| Consola web de Floci | http://localhost:4566/_floci/ui (se abre en el puerto 4500) |
 | API de Floci | http://localhost:4566 |
 | API de AWS Emulator | https://127.0.0.1:9297 |
 | Bases de datos de RDS | `localhost`, puertos 7001 a 7020 |
 
-Las dos consolas se complementan. La **consola web de Floci** es donde se crean los
-recursos: instancias, redes, buckets, tablas, usuarios, llaves, bases de datos y pilas,
-organizados como en la consola de AWS. **StackPort** muestra los recursos de los dos
-emuladores y en la mayoría de los servicios solo permite mirarlos; lo que aporta es el
-**API Explorer**, para ejecutar cualquier operación desde un formulario, y las conexiones
-para trabajar como un usuario de IAM o en AWS Emulator. Si en StackPort un servicio no
-tiene botones para crear, búscalo en la consola web de Floci o úsalo desde el API Explorer.
-El portal tiene un acceso a cada consola en su barra superior.
+**StackPort** es la consola del laboratorio. La página de cada servicio tiene un botón
+**Create** con los formularios para crear recursos: instancias, redes, buckets, tablas,
+usuarios, roles, llaves, funciones, bases de datos, pilas y presupuestos, entre otros. También
+trae el **API Explorer**, para ejecutar cualquier operación desde un formulario, y las
+conexiones para trabajar como un usuario de IAM o en AWS Emulator. La **consola web de
+Floci** muestra los mismos recursos de Floci, organizados como en la consola de AWS. El
+portal tiene un acceso a cada una en su barra superior.
 
 En StackPort, el selector de arriba a la derecha cambia entre `floci`, `aws-emulator` y las
 conexiones que agregues en **Settings** con las llaves de un usuario de IAM.
@@ -117,9 +118,9 @@ con un proyecto integrador.
 | Preguntas | 281, con explicación de la respuesta correcta |
 
 Cada laboratorio se puede hacer con comandos o en la consola web: el selector de arriba
-de cada laboratorio cambia las instrucciones. En modo consola se usa la consola de Floci
-para crear recursos y StackPort para lo demás, incluido su API Explorer y las conexiones
-con las llaves de cada usuario de IAM.
+de cada laboratorio cambia las instrucciones. En modo consola todo se hace en StackPort:
+los recursos se crean con su botón Create, las consultas se hacen en su API Explorer y
+las conexiones guardan las llaves de cada usuario de IAM.
 
 Cada módulo trae lecciones, al menos un laboratorio y un cuestionario. En los laboratorios,
 el botón de verificar le pregunta al emulador si el recurso existe y muestra lo que respondió.
@@ -242,6 +243,7 @@ alrededor de 1,5 GB más los datos que hayas creado.
 | `floci/floci:2.6.0` | Docker Hub, proyecto Floci | 460 MB |
 | `floci/floci-ui` (consola de Floci) | Docker Hub, proyecto Floci | 190 MB |
 | `davireis/stackport:0.4.16` | Docker Hub, proyecto StackPort | 150 MB |
+| StackPort con formularios (se construye aquí) | GitHub, npm y `public.ecr.aws` | 155 MB, más 300 MB de la construcción |
 | `amazon/aws-cli:2.43.0` | Docker Hub, imagen oficial de AWS | 670 MB |
 | AWS Emulator (se construye aquí) | `downloads.aws.com` y `public.ecr.aws` | 2,4 GB |
 | `public.ecr.aws/lambda/python:3.12` (portal de cursos y funciones Lambda) | `public.ecr.aws`, imagen oficial de AWS | 760 MB |

@@ -22,9 +22,9 @@ pasos:
 
       La cola tiene dos identificadores: una URL, que se usa para enviar y recibir, y un ARN, que se usa en permisos y suscripciones.
     consola: |
-      En la consola de Floci, entra a **SQS**, presiona **Create queue**, escribe `curso-pedidos` en **Queue name** y confirma con **Create queue**.
+      En StackPort, entra a **sqs**, presiona **Create queue**, escribe `curso-pedidos` en **Queue name** y confirma con **Create queue**.
 
-      La cola tiene dos identificadores: una URL, que se usa para enviar y recibir, y un ARN, que se usa en permisos y suscripciones. Pídele la URL en el API Explorer de StackPort:
+      La cola tiene dos identificadores: una URL, que se usa para enviar y recibir, y un ARN, que se usa en permisos y suscripciones. Haz clic en `curso-pedidos` para verlos, o pide la URL en el API Explorer:
 
       ```explorador sqs GetQueueUrl
       {
@@ -32,7 +32,7 @@ pasos:
       }
       ```
 
-      Copia el `QueueUrl`. El ARN sigue un formato fijo: `arn:aws:sqs:us-east-1:000000000000:curso-pedidos`.
+      El ARN sigue un formato fijo: `arn:aws:sqs:us-east-1:000000000000:curso-pedidos`.
     verificar:
       servicio: sqs
       operacion: get_queue_url
@@ -63,33 +63,15 @@ pasos:
 
       Quien publicó no sabe que existe la cola, y la cola no sabe quién publicó. Eso es desacoplar. El mensaje sigue en la cola porque leerlo no lo borra: un consumidor real lo eliminaría al terminar de procesarlo.
     consola: |
-      En la consola de Floci, entra a **SNS**, presiona **Create topic**, escribe `curso-avisos` y confirma con **Create topic**. Suscribe la cola al tema en el API Explorer:
+      En **sns**, presiona **Create topic**, escribe `curso-avisos` en **Topic name** y confirma con **Create topic**. Abre el tema y presiona **Subscribe**. Deja **Protocol** en `SQS queue`, y en **Endpoint** elige la cola de la lista o escribe su ARN:
 
-      ```explorador sns Subscribe
-      {
-        "TopicArn": "arn:aws:sns:us-east-1:000000000000:curso-avisos",
-        "Protocol": "sqs",
-        "Endpoint": "arn:aws:sqs:us-east-1:000000000000:curso-pedidos"
-      }
+      ```text
+      arn:aws:sqs:us-east-1:000000000000:curso-pedidos
       ```
 
-      Publica un mensaje en el tema:
+      Confirma con **Subscribe**. Publica un mensaje en el tema con **Publish message**: en **Message body** escribe `Pedido 1001 recibido` y confirma con **Publish message**.
 
-      ```explorador sns Publish
-      {
-        "TopicArn": "arn:aws:sns:us-east-1:000000000000:curso-avisos",
-        "Message": "Pedido 1001 recibido"
-      }
-      ```
-
-      Y míralo llegar a la cola, con la URL que copiaste:
-
-      ```explorador sqs ReceiveMessage
-      {
-        "QueueUrl": "<URL de tu cola>",
-        "VisibilityTimeout": 0
-      }
-      ```
+      Míralo llegar a la cola: en **sqs**, abre `curso-pedidos` y presiona **Poll for messages**. El mensaje aparece en la lista, dentro del sobre que le pone SNS: un JSON de tipo `Notification` cuyo campo `Message` trae tu texto. Haz clic en él para verlo completo.
 
       Quien publicó no sabe que existe la cola, y la cola no sabe quién publicó. Eso es desacoplar. El mensaje sigue en la cola porque leerlo no lo borra: un consumidor real lo eliminaría al terminar de procesarlo.
     verificar:
@@ -136,33 +118,26 @@ pasos:
 
       La cola tiene ahora un mensaje más. Un evento con otro `source` no habría llegado.
     consola: |
-      Crea una regla que reconozca los eventos de pedidos creados. El patrón va como texto dentro del JSON:
+      Crea una regla que reconozca los eventos de pedidos creados y los envíe a la cola. En **events**, presiona **Create** y elige **Create rule**. En **Rule name** escribe `curso-pedidos-nuevos`, y en **Event pattern** reemplaza el ejemplo por:
 
-      ```explorador events PutRule
+      ```json
       {
-        "Name": "curso-pedidos-nuevos",
-        "EventPattern": "{\"source\": [\"curso.tienda\"], \"detail-type\": [\"PedidoCreado\"]}"
+        "source": ["curso.tienda"],
+        "detail-type": ["PedidoCreado"]
       }
       ```
 
-      Envía lo que calce a la cola:
+      En **Target** elige `SQS queue: curso-pedidos` y confirma con **Create rule**.
 
-      ```explorador events PutTargets
-      {
-        "Rule": "curso-pedidos-nuevos",
-        "Targets": [{"Id": "cola", "Arn": "arn:aws:sqs:us-east-1:000000000000:curso-pedidos"}]
-      }
-      ```
+      Emite un evento que calce con el patrón: **Create**, **Other actions**, **Send event**. Completa:
 
-      Emite un evento que calce con el patrón:
+      | Campo | Valor |
+      |---|---|
+      | Source | `curso.tienda` |
+      | Detail type | `PedidoCreado` |
+      | Detail (JSON) | `{"pedido": 1002}` |
 
-      ```explorador events PutEvents
-      {
-        "Entries": [{"Source": "curso.tienda", "DetailType": "PedidoCreado", "Detail": "{\"pedido\": 1002}"}]
-      }
-      ```
-
-      En StackPort, en **Resources**, luego **sqs**, la cola `curso-pedidos` muestra ahora un mensaje más. Un evento con otro `source` no habría llegado.
+      Confirma con **Send event**. En **sqs**, la cola `curso-pedidos` muestra ahora un mensaje más. Un evento con otro `source` no habría llegado.
     verificar:
       servicio: events
       operacion: list_targets_by_rule
@@ -207,20 +182,9 @@ pasos:
         --query "executions[].[name,status]" --output table
       ```
     consola: |
-      Un flujo de Step Functions necesita un rol, igual que una función Lambda. En la consola de Floci, entra a **Identity** y presiona **Create**. En **Kind** elige `roles`, en **Name** escribe `curso-rol-flujos`, y en **Trust policy (JSON)** pega esta línea:
+      Un flujo de Step Functions necesita un rol, igual que una función Lambda. En **iam**, presiona **Create** y elige **Create role**, con **Role name** `curso-rol-flujos` y **Who can use it** `Step Functions`. No le adjuntes ninguna política: este flujo no llama a otros servicios.
 
-      ```json
-      {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "states.amazonaws.com"}, "Action": "sts:AssumeRole"}]}
-      ```
-
-      El flujo se describe en JSON. Este tiene dos pasos que no llaman a nada, para ver solo la mecánica. En la consola de Floci, entra a **Step Functions**, presiona **Create state machine** y completa:
-
-      | Campo | Valor |
-      |---|---|
-      | State machine name | `curso-flujo` |
-      | Execution role ARN | `arn:aws:iam::000000000000:role/curso-rol-flujos` |
-
-      En **Definition** pega:
+      El flujo se describe en JSON. Este tiene dos pasos que no llaman a nada, para ver solo la mecánica. En **stepfunctions**, presiona **Create** y elige **Create state machine**. En **Name** escribe `curso-flujo`, en **Execution role** elige `curso-rol-flujos`, y en **Definition** reemplaza el ejemplo por:
 
       ```json
       {
@@ -233,16 +197,13 @@ pasos:
       }
       ```
 
-      Confirma con **Create state machine**. Ejecútalo en el API Explorer:
+      Confirma con **Create state machine**. Haz clic en `curso-flujo`, presiona **Start execution**, escribe esta entrada en **Input (JSON)** y confirma con **Start execution**:
 
-      ```explorador stepfunctions StartExecution
-      {
-        "stateMachineArn": "arn:aws:states:us-east-1:000000000000:stateMachine:curso-flujo",
-        "input": "{\"pedido\": 1001}"
-      }
+      ```json
+      {"pedido": 1001}
       ```
 
-      En StackPort, en **Resources**, luego **stepfunctions**, abre `curso-flujo`: la ejecución aparece terminada con éxito.
+      La ejecución aparece en la lista, terminada con éxito.
     verificar:
       - servicio: stepfunctions
         operacion: list_state_machines

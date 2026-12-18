@@ -35,11 +35,9 @@ pasos:
 
       La segunda subida no destruyó la primera. Las dos versiones siguen ahí.
     consola: |
-      En la consola de Floci, en **Storage**, crea un bucket llamado `curso-archivo`.
+      En StackPort, entra a **s3** y presiona **Create bucket**. En **Bucket name** escribe `curso-archivo`, marca **Enable versioning** y confirma con **Create bucket**. El versionado también se puede encender después, en la pestaña **Settings** del bucket.
 
-      Para activar el versionado, ve a StackPort: **Resources**, luego **s3**, abre `curso-archivo`, entra a la pestaña **Settings** y enciende **Bucket versioning**.
-
-      Crea en la carpeta `trabajo` un archivo `documento.txt` con el texto `Primera versión` y súbelo al bucket desde la consola de Floci, con **Upload**. Después cambia el texto del archivo a `Segunda versión`, guárdalo y vuelve a subirlo con el mismo nombre.
+      Guarda un documento: vuelve a la página de **s3**, presiona **Create** y elige **Create text object**, con bucket `curso-archivo`, key `documento.txt` y contenido `Primera versión`. Repite con la misma key y el contenido `Segunda versión`.
 
       Pide las versiones del objeto en el API Explorer:
 
@@ -50,7 +48,7 @@ pasos:
       }
       ```
 
-      Aparecen dos versiones, y solo la más nueva tiene `IsLatest` en `true`. La segunda subida no destruyó la primera.
+      Aparecen dos versiones, y solo la más nueva tiene `IsLatest` en `true`. La segunda escritura no destruyó la primera.
     verificar:
       - servicio: s3
         operacion: get_bucket_versioning
@@ -80,18 +78,16 @@ pasos:
         --query StorageClass --output text
       ```
     consola: |
-      La clase de almacenamiento se elige por objeto. Al subir desde el navegador no se puede elegir, pero sí al copiar un objeto. Copia `documento.txt` a `historico/2024.txt` en Standard-IA, la clase para datos de poco uso:
+      La clase de almacenamiento se elige por objeto. En **s3**, presiona **Create** y elige **Create text object**. Completa:
 
-      ```explorador s3 CopyObject
-      {
-        "Bucket": "curso-archivo",
-        "Key": "historico/2024.txt",
-        "CopySource": "curso-archivo/documento.txt",
-        "StorageClass": "STANDARD_IA"
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Bucket | `curso-archivo` |
+      | Key | `historico/2024.txt` |
+      | Content | `Cierre del año 2024` |
+      | Storage class | `STANDARD_IA` |
 
-      Comprueba la clase de la copia:
+      Standard-IA es la clase para datos de poco uso: el almacenamiento cuesta menos y cada lectura se cobra aparte. Comprueba la clase del objeto:
 
       ```explorador s3 HeadObject
       {
@@ -139,26 +135,20 @@ pasos:
 
       El emulador guarda la regla, pero no deja pasar los días. En AWS, S3 la aplicaría sola.
     consola: |
-      En vez de mover objetos a mano, una regla lo hace por antigüedad. Esta archiva en Glacier lo que lleve 90 días bajo `historico/` y lo elimina al año. La pantalla de StackPort solo arma reglas de borrado, así que esta va en el API Explorer:
+      En vez de mover objetos a mano, una regla lo hace por antigüedad. Esta archiva en Glacier lo que lleve 90 días bajo `historico/` y lo elimina al año.
 
-      ```explorador s3 PutBucketLifecycleConfiguration
-      {
-        "Bucket": "curso-archivo",
-        "LifecycleConfiguration": {
-          "Rules": [
-            {
-              "ID": "archivar-historico",
-              "Status": "Enabled",
-              "Filter": {"Prefix": "historico/"},
-              "Transitions": [{"Days": 90, "StorageClass": "GLACIER"}],
-              "Expiration": {"Days": 365}
-            }
-          ]
-        }
-      }
-      ```
+      En **s3**, presiona **Create**, y en **Other actions** elige **Add lifecycle rule**. Completa:
 
-      La regla aparece en StackPort, en la pestaña **Settings** del bucket, bajo **Lifecycle rules**. El emulador guarda la regla, pero no deja pasar los días. En AWS, S3 la aplicaría sola.
+      | Campo | Valor |
+      |---|---|
+      | Bucket | `curso-archivo` |
+      | Rule ID | `archivar-historico` |
+      | Only keys starting with | `historico/` |
+      | Move after (days) | `90` |
+      | Move to | `GLACIER` |
+      | Delete after (days) | `365` |
+
+      Confirma con **Add lifecycle rule**. La regla aparece en la pestaña **Settings** del bucket, bajo **Lifecycle rules**. El emulador guarda la regla, pero no deja pasar los días. En AWS, S3 la aplicaría sola.
     verificar:
       servicio: s3
       operacion: get_bucket_lifecycle_configuration
@@ -193,32 +183,24 @@ pasos:
 
       El volumen pertenece a `us-east-1a`. La instantánea no: desde ella se puede crear un volumen nuevo en cualquier zona de la región.
     consola: |
-      Crea un volumen de EBS de 1 GiB en una zona:
+      En **ec2**, presiona **Create** y elige **Create volume**. Completa:
 
-      ```explorador ec2 CreateVolume
-      {
-        "Size": 1,
-        "AvailabilityZone": "us-east-1a",
-        "VolumeType": "gp3",
-        "TagSpecifications": [
-          {"ResourceType": "volume", "Tags": [{"Key": "Name", "Value": "curso-disco"}]}
-        ]
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Name | `curso-disco` |
+      | Availability Zone | `us-east-1a` |
+      | Size (GiB) | `1` |
+      | Volume type | `gp3` |
 
-      Copia el `VolumeId` de la respuesta y toma una instantánea:
+      Confirma con **Create volume**. Después toma una instantánea: **Create**, **Create snapshot**. Completa:
 
-      ```explorador ec2 CreateSnapshot
-      {
-        "VolumeId": "<ID de tu volumen>",
-        "Description": "Respaldo del curso",
-        "TagSpecifications": [
-          {"ResourceType": "snapshot", "Tags": [{"Key": "Name", "Value": "curso-respaldo"}]}
-        ]
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Volume | `curso-disco` |
+      | Description | `Respaldo del curso` |
+      | Tags | `Name=curso-respaldo` |
 
-      El volumen pertenece a `us-east-1a`. La instantánea no: desde ella se puede crear un volumen nuevo en cualquier zona de la región.
+      Confirma con **Create snapshot**. El volumen pertenece a `us-east-1a`. La instantánea no: desde ella se puede crear un volumen nuevo en cualquier zona de la región.
     verificar:
       - servicio: ec2
         operacion: describe_volumes

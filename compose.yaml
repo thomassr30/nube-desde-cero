@@ -28,10 +28,16 @@ services:
       # Direccion que RDS informa a los clientes del equipo.
       FLOCI_SERVICES_RDS_ENDPOINT_HOST: localhost
 
-  # Consola web conectada a los dos emuladores. Tambien publica los puertos de
-  # AWS Emulator y del portal del curso, que comparten su red (ver mas abajo).
+  # Consola web conectada a los dos emuladores, con los formularios del curso
+  # (ver stackport/LEEME.md). Tambien publica los puertos de AWS Emulator y del
+  # portal del curso, que comparten su red (ver mas abajo).
   stackport:
-    image: davireis/stackport:${STACKPORT_TAG:-0.4.16}
+    build:
+      context: ./stackport
+      args:
+        STACKPORT_VERSION: ${STACKPORT_TAG:-0.4.16}
+        HUELLA: ${HUELLA_STACKPORT:-}
+    image: aws-lab/stackport:local
     ports:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:9297:9297"

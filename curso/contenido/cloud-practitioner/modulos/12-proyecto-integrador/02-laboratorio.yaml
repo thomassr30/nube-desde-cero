@@ -40,22 +40,18 @@ pasos:
 
       La política de reenvío dice que un mensaje que falle tres veces pasa a `tienda-fallidos`.
     consola: |
-      La tabla donde quedarán los pedidos: en la consola de Floci, entra a **DynamoDB** y crea la tabla `tienda-pedidos`, con clave de partición `id` de tipo `String`.
+      La tabla donde quedarán los pedidos: en StackPort, entra a **dynamodb** y crea la tabla `tienda-pedidos` con **Create table**, con clave de partición `id` de tipo `String` y **Default settings**.
 
-      Dos colas: la de fallidos primero, porque la de entrada la referencia. En la consola de Floci, en **SQS**, crea la cola `tienda-fallidos`.
+      Dos colas: la de fallidos primero, porque la de entrada la referencia. En **sqs**, presiona **Create queue** y crea `tienda-fallidos`.
 
-      La cola de entrada lleva una política de reenvío, que el formulario de la consola de Floci no tiene. Créala en el API Explorer de StackPort; la política va como texto dentro del JSON:
+      Crea también `tienda-entrada`. Para unirla con la de fallidos se le agrega una ==política de reenvío==: abre `tienda-entrada`, presiona **Edit**, despliega **Dead-letter queue** y marca **Enable dead-letter queue**. Completa:
 
-      ```explorador sqs CreateQueue
-      {
-        "QueueName": "tienda-entrada",
-        "Attributes": {
-          "RedrivePolicy": "{\"deadLetterTargetArn\": \"arn:aws:sqs:us-east-1:000000000000:tienda-fallidos\", \"maxReceiveCount\": \"3\"}"
-        }
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | DLQ target ARN | `arn:aws:sqs:us-east-1:000000000000:tienda-fallidos` |
+      | Max receive count | `3` |
 
-      La política de reenvío dice que un mensaje que falle tres veces pasa a `tienda-fallidos`.
+      Confirma con **Save changes**. La política de reenvío dice que un mensaje que falle tres veces pasa a `tienda-fallidos`.
     verificar:
       - servicio: dynamodb
         operacion: describe_table
@@ -121,25 +117,37 @@ pasos:
     consola: |
       La función solo necesita tres cosas: leer y borrar mensajes de su cola, escribir en su tabla y dejar registros.
 
-      Crea el rol en la consola de Floci: **Identity**, **Create**, kind `roles`, name `tienda-rol-procesador`, y en **Trust policy (JSON)** esta línea:
+      En **iam**, presiona **Create** y elige **Create role**, con **Role name** `tienda-rol-procesador` y **Who can use it** `Lambda`. No le adjuntes ninguna política administrada.
+
+      Los permisos van como política en línea del rol: **Create**, **Other actions**, **Add inline policy to a role**. Elige el rol, escribe `permisos-minimos` en **Policy name**, y en **Policy document** reemplaza el ejemplo por:
 
       ```json
-      {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}]}
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "LeerLaCola",
+            "Effect": "Allow",
+            "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+            "Resource": "arn:aws:sqs:us-east-1:000000000000:tienda-entrada"
+          },
+          {
+            "Sid": "GuardarPedidos",
+            "Effect": "Allow",
+            "Action": "dynamodb:PutItem",
+            "Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/tienda-pedidos"
+          },
+          {
+            "Sid": "EscribirRegistros",
+            "Effect": "Allow",
+            "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+            "Resource": "*"
+          }
+        ]
+      }
       ```
 
-      Los permisos van como política en línea del rol. En StackPort, abre [PutRolePolicy de iam](http://localhost:8080/explorer?service=iam&operation=PutRolePolicy) en el API Explorer y quédate en la pestaña **Form**, que acepta el documento tal cual, sin escapar comillas. Completa:
-
-      | Campo | Valor |
-      |---|---|
-      | RoleName | `tienda-rol-procesador` |
-      | PolicyName | `permisos-minimos` |
-      | PolicyDocument | la línea de abajo |
-
-      ```json
-      {"Version": "2012-10-17", "Statement": [{"Sid": "LeerLaCola", "Effect": "Allow", "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"], "Resource": "arn:aws:sqs:us-east-1:000000000000:tienda-entrada"}, {"Sid": "GuardarPedidos", "Effect": "Allow", "Action": "dynamodb:PutItem", "Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/tienda-pedidos"}, {"Sid": "EscribirRegistros", "Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "*"}]}
-      ```
-
-      Presiona **Run**. No hay ningún `*` en las acciones ni en los recursos de datos. La función no puede leer la tabla, ni tocar otra cola.
+      Confirma con **Add inline policy to a role**. No hay ningún `*` en las acciones ni en los recursos de datos. La función no puede leer la tabla, ni tocar otra cola.
     verificar:
       servicio: iam
       operacion: get_role_policy
@@ -177,33 +185,46 @@ pasos:
         --event-source-arn $ARN_ENTRADA --batch-size 5
       ```
     consola: |
-      El código está en la carpeta `curso/materiales`: `procesar_pedido.zip` contiene `procesar_pedido.py`. Léelo antes de subirlo.
+      El código está en la carpeta `curso/materiales`, en `procesar_pedido.py`:
 
-      En la consola de Floci, en **Storage**, crea el bucket `tienda-codigo` y sube `procesar_pedido.zip`. Crea la función en el API Explorer, con el nombre de la tabla en una variable de entorno:
+      ```python
+      import json
+      import os
 
-      ```explorador lambda CreateFunction
-      {
-        "FunctionName": "tienda-procesar-pedido",
-        "Runtime": "python3.12",
-        "Handler": "procesar_pedido.handler",
-        "Role": "arn:aws:iam::000000000000:role/tienda-rol-procesador",
-        "Code": {"S3Bucket": "tienda-codigo", "S3Key": "procesar_pedido.zip"},
-        "Environment": {"Variables": {"TABLA": "tienda-pedidos"}},
-        "Timeout": 30
-      }
+      import boto3
+
+      tabla = boto3.resource("dynamodb").Table(os.environ.get("TABLA", "curso-pedidos"))
+
+
+      def handler(event, context):
+          registros = event.get("Records", [])
+          for registro in registros:
+              pedido = json.loads(registro["body"])
+              tabla.put_item(Item={
+                  "id": str(pedido["id"]),
+                  "producto": pedido.get("producto", "sin nombre"),
+                  "estado": "procesado",
+              })
+          return {"procesados": len(registros)}
       ```
 
-      Conecta la cola con la función. Desde ahora, Lambda revisa la cola y llama a la función con los mensajes que encuentre:
+      En **lambda**, presiona **Create** y elige **Create function**. Completa:
 
-      ```explorador lambda CreateEventSourceMapping
-      {
-        "FunctionName": "tienda-procesar-pedido",
-        "EventSourceArn": "arn:aws:sqs:us-east-1:000000000000:tienda-entrada",
-        "BatchSize": 5
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Function name | `tienda-procesar-pedido` |
+      | Runtime | `python3.12` |
+      | Handler | `procesar_pedido.handler` |
+      | Execution role | `tienda-rol-procesador` |
+      | Code | el código de arriba |
+      | Timeout (seconds) | `30` |
+      | Environment variables | `TABLA=tienda-pedidos` |
 
-      En StackPort, la pestaña **Event sources** de la función muestra la conexión con la cola.
+      Confirma con **Create function**. La variable de entorno le dice al código en qué tabla escribir, sin dejar el nombre fijo en el código.
+
+      Conecta la cola con la función: **Create**, **Other actions**, **Add SQS trigger**. Elige la función `tienda-procesar-pedido`, la cola `tienda-entrada` y escribe `5` en **Batch size**. Confirma. Desde ahora, Lambda revisa la cola y llama a la función con los mensajes que encuentre.
+
+      En **lambda**, abre la función: la pestaña **Event sources** muestra la conexión con la cola.
     verificar:
       servicio: lambda
       operacion: list_event_source_mappings
@@ -234,7 +255,7 @@ pasos:
 
       Tú solo dejaste mensajes en una cola. Nadie llamó a la función: Lambda la ejecutó porque había trabajo.
     consola: |
-      Envía dos pedidos a la cola. En StackPort, entra a **Resources**, luego a **sqs**, abre `tienda-entrada` y presiona **Send message**. En **Message body** escribe el primer pedido y confirma con **Send message**:
+      Envía dos pedidos a la cola. En **sqs**, abre `tienda-entrada` y presiona **Send message**. En **Message body** escribe el primer pedido y confirma con **Send message**:
 
       ```json
       {"id": 2001, "producto": "Casco"}
@@ -246,7 +267,7 @@ pasos:
       {"id": 2002, "producto": "Guantes"}
       ```
 
-      Espera unos segundos. En **Resources**, **dynamodb**, abre `tienda-pedidos`: aparecen los dos pedidos con estado `procesado`.
+      Espera unos segundos. En **dynamodb**, abre `tienda-pedidos`: aparecen los dos pedidos con estado `procesado`.
 
       Tú solo dejaste mensajes en una cola. Nadie llamó a la función: Lambda la ejecutó porque había trabajo.
     verificar:
@@ -281,24 +302,26 @@ pasos:
         --query "logGroups[].logGroupName" --output text
       ```
     consola: |
-      Si la cola acumula más de diez mensajes, algo anda mal aguas abajo. Crea el tema de avisos en la consola de Floci: **SNS**, **Create topic**, nombre `tienda-alertas`. Después la alarma, en el API Explorer:
+      Si la cola acumula más de diez mensajes, algo anda mal aguas abajo. Crea el tema de avisos: en **sns**, **Create topic**, con el nombre `tienda-alertas`.
 
-      ```explorador cloudwatch PutMetricAlarm
-      {
-        "AlarmName": "tienda-cola-atrasada",
-        "Namespace": "AWS/SQS",
-        "MetricName": "ApproximateNumberOfMessagesVisible",
-        "Dimensions": [{"Name": "QueueName", "Value": "tienda-entrada"}],
-        "Statistic": "Maximum",
-        "Period": 60,
-        "EvaluationPeriods": 1,
-        "Threshold": 10,
-        "ComparisonOperator": "GreaterThanThreshold",
-        "AlarmActions": ["arn:aws:sns:us-east-1:000000000000:tienda-alertas"]
-      }
-      ```
+      Después la alarma: en **monitoring**, presiona **Create** y elige **Create alarm**. Completa:
 
-      La función dejó registros de cada ejecución sin que escribieras nada para eso. En la consola de Floci, en **CloudWatch Logs**, aparece el grupo `/aws/lambda/tienda-procesar-pedido`.
+      | Campo | Valor |
+      |---|---|
+      | Alarm name | `tienda-cola-atrasada` |
+      | Namespace | `AWS/SQS` |
+      | Metric name | `ApproximateNumberOfMessagesVisible` |
+      | Dimensions | `QueueName=tienda-entrada` |
+      | Statistic | `Maximum` |
+      | Period (seconds) | `60` |
+      | Evaluation periods | `1` |
+      | Condition | `>` |
+      | Threshold | `10` |
+      | Notify SNS topic | `tienda-alertas` |
+
+      Confirma con **Create alarm**.
+
+      La función dejó registros de cada ejecución sin que escribieras nada para eso. En **logs** aparece el grupo `/aws/lambda/tienda-procesar-pedido`.
     verificar:
       servicio: cloudwatch
       operacion: describe_alarms

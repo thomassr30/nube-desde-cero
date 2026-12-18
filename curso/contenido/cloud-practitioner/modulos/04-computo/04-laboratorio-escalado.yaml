@@ -8,7 +8,7 @@ introduccion: |
 introduccion_consola: |
   Vas a armar la pieza clásica de la elasticidad en AWS: un balanceador de carga que reparte el tráfico y un grupo de Auto Scaling que mantiene la cantidad de instancias, en dos zonas de disponibilidad. Después lo harás crecer, verás cómo reemplaza una instancia que falla y lo borrarás.
 
-  En StackPort, trabaja con la conexión `admin`. Varios pasos usan identificadores que entrega un paso anterior: ten a mano un archivo de texto para ir copiándolos. Floci crea contenedores reales para cada instancia, así que el último paso, borrar todo, es importante.
+  En StackPort, trabaja con la conexión `admin`. Floci crea contenedores reales para cada instancia, así que el último paso, borrar todo, es importante.
 pasos:
   - id: plantilla
     titulo: Crea la plantilla de lanzamiento
@@ -20,14 +20,17 @@ pasos:
         --launch-template-data '{"ImageId":"ami-alpine","InstanceType":"t3.micro"}'
       ```
     consola: |
-      Una ==plantilla de lanzamiento== guarda cómo debe ser cada instancia: imagen, tipo y demás opciones. Auto Scaling la usa cada vez que necesita una instancia nueva. La consola de Floci no tiene plantillas; créala en el API Explorer de StackPort:
+      Una ==plantilla de lanzamiento== guarda cómo debe ser cada instancia: imagen, tipo y demás opciones. Auto Scaling la usa cada vez que necesita una instancia nueva.
 
-      ```explorador ec2 CreateLaunchTemplate
-      {
-        "LaunchTemplateName": "curso-plantilla",
-        "LaunchTemplateData": {"ImageId": "ami-alpine", "InstanceType": "t3.micro"}
-      }
-      ```
+      En **ec2**, presiona **Create** y elige **Create launch template**. Completa:
+
+      | Campo | Valor |
+      |---|---|
+      | Launch template name | `curso-plantilla` |
+      | Image (AMI) | `alpine-linux-latest-x86_64` |
+      | Instance type | `t3.micro` |
+
+      Confirma con **Create launch template**.
     verificar:
       servicio: ec2
       operacion: describe_launch_templates
@@ -64,58 +67,30 @@ pasos:
 
       El nombre DNS es la dirección pública que usarían tus clientes. Nunca apuntan a una instancia, siempre al balanceador.
     consola: |
-      Vas a usar la VPC predeterminada y dos de sus subredes, cada una en una zona distinta. Búscalas en el API Explorer:
+      Vas a usar la VPC predeterminada y dos de sus subredes, cada una en una zona distinta.
 
-      ```explorador ec2 DescribeSubnets
-      {
-        "Filters": [{"Name": "default-for-az", "Values": ["true"]}]
-      }
-      ```
+      Un ==grupo de destino== es la lista de instancias que reciben tráfico. En **elasticloadbalancing**, presiona **Create** y elige **Create target group**. Completa:
 
-      De la respuesta, copia el `SubnetId` de la subred de `us-east-1a`, el de la de `us-east-1b`, y el `VpcId`, que es el mismo en todas.
+      | Campo | Valor |
+      |---|---|
+      | Target group name | `curso-web` |
+      | Protocol | `HTTP` |
+      | Port | `80` |
+      | VPC | la que dice `default VPC` |
 
-      Un ==grupo de destino== es la lista de instancias que reciben tráfico. Créalo con tu `VpcId`:
+      Confirma con **Create target group**.
 
-      ```explorador elbv2 CreateTargetGroup
-      {
-        "Name": "curso-web",
-        "Protocol": "HTTP",
-        "Port": 80,
-        "VpcId": "<ID de la VPC predeterminada>"
-      }
-      ```
-
-      Copia su `TargetGroupArn` de la respuesta.
-
-      Ahora el balanceador. En la consola de Floci, entra a **ELB** y presiona **Create load balancer**. Completa:
+      Ahora el balanceador: **Create**, **Create Application Load Balancer**. Completa:
 
       | Campo | Valor |
       |---|---|
       | Load balancer name | `curso-balanceador` |
-      | Subnet IDs | los dos `SubnetId`, separados por una coma |
-      | Type | `application` |
-      | Scheme | `internet-facing` |
+      | Subnets | las dos subredes de la VPC predeterminada en `us-east-1a` y `us-east-1b` |
+      | Forward HTTP :80 to target group | `curso-web` |
 
-      Para unir el balanceador con el grupo de destino falta un ==listener==, que escucha en el puerto 80 y reenvía al grupo. Primero obtén el ARN del balanceador:
+      Cada subred muestra debajo su rango, su zona y su VPC. Confirma con **Create Application Load Balancer**. Con el grupo de destino elegido, StackPort crea también el ==listener==, que escucha en el puerto 80 y reenvía al grupo.
 
-      ```explorador elbv2 DescribeLoadBalancers
-      {
-        "Names": ["curso-balanceador"]
-      }
-      ```
-
-      Copia su `LoadBalancerArn` y crea el listener:
-
-      ```explorador elbv2 CreateListener
-      {
-        "LoadBalancerArn": "<ARN del balanceador>",
-        "Protocol": "HTTP",
-        "Port": 80,
-        "DefaultActions": [{"Type": "forward", "TargetGroupArn": "<ARN del grupo de destino>"}]
-      }
-      ```
-
-      En la respuesta de `DescribeLoadBalancers` aparece también el `DNSName`: la dirección pública que usarían tus clientes. Nunca apuntan a una instancia, siempre al balanceador.
+      La ventana muestra el **DNS name** del balanceador: la dirección pública que usarían tus clientes. Nunca apuntan a una instancia, siempre al balanceador.
     verificar:
       servicio: elbv2
       operacion: describe_load_balancers
@@ -149,21 +124,21 @@ pasos:
 
       Las dos instancias quedan en zonas distintas. Si una zona falla, la otra sigue atendiendo.
     consola: |
-      El grupo mantendrá entre 2 y 4 instancias, partiendo con 2, repartidas en las dos subredes y registradas en el grupo de destino. En `VPCZoneIdentifier` van los dos `SubnetId` separados por una coma:
+      El grupo mantendrá entre 2 y 4 instancias, partiendo con 2, repartidas en las dos subredes y registradas en el grupo de destino.
 
-      ```explorador autoscaling CreateAutoScalingGroup
-      {
-        "AutoScalingGroupName": "curso-grupo",
-        "LaunchTemplate": {"LaunchTemplateName": "curso-plantilla"},
-        "MinSize": 2,
-        "MaxSize": 4,
-        "DesiredCapacity": 2,
-        "VPCZoneIdentifier": "<ID de la subred de us-east-1a>,<ID de la subred de us-east-1b>",
-        "TargetGroupARNs": ["<ARN del grupo de destino>"]
-      }
-      ```
+      En **ec2**, presiona **Create** y elige **Create Auto Scaling group**. Completa:
 
-      Espera unos 20 segundos. En StackPort, entra a **Resources**, luego a **ec2**, y abre la pestaña **Auto Scaling groups**: `curso-grupo` tiene dos instancias. En la consola de Floci, en **Compute**, aparecen como instancias en zonas distintas. Si una zona falla, la otra sigue atendiendo.
+      | Campo | Valor |
+      |---|---|
+      | Auto Scaling group name | `curso-grupo` |
+      | Launch template | `curso-plantilla` |
+      | Subnets | las mismas dos subredes del balanceador |
+      | Minimum capacity | `2` |
+      | Desired capacity | `2` |
+      | Maximum capacity | `4` |
+      | Load balancer target group | `curso-web` |
+
+      Confirma con **Create Auto Scaling group** y espera unos 20 segundos. En la pestaña **Auto Scaling groups**, presiona **Details** en `curso-grupo`: tiene dos instancias, en zonas distintas. Si una zona falla, la otra sigue atendiendo.
     verificar:
       servicio: autoscaling
       operacion: describe_auto_scaling_groups
@@ -193,30 +168,18 @@ pasos:
 
       La política es la forma habitual en producción: el grupo crece cuando sube la carga y se reduce cuando baja. Eso es la elasticidad.
     consola: |
-      Hay dos formas de cambiar la cantidad de instancias. A mano, fijando la capacidad deseada:
+      Hay dos formas de cambiar la cantidad de instancias. A mano, fijando la capacidad deseada: en **ec2**, presiona **Create**, y en **Other actions** elige **Change desired capacity**. Elige `curso-grupo`, escribe `3` y confirma.
 
-      ```explorador autoscaling SetDesiredCapacity
-      {
-        "AutoScalingGroupName": "curso-grupo",
-        "DesiredCapacity": 3
-      }
-      ```
+      O con una ==política de seguimiento de objetivo==, que agrega o quita instancias para mantener una métrica cerca de un valor. En **Other actions**, elige **Add target tracking policy**. Completa:
 
-      O con una ==política de seguimiento de objetivo==, que agrega o quita instancias para mantener una métrica cerca de un valor. Esta mantiene el uso promedio de CPU cerca del 50 %:
+      | Campo | Valor |
+      |---|---|
+      | Auto Scaling group | `curso-grupo` |
+      | Policy name | `cpu-al-50` |
+      | Metric | `Average CPU utilization` |
+      | Target value | `50` |
 
-      ```explorador autoscaling PutScalingPolicy
-      {
-        "AutoScalingGroupName": "curso-grupo",
-        "PolicyName": "cpu-al-50",
-        "PolicyType": "TargetTrackingScaling",
-        "TargetTrackingConfiguration": {
-          "PredefinedMetricSpecification": {"PredefinedMetricType": "ASGAverageCPUUtilization"},
-          "TargetValue": 50
-        }
-      }
-      ```
-
-      La política es la forma habitual en producción: el grupo crece cuando sube la carga y se reduce cuando baja. Eso es la elasticidad.
+      Confirma con **Add target tracking policy**. La política es la forma habitual en producción: el grupo crece cuando sube la carga y se reduce cuando baja. Eso es la elasticidad.
     verificar:
       - servicio: autoscaling
         operacion: describe_auto_scaling_groups
@@ -255,17 +218,9 @@ pasos:
 
       La instancia terminada ya no está y hay otra nueva en su lugar. Nadie tuvo que intervenir.
     consola: |
-      Mira qué instancias tiene el grupo:
+      Simula que una instancia falla. En **ec2**, presiona **Create**, y en **Other actions** elige **Terminate an instance of a group**. Elige cualquiera de las instancias de `curso-grupo`, deja sin marcar la casilla de bajar la capacidad deseada y confirma.
 
-      ```explorador autoscaling DescribeAutoScalingGroups
-      {
-        "AutoScalingGroupNames": ["curso-grupo"]
-      }
-      ```
-
-      Copia el `InstanceId` de una de ellas. En la consola de Floci, entra a **Compute**, haz clic en esa instancia, presiona **Terminate** y confirma con **Confirm terminate**, como si hubiera fallado.
-
-      Espera unos 40 segundos y vuelve a ejecutar `DescribeAutoScalingGroups`. La instancia terminada ya no está y hay otra nueva en su lugar. Nadie tuvo que intervenir.
+      Espera unos 40 segundos y vuelve a abrir los detalles de `curso-grupo`. La instancia terminada ya no está y hay otra nueva en su lugar. Nadie tuvo que intervenir.
     verificar:
       servicio: autoscaling
       operacion: describe_auto_scaling_groups
@@ -291,36 +246,14 @@ pasos:
 
       `--force-delete` termina también las instancias del grupo.
     consola: |
-      En AWS real, cada instancia y el balanceador se cobran por hora. Aquí ocupan memoria en tu equipo. Borra el grupo; `ForceDelete` termina también sus instancias:
+      En AWS real, cada instancia y el balanceador se cobran por hora. Aquí ocupan memoria en tu equipo. Borra todo en este orden:
 
-      ```explorador autoscaling DeleteAutoScalingGroup
-      {
-        "AutoScalingGroupName": "curso-grupo",
-        "ForceDelete": true
-      }
-      ```
+      1. En **ec2**, **Create**, **Other actions**, **Delete Auto Scaling group**: elige `curso-grupo`. Borrar el grupo termina también sus instancias.
+      2. En **elasticloadbalancing**, **Other actions**, **Delete load balancer**: elige `curso-balanceador`.
+      3. Espera unos 10 segundos. En **elasticloadbalancing**, **Delete target group**: elige `curso-web`.
+      4. En **ec2**, **Delete launch template**: elige `curso-plantilla`.
 
-      Borra el balanceador:
-
-      ```explorador elbv2 DeleteLoadBalancer
-      {
-        "LoadBalancerArn": "<ARN del balanceador>"
-      }
-      ```
-
-      Espera unos 10 segundos y borra el grupo de destino y la plantilla:
-
-      ```explorador elbv2 DeleteTargetGroup
-      {
-        "TargetGroupArn": "<ARN del grupo de destino>"
-      }
-      ```
-
-      ```explorador ec2 DeleteLaunchTemplate
-      {
-        "LaunchTemplateName": "curso-plantilla"
-      }
-      ```
+      Cada uno se confirma con **Delete**.
     verificar:
       - servicio: autoscaling
         operacion: describe_auto_scaling_groups

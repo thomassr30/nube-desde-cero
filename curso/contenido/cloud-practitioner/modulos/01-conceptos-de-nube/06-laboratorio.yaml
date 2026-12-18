@@ -8,7 +8,7 @@ introduccion: |
 introduccion_consola: |
   La alta disponibilidad en AWS empieza por repartir recursos en más de una zona. En este laboratorio vas a crear una red con una subred en cada zona y a etiquetarla para poder atribuir su costo.
 
-  La consola de Floci crea redes y subredes, pero sus formularios no aceptan etiquetas, y este laboratorio las necesita. Por eso los recursos se crean en el API Explorer de StackPort, y en la consola de Floci se miran.
+  Todo se hace en StackPort, en la página de **ec2**, que también reúne la red: VPC, subredes, puertas de enlace y tablas de rutas.
 pasos:
   - id: explorar
     titulo: Mira las regiones y las zonas
@@ -60,18 +60,14 @@ pasos:
 
       Una VPC abarca toda la región. Todavía no está en ninguna zona.
     consola: |
-      Una VPC es una red privada dentro de una región. Créala con una etiqueta de nombre:
+      Una VPC es una red privada dentro de una región. En StackPort, entra a **ec2**, presiona **Create** y elige **Create VPC**. Completa:
 
-      ```explorador ec2 CreateVpc
-      {
-        "CidrBlock": "10.213.0.0/24",
-        "TagSpecifications": [
-          {"ResourceType": "vpc", "Tags": [{"Key": "Name", "Value": "curso-red"}]}
-        ]
-      }
-      ```
+      | Campo | Valor |
+      |---|---|
+      | Name | `curso-red` |
+      | IPv4 CIDR block | `10.213.0.0/24` |
 
-      En la respuesta, copia el valor de `VpcId`, que empieza con `vpc-`. Lo necesitas en los pasos que siguen.
+      Confirma con **Create VPC**. El nombre queda guardado como la etiqueta `Name` de la VPC.
 
       Una VPC abarca toda la región. Todavía no está en ninguna zona.
     verificar:
@@ -103,31 +99,16 @@ pasos:
 
       Si la zona `us-east-1a` fallara, lo que tengas en la subred de `us-east-1b` seguiría funcionando.
     consola: |
-      A diferencia de la VPC, una subred vive en una sola zona. Crea dos, una en cada zona. En los dos bloques, reemplaza `<ID de tu VPC>` por el `VpcId` que copiaste:
+      A diferencia de la VPC, una subred vive en una sola zona. Crea dos, una en cada zona. En **ec2**, presiona **Create** y elige **Create subnet**:
 
-      ```explorador ec2 CreateSubnet
-      {
-        "VpcId": "<ID de tu VPC>",
-        "CidrBlock": "10.213.0.0/26",
-        "AvailabilityZone": "us-east-1a",
-        "TagSpecifications": [
-          {"ResourceType": "subnet", "Tags": [{"Key": "Name", "Value": "curso-subred-a"}]}
-        ]
-      }
-      ```
+      | Campo | Primera subred | Segunda subred |
+      |---|---|---|
+      | Name | `curso-subred-a` | `curso-subred-b` |
+      | VPC | `curso-red` | `curso-red` |
+      | IPv4 CIDR block | `10.213.0.0/26` | `10.213.0.64/26` |
+      | Availability Zone | `us-east-1a` | `us-east-1b` |
 
-      ```explorador ec2 CreateSubnet
-      {
-        "VpcId": "<ID de tu VPC>",
-        "CidrBlock": "10.213.0.64/26",
-        "AvailabilityZone": "us-east-1b",
-        "TagSpecifications": [
-          {"ResourceType": "subnet", "Tags": [{"Key": "Name", "Value": "curso-subred-b"}]}
-        ]
-      }
-      ```
-
-      Abre la consola de Floci, entra a **Networking** y mira la sección **Subnets**: las dos subredes aparecen con su rango. Si la zona `us-east-1a` fallara, lo que tengas en la subred de `us-east-1b` seguiría funcionando.
+      Confirma cada una con **Create subnet**. Si la zona `us-east-1a` fallara, lo que tengas en la subred de `us-east-1b` seguiría funcionando.
     verificar:
       servicio: ec2
       operacion: describe_subnets
@@ -155,16 +136,16 @@ pasos:
       aws ec2 describe-vpcs --vpc-ids $VPC --query "Vpcs[0].Tags" --output table
       ```
     consola: |
-      Las etiquetas son pares de clave y valor que se pegan a los recursos. Sirven para ordenar y, en una cuenta real, para saber cuánto gasta cada proyecto. Agrega una a la red, otra vez con tu `VpcId`:
+      Las etiquetas son pares de clave y valor que se pegan a los recursos. Sirven para ordenar y, en una cuenta real, para saber cuánto gasta cada proyecto.
 
-      ```explorador ec2 CreateTags
-      {
-        "Resources": ["<ID de tu VPC>"],
-        "Tags": [{"Key": "Proyecto", "Value": "curso"}]
-      }
-      ```
+      En **ec2**, abre la pestaña **VPCs** y copia el identificador de `curso-red`, que empieza con `vpc-`. Presiona **Create**, y en **Other actions** elige **Add tags to a resource**. Completa:
 
-      Compruébalo en StackPort: en **Resources**, entra a **ec2**, abre la pestaña **VPCs** y busca `curso-red`.
+      | Campo | Valor |
+      |---|---|
+      | Resource ID | el identificador de `curso-red` |
+      | Tags | `Proyecto=curso` |
+
+      Confirma con **Add tags to a resource**. La VPC tiene ahora dos etiquetas: `Name` y `Proyecto`.
     verificar:
       servicio: ec2
       operacion: describe_vpcs
