@@ -4,7 +4,7 @@ minutos: 8
 ---
 Cada laboratorio del curso se puede hacer de dos formas: con comandos en la terminal, o con clics en la consola web. El selector **Con comandos / En la consola**, arriba de cada laboratorio, cambia las instrucciones de todos los pasos. Los recursos que se crean y la verificación son los mismos; elige la forma que te sirva, o haz un laboratorio de cada manera.
 
-En modo consola se usan dos consolas, cada una para lo que hace mejor.
+En modo consola se usan dos consolas, cada una para lo que hace mejor, y la barra superior del portal tiene un acceso a cada una. La regla corta: **los recursos se crean en la consola de Floci**. StackPort sirve para mirarlos, para el API Explorer y para cambiar de usuario o de emulador. Si en StackPort un servicio no muestra botones para crear, no es un error: búscalo en la consola de Floci.
 
 ## La consola de Floci
 

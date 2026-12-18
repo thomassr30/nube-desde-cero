@@ -232,6 +232,12 @@ a.temario-fila:hover { background: var(--color-surface); color: inherit; }
 /* Lista de cursos: la misma fila del temario, sin la columna del número. */
 .cursos .temario-fila { grid-template-columns: minmax(0, 1fr) 14rem 8.5rem; }
 .barra-nav[hidden] { display: none; }
+/* Accesos a las dos consolas web del laboratorio; abren en otra pestaña. */
+.barra-consolas { display: flex; gap: 0.25rem; margin-left: auto; padding-left: 0.9rem; border-left: var(--linea); }
+.barra-consolas a { display: flex; align-items: center; min-height: var(--objetivo); padding: 0 0.75rem;
+  font-weight: 600; font-size: 0.93rem; color: var(--color-primary-text, #0f766e); text-decoration: none; border-radius: var(--radio-pildora); }
+.barra-consolas a:hover { background: var(--color-surface); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* El curso abierto, junto al nombre de la plataforma. */
 .barra-curso { align-self: center; padding: 0.1rem 0 0.1rem 0.9rem; margin-left: -0.6rem; border-left: 1px solid var(--color-border);
   font-weight: 600; color: var(--color-muted-foreground); text-decoration: none; white-space: nowrap; }
@@ -465,6 +471,8 @@ a.temario-fila:hover { background: var(--color-surface); color: inherit; }
   body { font-size: 1rem; }
   .barra { flex-wrap: wrap; gap: 0 1rem; padding: 0 1.25rem; }
   .barra-estado { margin-left: auto; min-height: 2.2rem; font-size: 0.82rem; }
+  .barra-consolas { padding-left: 0; border-left: 0; margin-right: -0.75rem; }
+  .barra-consolas a { padding: 0 0.55rem; font-size: 0.88rem; }
   .estado-largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .estado-corto { display: inline; }
   .barra-nav { order: 3; flex: none; width: 100%; margin-left: -0.6rem; }

@@ -158,8 +158,9 @@ tamano() { du -h "$1" 2>/dev/null | cut -f1; }
 direcciones() {
   cat <<'FIN'
   Portal de cursos                       http://localhost:8090
-  Consola StackPort (ambos emuladores)   http://localhost:8080
-  Consola propia de Floci                http://localhost:4566/_floci/ui
+  Consola web, para crear recursos       http://localhost:4566/_floci/ui
+  StackPort: API Explorer, conexiones
+    y AWS Emulator                       http://localhost:8080
   API de Floci                           http://localhost:4566
   API de AWS Emulator                    https://127.0.0.1:9297
   Bases de datos de RDS                  localhost, puertos 7001 a 7020

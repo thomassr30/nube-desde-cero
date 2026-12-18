@@ -81,11 +81,20 @@ No necesitas instalar AWS CLI: viene dentro del laboratorio.
 | Qué | Dirección |
 |---|---|
 | Portal de cursos | http://localhost:8090 |
-| Consola StackPort | http://localhost:8080 |
-| Consola propia de Floci | http://localhost:4566/_floci/ui (se abre en el puerto 4500) |
+| Consola web de Floci | http://localhost:4566/_floci/ui (se abre en el puerto 4500) |
+| StackPort | http://localhost:8080 |
 | API de Floci | http://localhost:4566 |
 | API de AWS Emulator | https://127.0.0.1:9297 |
 | Bases de datos de RDS | `localhost`, puertos 7001 a 7020 |
+
+Las dos consolas se complementan. La **consola web de Floci** es donde se crean los
+recursos: instancias, redes, buckets, tablas, usuarios, llaves, bases de datos y pilas,
+organizados como en la consola de AWS. **StackPort** muestra los recursos de los dos
+emuladores y en la mayoría de los servicios solo permite mirarlos; lo que aporta es el
+**API Explorer**, para ejecutar cualquier operación desde un formulario, y las conexiones
+para trabajar como un usuario de IAM o en AWS Emulator. Si en StackPort un servicio no
+tiene botones para crear, búscalo en la consola web de Floci o úsalo desde el API Explorer.
+El portal tiene un acceso a cada consola en su barra superior.
 
 En StackPort, el selector de arriba a la derecha cambia entre `floci`, `aws-emulator` y las
 conexiones que agregues en **Settings** con las llaves de un usuario de IAM.
