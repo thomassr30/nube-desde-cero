@@ -165,3 +165,13 @@ cierre: |
   Con DynamoDB no elegiste servidor, disco ni motor: solo una clave. Con RDS elegiste todo eso, pero no lo instalaste ni lo mantienes. Los dos son servicios administrados; cambia cuánto decides tú.
 
   La instancia de RDS queda encendida. Si quieres liberar recursos de tu equipo, detenla con `aws rds stop-db-instance --db-instance-identifier curso-postgres`.
+cierre_consola: |
+  Con DynamoDB no elegiste servidor, disco ni motor: solo una clave. Con RDS elegiste todo eso, pero no lo instalaste ni lo mantienes. Los dos son servicios administrados; cambia cuánto decides tú.
+
+  La instancia de RDS queda encendida. Si quieres liberar recursos de tu equipo, detenla en el API Explorer:
+
+  ```explorador rds StopDBInstance
+  {
+    "DBInstanceIdentifier": "curso-postgres"
+  }
+  ```

@@ -95,8 +95,8 @@ No necesitas instalar AWS CLI: viene dentro del laboratorio.
 usuarios, roles, llaves, funciones, bases de datos, pilas y presupuestos, entre otros. También
 trae el **API Explorer**, para ejecutar cualquier operación desde un formulario, y las
 conexiones para trabajar como un usuario de IAM o en AWS Emulator. La **consola web de
-Floci** muestra los mismos recursos de Floci, organizados como en la consola de AWS. El
-portal tiene un acceso a cada una en su barra superior.
+Floci** muestra los mismos recursos de Floci, organizados como en la consola de AWS; es
+opcional y ningún laboratorio la necesita. La barra superior del portal enlaza a StackPort.
 
 En StackPort, el selector de arriba a la derecha cambia entre `floci`, `aws-emulator` y las
 conexiones que agregues en **Settings** con las llaves de un usuario de IAM.

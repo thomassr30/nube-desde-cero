@@ -216,3 +216,5 @@ pasos:
     si_falla: La pila curso-pila todavía existe.
 cierre: |
   Con tres comandos creaste, cambiaste y eliminaste un entorno. El archivo `pila.yaml` que quedó en tu carpeta de trabajo es la descripción completa de esa infraestructura: se puede versionar, revisar y volver a aplicar cuando haga falta.
+cierre_consola: |
+  Con una plantilla creaste, cambiaste y eliminaste un entorno completo. Ese texto es la descripción de toda la infraestructura: guardado en un archivo, se puede versionar, revisar y volver a aplicar cuando haga falta.

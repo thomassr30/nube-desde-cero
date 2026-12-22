@@ -226,7 +226,7 @@ pasos:
         Name: curso-auditoria
       esperar: "IsLogging == `true`"
     si_pasa: El rastro curso-auditoria está registrando.
-    si_falla: El rastro curso-auditoria no existe o no está registrando. Revisa start-logging.
+    si_falla: El rastro curso-auditoria no existe o no está registrando. Revisa que lo hayas creado y que su registro esté encendido.
 cierre: |
   Nada de lo que hiciste lo habría hecho AWS por ti: elegir la llave, cifrar, cerrar el acceso, guardar el secreto y activar la auditoría son decisiones del cliente. AWS puso los servicios y mantiene funcionando lo que hay debajo.
 

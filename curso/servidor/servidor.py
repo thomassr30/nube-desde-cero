@@ -38,6 +38,8 @@ OFICIAL_DIR = Path(os.environ.get("OFICIAL_DIR", "/aws-emulator")) / urlsplit(OF
 PERFILES = Path(os.environ.get("CURSO_PERFILES", "/perfiles/credentials"))
 # Conexiones que el alumno agrega en StackPort: en modo consola reemplazan a los perfiles.
 CONEXIONES_STACKPORT = Path(os.environ.get("CURSO_STACKPORT", "/stackport/endpoints.json"))
+# Lo escribe lab.sh: "si" cuando StackPort tiene los formularios del curso, "no" cuando es la versión oficial.
+FORMULARIOS_STACKPORT = CONEXIONES_STACKPORT.with_name("formularios")
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 HOSTS_PERMITIDOS = {"localhost", "127.0.0.1", "[::1]"}
 
@@ -271,7 +273,8 @@ def cargar_unidad(cid: str, mod_id: str, uid: str):
                 "minutos": datos.get("minutos"), "html": a_html(datos.get("introduccion", "")),
                 "html_consola": a_html(datos.get("introduccion_consola", "")),
                 "con_consola": any(p.get("consola") for p in datos.get("pasos", [])),
-                "cierre": a_html(datos.get("cierre", "")), "pasos": pasos}
+                "cierre": a_html(datos.get("cierre", "")),
+                "cierre_consola": a_html(datos.get("cierre_consola", "")), "pasos": pasos}
     if datos.get("tipo") == "cuestionario":
         dominio = dominio_del_modulo(cid, mod_id)
         return {"tipo": "cuestionario", "titulo": datos.get("titulo", "Cuestionario"),
@@ -510,6 +513,10 @@ def estado_laboratorio():
             estado[objetivo] = True
         except Exception:  # noqa: BLE001 - cualquier fallo significa "no responde"
             estado[objetivo] = False
+    try:
+        estado["formularios"] = FORMULARIOS_STACKPORT.read_text(encoding="utf-8").strip() == "si"
+    except OSError:
+        estado["formularios"] = None  # el laboratorio se inició sin lab.sh: no se sabe
     return estado
 
 

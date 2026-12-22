@@ -102,6 +102,8 @@ Los tipos de nota son `examen`, `real` (En AWS real) y `ojo`.
         si_falla: Mensaje cuando no se cumple.
     cierre: |
       Texto que aparece al completar todos los pasos.
+    cierre_consola: |              # opcional: reemplaza a cierre en modo consola
+      Texto en Markdown.
 
 `verificar` también puede ser una lista de comprobaciones; deben cumplirse todas. Una
 comprobación puede pasar un dato a las siguientes del mismo paso:
@@ -120,7 +122,8 @@ comprobación puede pasar un dato a las siguientes del mismo paso:
 Si algún paso tiene `consola`, el laboratorio muestra el selector **Con comandos / En la
 consola**. En modo consola, cada paso muestra su `consola`; un paso sin `consola` muestra
 sus comandos con un aviso de que se hace en la terminal. La verificación es la misma en
-los dos modos.
+los dos modos, así que `si_pasa` y `si_falla` deben servir para ambos. Si el `cierre`
+menciona comandos o archivos de la terminal, escribe también un `cierre_consola`.
 
 Para un paso que se hace en el API Explorer de StackPort, escribe un bloque `explorador`
 con el servicio, la operación y el JSON que se pega en su pestaña JSON:

@@ -72,6 +72,10 @@ def revisar_curso(cid):
                 ids = [p.get("id") for p in datos.get("pasos", [])]
                 if len(ids) != len(set(ids)):
                     problemas.append(f"{donde}: hay pasos con el mismo id")
+                for servicio, operacion, cuerpo in (m.groups() for m in s._RE_EXPLORADOR.finditer(datos.get("cierre_consola") or "")):
+                    problema = revisar_explorador(servicio, operacion, cuerpo)
+                    if problema:
+                        problemas.append(f"{donde}: cierre_consola, bloque {servicio} {operacion}: {problema}")
                 for p in datos.get("pasos", []):
                     v = p.get("verificar")
                     for c in ([v] if isinstance(v, dict) else (v or [])):

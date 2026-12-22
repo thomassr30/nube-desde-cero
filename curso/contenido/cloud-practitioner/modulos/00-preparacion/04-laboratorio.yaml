@@ -121,8 +121,6 @@ pasos:
     consola: |
       En la página de **s3**, haz clic en `curso-primer-bucket`. Ahí aparece `nota.txt`; haz clic en él para ver su tamaño, su tipo y su contenido.
 
-      La consola de Floci, en [localhost:4566/_floci/ui](http://localhost:4566/_floci/ui), muestra lo mismo en **Storage**: las dos consolas le preguntan al mismo emulador.
-
       Este paso no tiene verificación automática. Márcalo cuando lo hayas visto.
 
   - id: oficial
@@ -164,7 +162,7 @@ pasos:
       operacion: list_buckets
       esperar: "contains(Buckets[].Name, 'curso-primer-bucket')"
     si_pasa: El bucket existe en AWS Emulator.
-    si_falla: No encuentro curso-primer-bucket en AWS Emulator. Recuerda usar la consola oficial.
+    si_falla: No encuentro curso-primer-bucket en AWS Emulator. Con comandos, créalo en la terminal de bash lab.sh consola oficial; en StackPort, con el selector en aws-emulator.
 cierre: |
   Los dos emuladores aceptaron el mismo comando. La diferencia aparece al apagar: si ejecutas `bash lab.sh detener` y luego `bash lab.sh iniciar`, el bucket de Floci sigue ahí con su archivo y el de AWS Emulator desapareció.
 

@@ -137,7 +137,7 @@ pasos:
       esperar: "ends_with(Arn, ':user/admin')"
       mostrar: Arn
     si_pasa: El perfil admin funciona y corresponde a tu usuario.
-    si_falla: El perfil admin no existe o sus llaves no corresponden al usuario admin.
+    si_falla: El perfil o la conexión admin no existe, o sus llaves no corresponden al usuario admin.
 
   - id: lectores
     titulo: Crea una usuaria que solo puede leer
@@ -177,7 +177,7 @@ pasos:
         operacion: get_caller_identity
         esperar: "ends_with(Arn, ':user/ana')"
         mostrar: Arn
-        si_falla: El perfil ana no existe o sus llaves no corresponden a la usuaria ana.
+        si_falla: El perfil o la conexión ana no existe, o sus llaves no corresponden a la usuaria ana.
     si_pasa: La usuaria ana está en el grupo lectores y su perfil funciona.
 
   - id: denegado
@@ -395,3 +395,7 @@ cierre: |
   Recorriste el camino completo: de una cuenta raíz que puede todo, a un administrador con nombre propio, una usuaria con lo justo y un rol para lo excepcional.
 
   Desde ahora entra al laboratorio con `bash lab.sh como admin`. La consola de la cuenta raíz queda para emergencias, como en una cuenta real.
+cierre_consola: |
+  Recorriste el camino completo: de una cuenta raíz que puede todo, a un administrador con nombre propio, una usuaria con lo justo y un rol para lo excepcional.
+
+  Desde ahora trabaja en StackPort con la conexión `admin`. La conexión `floci`, que usa la cuenta raíz, queda para emergencias, como en una cuenta real.

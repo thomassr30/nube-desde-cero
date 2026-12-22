@@ -76,9 +76,18 @@ esperar_floci() {
   return 1
 }
 
+preparar_oficial() {
+  # Si quedó de antes la carpeta de llaves vacía, AWS Emulator puede no arrancar
+  # ("Operation not permitted"). rmdir la quita solo si no tiene nada dentro.
+  rmdir estado/aws-emulator/9297 2>/dev/null
+  return 0
+}
+
 esperar_oficial() {
   local i
   for i in $(seq 1 60); do
+    # Si el contenedor se cerró al arrancar, no tiene sentido seguir esperando.
+    [ -n "$($DC ps -aq --status exited aws-emulator 2>/dev/null)" ] && return 1
     if [ -f estado/aws-emulator/9297/ca.pem ] && \
        $RUN -T cli-oficial -c 'aws sts get-caller-identity >/dev/null 2>&1' >/dev/null 2>&1; then return 0; fi
     sleep 2
@@ -180,6 +189,13 @@ preparar_stackport() {
   fi
 }
 
+anotar_formularios() {
+  # Deja anotado para el portal si StackPort quedó con los formularios del curso.
+  local huella
+  huella="$(docker image inspect --format '{{index .Config.Labels "nube-desde-cero.huella"}}' aws-lab/stackport:local 2>/dev/null)"
+  if [ -n "$huella" ]; then echo si; else echo no; fi > estado/stackport/formularios
+}
+
 direcciones() {
   cat <<'FIN'
   Portal de cursos                       http://localhost:8090
@@ -205,12 +221,15 @@ case "$orden" in
     chmod a+rwx estado/aws-emulator 2>/dev/null || true
 
     preparar_stackport
+    anotar_formularios
     echo "== Iniciando Floci, StackPort y el portal de cursos =="
     $DC up -d floci stackport curso || fallo "No se pudo iniciar. Si el mensaje dice toomanyrequests, ejecuta docker login o espera una hora."
     esperar_floci || fallo "Floci no respondió. Revisa: docker compose logs floci"
 
     echo "== Iniciando AWS Emulator =="
+    oficial_responde=0
     ya_estaba=0; encendido aws-emulator && ya_estaba=1
+    [ "$ya_estaba" = 1 ] || preparar_oficial
     # La imagen se construye en este equipo y no existe en ningún registro. Si falta, se
     # construye antes de encender, para que Compose no intente descargarla primero.
     if ! docker image inspect aws-lab/aws-emulator:local >/dev/null 2>&1; then
@@ -221,13 +240,21 @@ case "$orden" in
       echo "AVISO: no se pudo construir o iniciar AWS Emulator. Floci y StackPort siguen disponibles."
     elif ! esperar_oficial; then
       echo "AVISO: AWS Emulator no respondió. Revisa: docker compose logs aws-emulator"
-    elif [ "$ya_estaba" = 0 ]; then
-      echo "== Puntos de control de AWS Emulator =="
-      puntos_de_control
+    else
+      oficial_responde=1
+      if [ "$ya_estaba" = 0 ]; then
+        echo "== Puntos de control de AWS Emulator =="
+        puntos_de_control
+      fi
     fi
 
     echo
-    echo "Laboratorio encendido."
+    if [ "$oficial_responde" = 1 ]; then
+      echo "Laboratorio encendido."
+    else
+      echo "Laboratorio encendido, pero AWS Emulator no responde."
+      echo "Solo afecta a los pasos que lo usan: el último del laboratorio del módulo 0 y el de AWS Config del módulo 9."
+    fi
     direcciones
     ;;
 
@@ -314,6 +341,7 @@ FIN
     encendido stackport || fallo "El laboratorio está detenido. Ejecuta: bash lab.sh iniciar"
     echo "== Reiniciando AWS Emulator =="
     $DC stop aws-emulator >/dev/null 2>&1
+    preparar_oficial
     $DC up -d aws-emulator || fallo "No se pudo iniciar AWS Emulator."
     esperar_oficial || fallo "AWS Emulator no respondió."
     echo "== Puntos de control =="

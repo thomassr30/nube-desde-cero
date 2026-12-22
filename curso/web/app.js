@@ -309,7 +309,8 @@ function pintarLaboratorio(zona, mod, uni, datos) {
     </div>
     <p class="modo-nota">${enConsola
       ? `Los pasos se hacen en <a href="http://localhost:8080">StackPort</a>: los recursos se crean con el botón <strong>Create</strong> de cada servicio. El resultado y la verificación son los mismos que con comandos.`
-      : `Los pasos se hacen en la terminal, dentro de la consola del laboratorio. También puedes hacerlos en la consola web.`}</p>` : "";
+      : `Los pasos se hacen en la terminal, dentro de la consola del laboratorio. También puedes hacerlos en la consola web.`}</p>
+    ${enConsola ? `<p class="modo-nota" id="aviso-formularios" hidden><strong>A tu StackPort le faltan los formularios del curso.</strong> No verás los botones Create de los pasos. Con conexión a internet, ejecuta <code>bash lab.sh iniciar</code> para construirlo, o haz el laboratorio con comandos.</p>` : ""}` : "";
 
   zona.innerHTML = `
     ${selector}
@@ -323,9 +324,10 @@ function pintarLaboratorio(zona, mod, uni, datos) {
           <div class="paso-respuesta" aria-live="polite"></div>
         </li>`).join("")}
     </ol>
-    <div class="cuerpo" id="cierre" hidden>${datos.cierre || ""}</div>
+    <div class="cuerpo" id="cierre" hidden>${(enConsola && datos.cierre_consola) || datos.cierre || ""}</div>
     <div class="pie-unidad" id="pie-lab"></div>`;
 
+  mostrarAvisoFormularios();
   zona.querySelectorAll(".modo button").forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.modo === modo) return;
     guardarModo(b.dataset.modo);
@@ -831,18 +833,27 @@ async function abrirCurso(cid) {
 
 // ---------------------------------------------------------------- estado
 
+// true o false según lo que anotó lab.sh; null cuando no se sabe, y entonces no se avisa.
+let conFormularios = null;
+function mostrarAvisoFormularios() {
+  const aviso = document.getElementById("aviso-formularios");
+  if (aviso) aviso.hidden = conFormularios !== false;
+}
+
 async function actualizarEstado() {
   if (simulacro && !simulacro.terminado) return;
   try {
     const e = await pedir("/api/estado");
     if (simulacro && !simulacro.terminado) return;
-    // Con todo encendido la barra queda limpia; solo se avisa cuando algo no responde.
-    if (e.floci && e.oficial) {
+    conFormularios = e.formularios;
+    mostrarAvisoFormularios();
+    // Con todo en orden la barra queda limpia; solo se avisa cuando algo falla.
+    if (e.floci) {
       estadoLab.className = "barra-estado";
-      estadoLab.innerHTML = "";
-    } else if (e.floci) {
-      estadoLab.className = "barra-estado";
-      estadoLab.innerHTML = "AWS Emulator no responde";
+      estadoLab.textContent = [
+        !e.oficial && "AWS Emulator no responde",
+        e.formularios === false && "StackPort sin formularios",
+      ].filter(Boolean).join(" · ");
     } else {
       estadoLab.className = "barra-estado abajo";
       estadoLab.innerHTML = `<span class="punto"></span>Floci no responde. Ejecuta bash lab.sh iniciar`;
