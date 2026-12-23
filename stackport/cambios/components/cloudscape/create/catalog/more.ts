@@ -724,7 +724,8 @@ const opensearch: CreateAction[] = [
   {
     id: 'create-domain',
     label: 'Create domain',
-    description: 'A search cluster. It takes a few minutes to be ready.',
+    description:
+      'A search cluster. The first time, Floci downloads a 2 GB image and this form can show an error before it ends. The domain is still created: wait a few minutes and refresh the page.',
     fields: [
       { name: 'name', label: 'Domain name', description: 'Lower case, 3 to 28 characters.' },
       { name: 'version', label: 'Engine version', default: 'OpenSearch_2.11' },
