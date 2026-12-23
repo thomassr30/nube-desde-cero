@@ -21,8 +21,8 @@ services:
       FLOCI_STORAGE_PERSISTENT_PATH: /app/data
       FLOCI_SERVICES_IAM_ENFORCEMENT_ENABLED: "${LAB_IAM:-true}"
       FLOCI_DEFAULT_REGION: us-east-1
-      # La consola propia de Floci solo se publica en este equipo.
-      FLOCI_SERVICES_UI_BIND_ADDRESS: 127.0.0.1
+      # La consola del laboratorio es StackPort; la propia de Floci queda desactivada.
+      FLOCI_SERVICES_UI_ENABLED: "false"
       FLOCI_SERVICES_RDS_PROXY_BASE_PORT: "7001"
       FLOCI_SERVICES_RDS_PROXY_MAX_PORT: "7020"
       # Direccion que RDS informa a los clientes del equipo.

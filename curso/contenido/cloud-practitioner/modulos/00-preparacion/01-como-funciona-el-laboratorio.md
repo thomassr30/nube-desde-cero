@@ -13,7 +13,6 @@ El laboratorio levanta dos emuladores. Un emulador es un programa que responde a
 | Floci | Es tu cuenta de trabajo. Aquí haces casi todos los laboratorios. | Conserva usuarios y recursos |
 | AWS Emulator | Es el emulador publicado por AWS. Sirve para contrastar respuestas. | Parte vacío cada vez |
 | StackPort | Consola web para crear, ver y tocar los recursos de ambos. | No guarda recursos propios |
-| Consola de Floci | Consola propia de Floci; sirve para mirar sus recursos. | No guarda recursos propios |
 
 Los comandos que aprendas aquí son los mismos que usarás en AWS real. Lo único que cambia es la dirección a la que apuntan. Si prefieres los clics, cada laboratorio se puede hacer también en la consola web; la lección «La consola web» explica cómo.
 

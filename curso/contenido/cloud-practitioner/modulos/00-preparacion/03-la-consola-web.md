@@ -4,7 +4,7 @@ minutos: 8
 ---
 Cada laboratorio del curso se puede hacer de dos formas: con comandos en la terminal, o con clics en la consola web. El selector **Con comandos / En la consola**, arriba de cada laboratorio, cambia las instrucciones de todos los pasos. Los recursos que se crean y la verificación son los mismos; elige la forma que te sirva, o haz un laboratorio de cada manera.
 
-En modo consola se trabaja en **StackPort**, la consola web del laboratorio, y la barra superior del portal tiene un acceso directo. La consola de Floci queda como alternativa para mirar los recursos de Floci.
+En modo consola se trabaja en **StackPort**, la consola web del laboratorio, y la barra superior del portal tiene un acceso directo.
 
 ## StackPort
 
@@ -32,12 +32,8 @@ Cuando un paso usa el API Explorer, el portal muestra un enlace que abre el form
 
 La pestaña **AWS CLI** del mismo formulario muestra el comando equivalente: es una buena forma de aprender la sintaxis de la terminal.
 
-## La consola de Floci
-
-Floci trae su propia consola en [http://localhost:4566/_floci/ui](http://localhost:4566/_floci/ui), organizada por categorías como la de AWS. Muestra solo Floci y trabaja siempre como la cuenta raíz, sin inicio de sesión. Los laboratorios no la necesitan, pero sirve para mirar lo mismo desde otro ángulo.
-
 ::: real
-Ninguna de las dos es la Consola de administración de AWS. Los nombres de los servicios y los conceptos son los mismos, pero las pantallas son distintas. Cuando un tema dependa de cómo se ve la consola real, la lección lo describirá.
+StackPort no es la Consola de administración de AWS. Los nombres de los servicios y los conceptos son los mismos, pero las pantallas son distintas. Cuando un tema dependa de cómo se ve la consola real, la lección lo describirá.
 :::
 
 ## Qué usar y dónde
@@ -47,5 +43,5 @@ Ninguna de las dos es la Consola de administración de AWS. Los nombres de los s
 | Crear recursos con formularios | StackPort, botón **Create** de cada servicio |
 | Consultar algo, o ejecutar una operación sin formulario | StackPort, API Explorer |
 | Trabajar como otro usuario de IAM o en AWS Emulator | StackPort, con el selector de arriba a la derecha |
-| Confirmar que algo existe | StackPort o la consola de Floci |
+| Confirmar que algo existe | StackPort, en la página del servicio |
 | Automatizar o repetir pasos | La terminal del laboratorio |

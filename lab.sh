@@ -200,7 +200,6 @@ direcciones() {
   cat <<'FIN'
   Portal de cursos                       http://localhost:8090
   StackPort, la consola web              http://localhost:8080
-  Consola de Floci                       http://localhost:4566/_floci/ui
   API de Floci                           http://localhost:4566
   API de AWS Emulator                    https://127.0.0.1:9297
   Bases de datos de RDS                  localhost, puertos 7001 a 7020

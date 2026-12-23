@@ -151,7 +151,6 @@ Listo. Resultado: resultados/matriz.md
 
 El laboratorio queda encendido, con los recursos de prueba creados.
   Consola StackPort      http://localhost:8080
-  Consola de Floci       http://localhost:4566/_floci/ui
 Para detenerlo:          bash lab.sh detener
 Para partir de cero:     bash lab.sh borrar-todo
 FIN

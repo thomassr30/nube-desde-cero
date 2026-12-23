@@ -10,7 +10,6 @@ usan el mismo laboratorio. Incluye:
 - **StackPort**: la consola web de los dos emuladores, con formularios para crear recursos
   y un API Explorer. Se construye en tu equipo con los agregados del curso; ver
   [stackport/LEEME.md](stackport/LEEME.md).
-- **Consola web de Floci**: la consola propia de Floci, para mirar sus recursos.
 - **Portal de cursos**: el catálogo de cursos y, en cada uno, lecciones, laboratorios que
   se verifican contra los emuladores, cuestionarios y simulacro de examen.
 
@@ -85,7 +84,6 @@ No necesitas instalar AWS CLI: viene dentro del laboratorio.
 |---|---|
 | Portal de cursos | http://localhost:8090 |
 | StackPort | http://localhost:8080 |
-| Consola web de Floci | http://localhost:4566/_floci/ui (se abre en el puerto 4500) |
 | API de Floci | http://localhost:4566 |
 | API de AWS Emulator | https://127.0.0.1:9297 |
 | Bases de datos de RDS | `localhost`, puertos 7001 a 7020 |
@@ -241,7 +239,6 @@ alrededor de 1,5 GB más los datos que hayas creado.
 | Imagen | Origen | Tamaño aproximado en disco |
 |---|---|---|
 | `floci/floci:2.6.0` | Docker Hub, proyecto Floci | 460 MB |
-| `floci/floci-ui` (consola de Floci) | Docker Hub, proyecto Floci | 190 MB |
 | `davireis/stackport:0.4.16` | Docker Hub, proyecto StackPort | 150 MB |
 | StackPort con formularios (se construye aquí) | GitHub, npm y `public.ecr.aws` | 155 MB, más 300 MB de la construcción |
 | `amazon/aws-cli:2.43.0` | Docker Hub, imagen oficial de AWS | 670 MB |
