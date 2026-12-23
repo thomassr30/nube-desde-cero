@@ -1,7 +1,7 @@
-// Nube desde cero: the "Create" menu each service page gets, with a form per action.
+// Nube desde cero: the "Create" and "Delete" menus each service page gets, with a form per action.
 // Every form runs its AWS calls through the API Explorer's backend, so it needs no
 // route of its own.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Alert from '@cloudscape-design/components/alert'
 import Box from '@cloudscape-design/components/box'
 import Button from '@cloudscape-design/components/button'
@@ -18,11 +18,9 @@ import Select from '@cloudscape-design/components/select'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import Textarea from '@cloudscape-design/components/textarea'
 import { toast } from 'sonner'
-import { useEndpoint } from '@/hooks/useEndpoint'
-import { runExplorerOperation } from '@/lib/api'
-import type { ExplorerRunRequest } from '@/lib/types'
-import { CREATE_ACTIONS } from './catalog/index'
-import type { Call, CreateAction, Field, Option, ResultItem, Value, Values } from './types'
+import { CREATE_ACTIONS, DELETE_ACTIONS } from './catalog/index'
+import type { CreateAction, DeleteAction, Field, Option, ResultItem, Value, Values } from './types'
+import { useCall } from './useCall'
 
 const NONE = ''
 
@@ -37,17 +35,6 @@ function initialValues(action: CreateAction): Values {
 
 function isEmpty(value: Value | undefined): boolean {
   return value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
-}
-
-function useCall(): Call {
-  const { activeEndpoint } = useEndpoint()
-  return useCallback(
-    async (service, operation, params = {}) => {
-      const out = await runExplorerOperation(service, operation, { params: params as ExplorerRunRequest['params'], paginate: false, maxPages: 1 }, activeEndpoint)
-      return out.responses?.[0]?.body ?? {}
-    },
-    [activeEndpoint],
-  )
 }
 
 function FieldInput({
@@ -133,7 +120,18 @@ function ResultView({ message, items }: { message: string; items: ResultItem[] }
         columns={1}
         items={items.map((item) => ({
           label: item.label,
-          value: (
+          // A private key has many lines: they are kept, in a box that scrolls
+          value: item.value.includes('\n') ? (
+            <SpaceBetween size="xs">
+              <Textarea readOnly value={item.value} rows={8} ariaLabel={item.label} />
+              <CopyToClipboard
+                copyButtonText="Copy"
+                textToCopy={item.value}
+                copySuccessText={`${item.label} copied`}
+                copyErrorText="Couldn't copy"
+              />
+            </SpaceBetween>
+          ) : (
             <CopyToClipboard
               variant="inline"
               textToCopy={item.value}
@@ -296,6 +294,116 @@ export function CreateMenu({ service, onCreated }: { service: string; onCreated:
         Create
       </ButtonDropdown>
       {open && <CreateModal key={open.id} action={open} onClose={() => setOpen(null)} onCreated={onCreated} />}
+    </>
+  )
+}
+
+const CONFIRMATION = 'delete'
+
+function DeleteModal({ action, onClose, onDeleted }: { action: DeleteAction; onClose: () => void; onDeleted: () => void }) {
+  const call = useCall()
+  const [options, setOptions] = useState<Option[] | undefined>(undefined)
+  const [selected, setSelected] = useState<Option | null>(null)
+  const [typed, setTyped] = useState('')
+  const [running, setRunning] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let live = true
+    action
+      .source(call)
+      .then((found) => live && setOptions(found))
+      .catch((err: unknown) => {
+        if (!live) return
+        setOptions([])
+        setError(err instanceof Error ? err.message : String(err))
+      })
+    return () => {
+      live = false
+    }
+  }, [action, call])
+
+  const ready = selected !== null && typed.trim().toLowerCase() === CONFIRMATION
+  const submit = async () => {
+    if (!ready || running) return
+    setRunning(true)
+    setError(null)
+    try {
+      await action.run(selected.value, call)
+      onDeleted()
+      toast.success(`${action.label} ${selected.label ?? selected.value}: deletion requested`)
+      onClose()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setRunning(false)
+    }
+  }
+
+  return (
+    <Modal
+      visible
+      size="medium"
+      onDismiss={onClose}
+      header={`Delete: ${action.label}`}
+      footer={
+        <Box float="right">
+          <SpaceBetween direction="horizontal" size="xs">
+            <Button variant="link" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button variant="primary" disabled={!ready} loading={running} onClick={() => void submit()}>
+              Delete
+            </Button>
+          </SpaceBetween>
+        </Box>
+      }
+    >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          void submit()
+        }}
+      >
+        <Form errorText={error ?? undefined}>
+          <SpaceBetween size="m">
+            <Alert type="warning">{action.warning ? `${action.warning} ` : ''}This can’t be undone.</Alert>
+            <FormField label={action.label} stretch>
+              <Select
+                selectedOption={selected}
+                options={options ?? []}
+                statusType={options === undefined ? 'loading' : 'finished'}
+                loadingText="Loading"
+                empty="Nothing to delete"
+                filteringType={(options?.length ?? 0) > 8 ? 'auto' : 'none'}
+                placeholder="Choose"
+                onChange={({ detail }) => setSelected((options ?? []).find((option) => option.value === detail.selectedOption.value) ?? null)}
+              />
+            </FormField>
+            <FormField label={`To confirm, type ${CONFIRMATION}`} stretch>
+              <Input value={typed} placeholder={CONFIRMATION} onChange={({ detail }) => setTyped(detail.value)} />
+            </FormField>
+          </SpaceBetween>
+        </Form>
+      </form>
+    </Modal>
+  )
+}
+
+/** The "Delete" button of a service page, or nothing when its own page already deletes. */
+export function DeleteMenu({ service, onDeleted }: { service: string; onDeleted: () => void }) {
+  const actions = useMemo(() => DELETE_ACTIONS[service] ?? [], [service])
+  const [open, setOpen] = useState<DeleteAction | null>(null)
+  if (actions.length === 0) return null
+  return (
+    <>
+      <ButtonDropdown
+        items={actions.map((action) => ({ id: action.id, text: action.label }))}
+        onItemClick={({ detail }) => setOpen(actions.find((action) => action.id === detail.id) ?? null)}
+      >
+        Delete
+      </ButtonDropdown>
+      {open && <DeleteModal key={open.id} action={open} onClose={() => setOpen(null)} onDeleted={onDeleted} />}
     </>
   )
 }

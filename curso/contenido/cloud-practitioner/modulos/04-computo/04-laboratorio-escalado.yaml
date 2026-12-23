@@ -248,12 +248,12 @@ pasos:
     consola: |
       En AWS real, cada instancia y el balanceador se cobran por hora. Aquí ocupan memoria en tu equipo. Borra todo en este orden:
 
-      1. En **ec2**, **Create**, **Other actions**, **Delete Auto Scaling group**: elige `curso-grupo`. Borrar el grupo termina también sus instancias.
-      2. En **elasticloadbalancing**, **Other actions**, **Delete load balancer**: elige `curso-balanceador`.
-      3. Espera unos 10 segundos. En **elasticloadbalancing**, **Delete target group**: elige `curso-web`.
-      4. En **ec2**, **Delete launch template**: elige `curso-plantilla`.
+      1. En **ec2**, presiona **Delete** y elige **Auto Scaling group**. Elige `curso-grupo`. Borrar el grupo termina también sus instancias.
+      2. En **elasticloadbalancing**, **Delete**, **Load balancer**: elige `curso-balanceador`.
+      3. Espera unos 10 segundos. En **elasticloadbalancing**, **Delete**, **Target group**: elige `curso-web`.
+      4. En **ec2**, **Delete**, **Launch template**: elige `curso-plantilla`.
 
-      Cada uno se confirma con **Delete**.
+      Para confirmar cada uno, escribe `delete` en la ventana y presiona **Delete**.
     verificar:
       - servicio: autoscaling
         operacion: describe_auto_scaling_groups

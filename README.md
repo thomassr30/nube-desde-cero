@@ -92,8 +92,8 @@ No necesitas instalar AWS CLI: viene dentro del laboratorio.
 
 **StackPort** es la consola del laboratorio. La página de cada servicio tiene un botón
 **Create** con los formularios para crear recursos: instancias, redes, buckets, tablas,
-usuarios, roles, llaves, funciones, bases de datos, pilas y presupuestos, entre otros. También
-trae el **API Explorer**, para ejecutar cualquier operación desde un formulario, y las
+usuarios, roles, llaves, funciones, bases de datos, contenedores, pilas y presupuestos, entre
+otros. Con el botón **Delete** se eliminan, siempre con una confirmación. También trae el **API Explorer**, para ejecutar cualquier operación desde un formulario, y las
 conexiones para trabajar como un usuario de IAM o en AWS Emulator. La **consola web de
 Floci** muestra los mismos recursos de Floci, organizados como en la consola de AWS; es
 opcional y ningún laboratorio la necesita. La barra superior del portal enlaza a StackPort.
@@ -119,7 +119,7 @@ con un proyecto integrador.
 
 Cada laboratorio se puede hacer con comandos o en la consola web: el selector de arriba
 de cada laboratorio cambia las instrucciones. En modo consola todo se hace en StackPort:
-los recursos se crean con su botón Create, las consultas se hacen en su API Explorer y
+los recursos se crean con su botón Create y se eliminan con Delete, las consultas se hacen en su API Explorer y
 las conexiones guardan las llaves de cada usuario de IAM.
 
 Cada módulo trae lecciones, al menos un laboratorio y un cuestionario. En los laboratorios,

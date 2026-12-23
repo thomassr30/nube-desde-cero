@@ -2,6 +2,7 @@
 import type { CreateAction } from '../types'
 import { ec2Actions } from './ec2'
 import { iamActions, kmsActions } from './iam'
+import { MORE_ACTIONS } from './more'
 import {
   budgetsActions,
   cloudformationActions,
@@ -22,6 +23,7 @@ import {
 } from './services'
 
 export const CREATE_ACTIONS: Record<string, CreateAction[]> = {
+  ...MORE_ACTIONS,
   budgets: budgetsActions,
   cloudformation: cloudformationActions,
   cloudtrail: cloudtrailActions,
@@ -42,3 +44,5 @@ export const CREATE_ACTIONS: Record<string, CreateAction[]> = {
   ssm: ssmActions,
   stepfunctions: stepFunctionsActions,
 }
+
+export { DELETE_ACTIONS } from './remove'

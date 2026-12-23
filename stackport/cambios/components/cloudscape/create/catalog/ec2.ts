@@ -69,6 +69,22 @@ export const sources = {
       named(volume.VolumeId, volume.Tags, `${volume.Size} GiB ${volume.VolumeType} · ${volume.AvailabilityZone}`),
     )
   },
+  snapshots: async (call: Call): Promise<Option[]> => {
+    const out = await call('ec2', 'DescribeSnapshots', { OwnerIds: ['self'] })
+    return (out.Snapshots ?? []).map((snapshot: Any) => named(snapshot.SnapshotId, snapshot.Tags, `${snapshot.VolumeId} · ${snapshot.Description ?? ''}`))
+  },
+  keyPairs: async (call: Call): Promise<Option[]> => {
+    const out = await call('ec2', 'DescribeKeyPairs')
+    return (out.KeyPairs ?? []).map((pair: Any) => ({ value: pair.KeyName, description: pair.KeyPairId }))
+  },
+  addresses: async (call: Call): Promise<Option[]> => {
+    const out = await call('ec2', 'DescribeAddresses')
+    return (out.Addresses ?? []).map((address: Any) => ({
+      value: address.AllocationId,
+      label: address.PublicIp,
+      description: address.InstanceId ? `on ${address.InstanceId}` : 'not associated',
+    }))
+  },
   launchTemplates: async (call: Call): Promise<Option[]> => {
     const out = await call('ec2', 'DescribeLaunchTemplates')
     return (out.LaunchTemplates ?? []).map((template: Any) => ({
@@ -145,6 +161,7 @@ export const ec2Actions: CreateAction[] = [
       { name: 'type', label: 'Instance type', type: 'select', options: INSTANCE_TYPES, default: 't3.micro' },
       { name: 'subnet', label: 'Subnet', type: 'select', source: sources.subnets, optional: true, description: 'Leave it empty to use the default VPC.' },
       { name: 'groups', label: 'Security groups', type: 'multiselect', source: sources.securityGroups, optional: true },
+      { name: 'keyPair', label: 'Key pair', type: 'select', source: sources.keyPairs, optional: true },
       { name: 'profile', label: 'IAM instance profile', optional: true, placeholder: 'profile name' },
       { name: 'userData', label: 'User data', type: 'textarea', optional: true, rows: 4, monospace: true, placeholder: '#!/bin/sh' },
       { name: 'tags', label: 'Other tags', type: 'tags', optional: true },
@@ -161,6 +178,7 @@ export const ec2Actions: CreateAction[] = [
           MaxCount: 1,
           SubnetId: text(v, 'subnet'),
           SecurityGroupIds: list(v, 'groups'),
+          KeyName: text(v, 'keyPair'),
           IamInstanceProfile: text(v, 'profile') ? { Name: text(v, 'profile') } : undefined,
           UserData: text(v, 'userData') ? btoa(unescape(encodeURIComponent(text(v, 'userData')))) : undefined,
           TagSpecifications: tagSpec('instance', [...nameTag(v), ...tagsOf(v, 'tags')]),
@@ -370,6 +388,38 @@ export const ec2Actions: CreateAction[] = [
     result: (out) => `Snapshot ${out.SnapshotId ?? ''} started`,
   },
   {
+    id: 'create-key-pair',
+    label: 'Create key pair',
+    description: 'To connect to an instance over SSH. The private key is shown only once.',
+    fields: [{ name: 'name', label: 'Key pair name' }],
+    run: (v, call) => call('ec2', 'CreateKeyPair', { KeyName: text(v, 'name') }),
+    result: (out) => ({ message: `Key pair ${out.KeyName ?? ''} created. Copy the private key now.`, items: [{ label: 'Private key', value: out.KeyMaterial ?? '', secret: true }] }),
+  },
+  {
+    id: 'allocate-address',
+    label: 'Allocate Elastic IP address',
+    description: 'A public address that stays yours, even if you stop the instance.',
+    fields: [{ name: 'instance', label: 'Associate with instance', type: 'select', source: sources.instances, optional: true }],
+    run: async (v, call) => {
+      const out = await call('ec2', 'AllocateAddress', { Domain: 'vpc' })
+      if (text(v, 'instance')) await call('ec2', 'AssociateAddress', { AllocationId: out.AllocationId, InstanceId: text(v, 'instance') })
+      return out
+    },
+    result: (out) => `Elastic IP address ${out.PublicIp ?? ''} allocated`,
+  },
+  {
+    id: 'attach-volume',
+    label: 'Attach volume to an instance',
+    other: true,
+    fields: [
+      { name: 'volume', label: 'Volume', type: 'select', source: sources.volumes },
+      { name: 'instance', label: 'Instance', type: 'select', source: sources.instances, description: 'In the same Availability Zone as the volume.' },
+      { name: 'device', label: 'Device name', default: '/dev/sdf' },
+    ],
+    run: (v, call) => call('ec2', 'AttachVolume', { VolumeId: text(v, 'volume'), InstanceId: text(v, 'instance'), Device: text(v, 'device') }),
+    result: () => 'Volume attached',
+  },
+  {
     id: 'create-launch-template',
     label: 'Create launch template',
     description: 'Saves how to launch an instance, so Auto Scaling can launch the same one again.',
@@ -449,16 +499,6 @@ export const ec2Actions: CreateAction[] = [
     result: () => 'Instance terminating',
   },
   {
-    id: 'delete-auto-scaling-group',
-    label: 'Delete Auto Scaling group',
-    other: true,
-    description: 'Terminates its instances too.',
-    fields: [{ name: 'group', label: 'Auto Scaling group', type: 'select', source: sources.autoScalingGroups }],
-    submit: 'Delete',
-    run: (v, call) => call('autoscaling', 'DeleteAutoScalingGroup', { AutoScalingGroupName: text(v, 'group'), ForceDelete: true }),
-    result: () => 'Auto Scaling group deleted',
-  },
-  {
     id: 'scaling-policy',
     label: 'Add target tracking policy',
     other: true,
@@ -487,15 +527,6 @@ export const ec2Actions: CreateAction[] = [
         TargetTrackingConfiguration: { PredefinedMetricSpecification: { PredefinedMetricType: text(v, 'metric') }, TargetValue: num(v, 'target') },
       }),
     result: () => 'Scaling policy added',
-  },
-  {
-    id: 'delete-launch-template',
-    label: 'Delete launch template',
-    other: true,
-    submit: 'Delete',
-    fields: [{ name: 'template', label: 'Launch template', type: 'select', source: sources.launchTemplates }],
-    run: (v, call) => call('ec2', 'DeleteLaunchTemplate', { LaunchTemplateName: text(v, 'template') }),
-    result: () => 'Launch template deleted',
   },
   {
     id: 'add-tags',

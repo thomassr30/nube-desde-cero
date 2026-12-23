@@ -370,24 +370,6 @@ export const elbActions: CreateAction[] = [
       items: [{ label: 'DNS name', value: out.LoadBalancers?.[0]?.DNSName ?? '' }],
     }),
   },
-  {
-    id: 'delete-load-balancer',
-    label: 'Delete load balancer',
-    other: true,
-    submit: 'Delete',
-    fields: [{ name: 'lb', label: 'Load balancer', type: 'select', source: elbSources.loadBalancers }],
-    run: (v, call) => call('elbv2', 'DeleteLoadBalancer', { LoadBalancerArn: text(v, 'lb') }),
-    result: () => 'Load balancer deleted',
-  },
-  {
-    id: 'delete-target-group',
-    label: 'Delete target group',
-    other: true,
-    submit: 'Delete',
-    fields: [{ name: 'tg', label: 'Target group', type: 'select', source: ec2Sources.targetGroups }],
-    run: (v, call) => call('elbv2', 'DeleteTargetGroup', { TargetGroupArn: text(v, 'tg') }),
-    result: () => 'Target group deleted',
-  },
 ]
 
 const zones = async (call: Call): Promise<Option[]> => {
@@ -860,16 +842,6 @@ export const cloudformationActions: CreateAction[] = [
     run: (v, call) =>
       call('cloudformation', 'UpdateStack', { StackName: text(v, 'stack'), TemplateBody: v.template as string, Capabilities: ['CAPABILITY_NAMED_IAM'] }),
     result: (_out, v) => `Stack ${text(v, 'stack')} is being updated`,
-  },
-  {
-    id: 'delete-stack',
-    label: 'Delete stack',
-    other: true,
-    description: 'Deletes the stack and every resource it created.',
-    submit: 'Delete',
-    fields: [{ name: 'stack', label: 'Stack', type: 'select', source: stacks }],
-    run: (v, call) => call('cloudformation', 'DeleteStack', { StackName: text(v, 'stack') }),
-    result: (_out, v) => `Stack ${text(v, 'stack')} is being deleted`,
   },
 ]
 

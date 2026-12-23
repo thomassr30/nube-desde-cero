@@ -23,8 +23,8 @@ import type { TableProps } from '@cloudscape-design/components/table'
 import Tabs from '@cloudscape-design/components/tabs'
 import { toast } from 'sonner'
 import { CloudscapeShell } from '@/components/cloudscape/CloudscapeShell'
-import { CreateMenu } from '@/components/cloudscape/create/CreateMenu'
-import { EXTRA_SERVICES } from '@/components/cloudscape/create/ExplorerViews'
+import { CreateMenu, DeleteMenu } from '@/components/cloudscape/create/CreateMenu'
+import { EXTRA_SERVICES, ExtraTables } from '@/components/cloudscape/create/ExplorerViews'
 import {
   ClassifiedErrorDetails,
   EndpointProblemAlert,
@@ -438,6 +438,11 @@ export default function CloudscapeResourceBrowser() {
   const CustomView = service ? CLOUDSCAPE_SERVICE_VIEWS[service] : undefined
   // Nube desde cero: remounts the service's own view so it shows what a form just created
   const [viewKey, setViewKey] = useState(0)
+  // Nube desde cero: shows what a form just created or deleted
+  const reload = () => {
+    setViewKey((key) => key + 1)
+    if (!CustomView) void refresh()
+  }
 
   const statsFetcher = useCallback(() => fetchStats(activeEndpoint), [activeEndpoint])
   // A generic service page's status alert comes from the stats probe, so each one opened gets
@@ -452,7 +457,8 @@ export default function CloudscapeResourceBrowser() {
   const { data: tagsSupported } = useFetch(tagsSupportedFetcher)
 
   const resourcesFetcher = useCallback(
-    () => (service ? fetchResources(service, undefined, activeEndpoint) : Promise.resolve(null)),
+    // Nube desde cero: StackPort's own listing doesn't know the services added here
+    () => (service && !EXTRA_SERVICES.includes(service) ? fetchResources(service, undefined, activeEndpoint) : Promise.resolve(null)),
     [service, activeEndpoint],
   )
   const {
@@ -520,14 +526,9 @@ export default function CloudscapeResourceBrowser() {
                       Refresh
                     </Button>
                   )}
-                  {/* Nube desde cero: forms to create resources from this page */}
-                  <CreateMenu
-                    service={service}
-                    onCreated={() => {
-                      if (CustomView) setViewKey((key) => key + 1)
-                      else void refresh()
-                    }}
-                  />
+                  {/* Nube desde cero: forms to delete and create resources from this page */}
+                  <DeleteMenu service={service} onDeleted={reload} />
+                  <CreateMenu service={service} onCreated={reload} />
                 </SpaceBetween>
               ) : undefined
             }
@@ -603,6 +604,12 @@ export default function CloudscapeResourceBrowser() {
               />
             )}
           </SpaceBetween>
+        )}
+        {/* Nube desde cero: the resources this service's page leaves out */}
+        {service && (
+          <Box margin={{ top: 'l' }}>
+            <ExtraTables key={`${service}-${viewKey}`} service={service} />
+          </Box>
         )}
       </ContentLayout>
 

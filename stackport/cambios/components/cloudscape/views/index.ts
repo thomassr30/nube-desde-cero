@@ -14,7 +14,7 @@ import { CloudscapeSNSBrowser } from './SNSBrowser'
 import { CloudscapeSQSBrowser } from './SQSBrowser'
 import { CloudscapeKMSBrowser } from './KMSBrowser'
 import { CloudscapeStepFunctionsBrowser } from './StepFunctionsBrowser'
-import { BudgetsView, ConfigView, OrganizationsView } from '../create/ExplorerViews'
+import { BudgetsView, ConfigView, DsqlView, OrganizationsView, PaymentCryptographyView, SageMakerView } from '../create/ExplorerViews'
 import { HttpApiTryIt, RestApiTryIt } from '../tryit/ApiGatewayTryIt'
 import { CacheClusterConnection, KafkaClusterConnection, SearchDomainConnection } from '../connect/ConnectionDetails'
 
@@ -45,7 +45,10 @@ export const CLOUDSCAPE_SERVICE_VIEWS: Record<string, ComponentType> = {
   // Nube desde cero: pages for services StackPort doesn't list
   budgets: BudgetsView,
   config: ConfigView,
+  dsql: DsqlView,
   organizations: OrganizationsView,
+  'payment-cryptography': PaymentCryptographyView,
+  sagemaker: SageMakerView,
 }
 
 /** A tab the generic resource detail adds for one resource type, next to Details and Tags. */

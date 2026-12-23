@@ -203,7 +203,7 @@ pasos:
 
       La cola, el bucket y el tema desaparecieron con la pila. No hubo que recordar qué se había creado.
     consola: |
-      En **cloudformation**, presiona **Create**, y en **Other actions** elige **Delete stack**. Elige `curso-pila` y confirma con **Delete**.
+      En **cloudformation**, presiona **Delete** y elige **Stack**. Elige `curso-pila`, escribe `delete` para confirmar y presiona **Delete**.
 
       La cola, el bucket y el tema desaparecen con la pila: en **sqs** ya no está `curso-pila-laboratorio-tareas`. No hubo que recordar qué se había creado.
     verificar:

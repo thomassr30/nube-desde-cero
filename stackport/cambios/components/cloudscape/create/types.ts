@@ -50,6 +50,16 @@ export interface CreateAction {
   result?: (output: any, values: Values) => string | { message: string; items: ResultItem[] }
 }
 
+/** One kind of resource the "Delete" menu can delete. */
+export interface DeleteAction {
+  id: string
+  /** The kind of resource, like "Subnet". */
+  label: string
+  warning?: string
+  source: (call: Call) => Promise<Option[]>
+  run: (value: string, call: Call) => Promise<unknown>
+}
+
 /** Helpers for the catalogs. */
 export const text = (values: Values, name: string): string => {
   const value = values[name]
