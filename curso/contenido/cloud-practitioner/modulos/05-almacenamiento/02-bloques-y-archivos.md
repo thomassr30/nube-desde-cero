@@ -39,10 +39,12 @@ El ==almacén de instancias== es distinto: es un disco físico del servidor anfi
 | Servicio | Para qué |
 |---|---|
 | ==AWS Storage Gateway== | Que aplicaciones locales usen almacenamiento de AWS como si fuera local. Es almacenamiento híbrido |
-| ==Familia AWS Snow== | Mover grandes volúmenes de datos con dispositivos físicos, cuando la red no alcanza |
 | AWS DataSync | Transferir datos por red entre almacenamiento local y AWS |
+| AWS Data Transfer Terminal | Un lugar físico donde se llevan los discos para subirlos a AWS, cuando la red no alcanza |
 
-AWS ya no ofrece dispositivos Snow a clientes nuevos. Hoy recomienda DataSync para transferir por red y AWS Data Transfer Terminal, un lugar físico donde se llevan los discos, para lo que no cabe por la red. El examen sigue preguntando por la familia Snow.
+::: ojo
+En materiales anteriores verás la familia AWS Snow, dispositivos físicos para mover grandes volúmenes de datos. La guía del examen ya no la nombra y AWS retira Snowball el 31 de diciembre de 2026.
+:::
 
 ## Respaldos
 

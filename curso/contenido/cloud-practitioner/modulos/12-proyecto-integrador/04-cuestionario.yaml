@@ -114,15 +114,15 @@ preguntas:
     explicacion: "Retirar es apagar lo que ya no se necesita."
 
   - id: m12-q11
-    dominio: 1
-    enunciado: "Una empresa debe trasladar a AWS varios cientos de terabytes y su enlace a internet tardaría meses en transferirlos. Según la guía del examen CLF-C02, ¿qué opción corresponde?"
+    dominio: 0
+    enunciado: "Una empresa debe trasladar a AWS varios cientos de terabytes y su enlace a internet tardaría meses en transferirlos. ¿Qué opción le permite llevar sus propios discos a un lugar físico para subirlos?"
     opciones:
       - "AWS Database Migration Service"
       - "AWS Migration Hub"
-      - "La familia AWS Snow"
+      - "AWS Data Transfer Terminal"
       - "AWS Application Migration Service"
     correctas: [2]
-    explicacion: "La familia Snow mueve grandes volúmenes de datos en dispositivos físicos cuando la red no alcanza. AWS ya no ofrece dispositivos Snow a clientes nuevos; hoy recomienda AWS DataSync para transferir por red y AWS Data Transfer Terminal para llevar discos físicamente."
+    explicacion: "Data Transfer Terminal es un lugar físico con conexión rápida a AWS, donde se llevan los discos. Antes este caso se resolvía con la familia AWS Snow, que la guía del examen ya no nombra. Como la guía tampoco nombra Data Transfer Terminal, esta pregunta no entra al simulacro."
 
   - id: m12-q12
     dominio: 1
@@ -130,7 +130,7 @@ preguntas:
     opciones:
       - "AWS Database Migration Service"
       - "AWS Application Migration Service"
-      - "La familia AWS Snow"
+      - "AWS DataSync"
       - "AWS CloudFormation"
     correctas: [0]
     explicacion: "Database Migration Service migra bases de datos con poca interrupción, porque el origen sigue operativo."

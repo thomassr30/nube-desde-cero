@@ -1,6 +1,6 @@
 ---
 titulo: Cómo cobra AWS
-minutos: 10
+minutos: 12
 ---
 El dominio de facturación, precios y soporte pesa el 12 % del examen. Es el más corto y el más memorizable.
 
@@ -28,6 +28,28 @@ Es la tabla más preguntada del dominio.
 
 ::: examen
 «Garantizar que habrá capacidad en una zona específica», sin hablar de descuento, son las reservas de capacidad. «Carga que se puede interrumpir» es spot. «Uso constante durante tres años» es instancias reservadas o Savings Plans. «Traer licencias que se cuentan por núcleo o por servidor físico» es hosts dedicados. «Sin compromiso, por un pico de pocos días» es bajo demanda.
+:::
+
+## Qué tan flexible es una instancia reservada
+
+Al comprar una instancia reservada se decide cuánto se podrá cambiar después. Hay dos clases:
+
+| Clase | Descuento | Qué se puede cambiar |
+|---|---|---|
+| ==Estándar== | El mayor | Admite algunas modificaciones, pero no se cambia por otra reserva. Si sobra, se puede vender en el mercado de instancias reservadas |
+| ==Convertible== | Menor | Se cambia por otra reserva convertible de distinta familia, tamaño o sistema operativo. No se puede vender |
+
+También se elige el alcance:
+
+| Alcance | Dónde se aplica el descuento | ¿Reserva capacidad? |
+|---|---|---|
+| ==Regional== | En cualquier zona de disponibilidad de la región. En la mayoría de las instancias Linux cubre además otros tamaños de la misma familia | No |
+| ==Zonal== | Solo en la zona elegida y para ese tamaño exacto | Sí |
+
+Y la forma de pago: ==todo por adelantado==, ==una parte por adelantado== o ==nada por adelantado==. Mientras más se paga al inicio, mayor es el descuento.
+
+::: examen
+«Descuento por tres años, pero quizás cambie la familia de instancia» es una reserva convertible. «El mayor descuento posible y nada va a cambiar» es una estándar a tres años, con todo por adelantado.
 :::
 
 ## El nivel gratuito

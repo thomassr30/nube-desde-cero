@@ -114,6 +114,7 @@ preguntas:
     explicacion: "La consola es práctica para explorar y para tareas únicas. Lo repetitivo se automatiza con CLI, SDK o infraestructura como código."
 
   - id: m10-q12
+    dominio: 0
     enunciado: "Un administrador quiere ejecutar comandos de AWS CLI desde el navegador, sin instalar nada en su equipo ni configurar llaves. ¿Qué herramienta corresponde?"
     opciones:
       - "AWS CloudShell"
@@ -121,4 +122,4 @@ preguntas:
       - "Session Manager, de AWS Systems Manager"
       - "Un SDK de AWS"
     correctas: [0]
-    explicacion: "CloudShell es una terminal en el navegador, abierta desde la consola, con AWS CLI configurada con los permisos de quien la abre. Session Manager abre una terminal dentro de una instancia."
+    explicacion: "CloudShell es una terminal en el navegador, abierta desde la consola, con AWS CLI configurada con los permisos de quien la abre. Session Manager abre una terminal dentro de una instancia. La guía del examen deja fuera CloudShell, así que esta pregunta no entra al simulacro."

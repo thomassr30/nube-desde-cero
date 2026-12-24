@@ -131,3 +131,23 @@ preguntas:
       - "Amazon Lightsail"
     correctas: [0]
     explicacion: "Fargate ejecuta contenedores sin administrar servidores y sin límite de duración. Una función de Lambda dura como máximo 15 minutos."
+
+  - id: m04-q18
+    enunciado: "Un centro de investigación debe ejecutar miles de trabajos por lotes que duran varias horas, y quiere que AWS asigne y ajuste el cómputo que necesitan. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS Batch"
+      - "AWS Lambda"
+      - "Amazon Lightsail"
+      - "AWS Elastic Beanstalk"
+    correctas: [0]
+    explicacion: "Batch planifica trabajos por lotes de gran volumen y asigna el cómputo necesario. Una función de Lambda dura como máximo 15 minutos."
+
+  - id: m04-q19
+    enunciado: "Un equipo quiere orquestar sus contenedores con el servicio propio de AWS, sin usar Kubernetes. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon ECS"
+      - "Amazon EKS"
+      - "Amazon ECR"
+      - "Amazon Lightsail"
+    correctas: [0]
+    explicacion: "ECS es el orquestador de contenedores propio de AWS. EKS usa Kubernetes, y ECR solo guarda las imágenes."

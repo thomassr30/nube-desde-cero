@@ -48,7 +48,7 @@ preguntas:
       - "Amazon S3"
       - "Amazon EBS"
       - "Amazon EFS"
-      - "AWS Snowball"
+      - "AWS Backup"
     correctas: [1]
     explicacion: "EBS entrega volúmenes que se conectan a una instancia y conservan los datos aunque esta se detenga."
 
@@ -83,14 +83,15 @@ preguntas:
     explicacion: "Una instantánea es una copia incremental del volumen en un momento dado, guardada en S3."
 
   - id: m05-q09
-    enunciado: "Una empresa necesita transferir 80 terabytes desde su centro de datos a AWS y su conexión a internet es lenta. Según la guía del examen CLF-C02, ¿qué opción es la más adecuada?"
+    dominio: 0
+    enunciado: "Un documento antiguo propone trasladar 80 terabytes a AWS en dispositivos físicos que AWS enviaba al centro de datos. ¿A qué servicio se refiere?"
     opciones:
       - "Familia AWS Snow"
       - "Amazon EFS"
       - "Reglas de ciclo de vida de S3"
       - "Amazon EBS"
     correctas: [0]
-    explicacion: "Los dispositivos de la familia Snow mueven físicamente grandes volúmenes de datos cuando la red no es viable. AWS ya no ofrece dispositivos Snow a clientes nuevos; hoy recomienda AWS DataSync para transferir por red y AWS Data Transfer Terminal para llevar discos físicamente."
+    explicacion: "Los dispositivos de la familia Snow movían físicamente grandes volúmenes de datos. AWS retira Snowball el 31 de diciembre de 2026 y la guía del examen ya no nombra la familia, así que esta pregunta no entra al simulacro. Hoy se usa AWS DataSync para transferir por red o AWS Data Transfer Terminal para llevar los discos."
 
   - id: m05-q10
     enunciado: "¿Qué servicio permite que las aplicaciones de un centro de datos usen almacenamiento de AWS como si fuera local?"

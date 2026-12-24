@@ -33,7 +33,7 @@ La forma de no confundir los dos primeros: GuardDuty mira el ==comportamiento==,
 ==AWS Trusted Advisor== revisa la cuenta y entrega recomendaciones en estas categorías: optimización de costos, rendimiento, seguridad, tolerancia a fallas, límites de servicio y excelencia operativa. Entre sus revisiones de seguridad están los buckets de S3 abiertos y la falta de MFA en la cuenta raíz.
 
 ::: real
-Las revisiones completas de Trusted Advisor exigen un plan de soporte Business o superior. Con el plan básico solo se ve un grupo reducido de revisiones. En el laboratorio, AWS Emulator reproduce ese detalle: responde que la operación requiere una suscripción de soporte.
+Las revisiones completas de Trusted Advisor exigen un plan de soporte Business Support+ o superior. Con el plan básico solo se ve un grupo reducido de revisiones. En el laboratorio, AWS Emulator reproduce ese detalle: responde que la operación requiere una suscripción de soporte.
 :::
 
 ## Cortafuegos de red

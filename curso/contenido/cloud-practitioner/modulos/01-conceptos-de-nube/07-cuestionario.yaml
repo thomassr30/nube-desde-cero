@@ -182,7 +182,7 @@ preguntas:
     opciones:
       - "Migration Evaluator"
       - "AWS Application Migration Service"
-      - "Familia AWS Snow"
+      - "AWS DataSync"
       - "AWS Budgets"
     correctas: [0]
     explicacion: "Migration Evaluator analiza la carga actual y proyecta su costo en AWS para armar el caso de negocio de la migración."
@@ -202,7 +202,7 @@ preguntas:
     opciones:
       - "AWS Schema Conversion Tool"
       - "AWS Backup"
-      - "Familia AWS Snow"
+      - "AWS Storage Gateway"
       - "AWS DataSync"
     correctas: [0]
     explicacion: "Schema Conversion Tool convierte el esquema cuando cambia el motor. Después, Database Migration Service traslada los datos."
@@ -248,7 +248,7 @@ preguntas:
     explicacion: "Automatizar el aprovisionamiento ahorra horas de trabajo y evita diferencias entre entornos. Los recursos creados se siguen cobrando con normalidad."
 
   - id: m01-q26
-    dominio: 3
+    dominio: 0
     enunciado: "Una empresa desarrolla una aplicación de realidad aumentada para teléfonos con red 5G y necesita una latencia de pocos milisegundos. ¿Qué opción de infraestructura de AWS corresponde?"
     opciones:
       - "AWS Wavelength"
@@ -256,7 +256,7 @@ preguntas:
       - "Una región adicional"
       - "AWS Direct Connect"
     correctas: [0]
-    explicacion: "Wavelength instala infraestructura de AWS dentro de las redes 5G de los operadores, junto a los dispositivos móviles."
+    explicacion: "Wavelength instala infraestructura de AWS dentro de las redes 5G de los operadores, junto a los dispositivos móviles. La guía del examen la deja fuera, así que esta pregunta no entra al simulacro."
 
   - id: m01-q27
     dominio: 3
@@ -280,3 +280,13 @@ preguntas:
       - "Para evitar el uso de zonas de disponibilidad"
     correctas: [0, 1]
     explicacion: "Varias regiones sirven para recuperación ante desastres, latencia con usuarios lejanos y soberanía de datos. La falla de un centro de datos se resiste con varias zonas de la misma región."
+
+  - id: m01-q29
+    enunciado: "Una empresa quiere trasladar a AWS sus servidores físicos y virtuales tal como están, sin rediseñar las aplicaciones. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS Application Migration Service"
+      - "AWS Database Migration Service"
+      - "AWS Schema Conversion Tool"
+      - "Migration Evaluator"
+    correctas: [0]
+    explicacion: "Application Migration Service mueve servidores completos a AWS sin cambios, la estrategia de realojar. Database Migration Service mueve solo bases de datos, y Migration Evaluator estima costos antes de migrar."

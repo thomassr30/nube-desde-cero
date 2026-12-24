@@ -51,12 +51,12 @@ WorkSpaces entrega un escritorio completo. AppStream 2.0 entrega una aplicación
 | ==Amazon Athena== | Consultar con SQL los datos guardados en S3, sin servidores |
 | ==Amazon Kinesis== | Recibir y procesar flujos de datos en tiempo real |
 | ==AWS Glue== | Preparar y transformar datos; es el servicio de extracción, transformación y carga |
-| ==Amazon QuickSight== | Paneles e informes de inteligencia de negocios. Hoy se llama AWS Quick Sight, dentro de AWS Quick |
+| ==Amazon Quick== | Paneles e informes de inteligencia de negocios. Antes se llamaba Amazon QuickSight; en el sitio de AWS verás también AWS Quick y, para los paneles, AWS Quick Sight |
 | ==Amazon EMR== | Procesar grandes volúmenes con Spark y Hadoop |
 | ==Amazon OpenSearch Service== | Búsqueda de texto completo y análisis de registros en tiempo casi real |
 
 ::: examen
-«Consultar datos en S3 con SQL sin infraestructura» es Athena. «Datos en tiempo real» es Kinesis. «Paneles» es QuickSight. «ETL» es Glue.
+«Consultar datos en S3 con SQL sin infraestructura» es Athena. «Datos en tiempo real» es Kinesis. «Paneles» es Quick, el antiguo QuickSight. «ETL» es Glue.
 :::
 
 ## Inteligencia artificial
@@ -90,5 +90,5 @@ Tres pares se confunden a menudo:
 | Un chatbot que conversa | Lex | Connect, que es el centro de contacto completo |
 
 ::: real
-En el laboratorio, Floci responde a Athena, Kinesis, Glue, EMR, OpenSearch, SageMaker, Bedrock, Rekognition, Translate, Comprehend, Transcribe y Textract. AWS Emulator agrega Polly, Lex y Kendra. QuickSight no está en ninguno. No hay laboratorio para ellos porque el examen solo pide reconocerlos.
+En el laboratorio, Floci responde a Athena, Kinesis, Glue, EMR, OpenSearch, SageMaker, Bedrock, Rekognition, Translate, Comprehend, Transcribe y Textract. AWS Emulator agrega Polly, Lex y Kendra. Quick no está en ninguno. No hay laboratorio para ellos porque el examen solo pide reconocerlos.
 :::

@@ -65,12 +65,12 @@ preguntas:
   - id: m08-q07
     enunciado: "¿Qué servicio se usa para crear paneles e informes de inteligencia de negocios?"
     opciones:
-      - "Amazon QuickSight"
+      - "Amazon Quick"
       - "Amazon Kinesis"
       - "AWS Glue"
       - "Amazon Polly"
     correctas: [0]
-    explicacion: "QuickSight es el servicio de visualización e inteligencia de negocios. Hoy se llama AWS Quick Sight y forma parte de AWS Quick; el examen usa el nombre QuickSight."
+    explicacion: "Amazon Quick es el servicio de visualización e inteligencia de negocios. Antes se llamaba Amazon QuickSight, nombre que verás en materiales anteriores."
 
   - id: m08-q08
     enunciado: "Una aplicación necesita convertir texto en voz que suene natural. ¿Qué servicio corresponde?"
@@ -167,7 +167,7 @@ preguntas:
     opciones:
       - "Amazon OpenSearch Service"
       - "Amazon Kendra"
-      - "Amazon QuickSight"
+      - "Amazon Quick"
       - "AWS Glue"
     correctas: [0]
     explicacion: "OpenSearch Service indexa registros y texto para buscarlos y analizarlos. Kendra responde preguntas en lenguaje natural sobre documentos."
@@ -247,10 +247,10 @@ preguntas:
     opciones:
       - "AWS Glue"
       - "Amazon Athena"
-      - "Amazon QuickSight"
+      - "Amazon Quick"
       - "Amazon Kinesis"
     correctas: [0]
-    explicacion: "Glue es el servicio de extracción, transformación y carga. Athena consulta, QuickSight muestra y Kinesis recibe flujos."
+    explicacion: "Glue es el servicio de extracción, transformación y carga. Athena consulta, Quick muestra y Kinesis recibe flujos."
 
   - id: m08-q26
     enunciado: "Un equipo de frontend quiere construir y alojar una aplicación web y móvil, con su servidor de fondo, usando un solo servicio. ¿Qué servicio corresponde?"
@@ -261,3 +261,63 @@ preguntas:
       - "Amazon Connect"
     correctas: [0]
     explicacion: "Amplify reúne lo necesario para construir, alojar y conectar aplicaciones web y móviles."
+
+  - id: m08-q27
+    enunciado: "Un equipo de datos quiere procesar grandes volúmenes con Apache Spark y Hadoop en clústeres administrados por AWS. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon EMR"
+      - "Amazon Athena"
+      - "Amazon Kinesis"
+      - "Amazon Quick"
+    correctas: [0]
+    explicacion: "EMR ejecuta marcos de procesamiento masivo como Spark y Hadoop. Athena consulta con SQL los datos guardados en S3."
+
+  - id: m08-q28
+    enunciado: "Una tienda en línea quiere publicar las descripciones de sus productos en diez idiomas de forma automática. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon Translate"
+      - "Amazon Transcribe"
+      - "Amazon Comprehend"
+      - "Amazon Polly"
+    correctas: [0]
+    explicacion: "Translate traduce texto entre idiomas. Transcribe convierte voz en texto y Comprehend analiza su significado."
+
+  - id: m08-q29
+    enunciado: "Una empresa quiere saber si los comentarios escritos por sus clientes son positivos o negativos. ¿Qué servicio lo detecta?"
+    opciones:
+      - "Amazon Comprehend"
+      - "Amazon Translate"
+      - "Amazon Textract"
+      - "Amazon Lex"
+    correctas: [0]
+    explicacion: "Comprehend extrae significado y sentimiento de un texto. Textract solo obtiene el texto de documentos escaneados."
+
+  - id: m08-q30
+    enunciado: "Un centro de llamadas quiere convertir en texto las grabaciones de sus conversaciones. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon Transcribe"
+      - "Amazon Polly"
+      - "Amazon Translate"
+      - "Amazon Rekognition"
+    correctas: [0]
+    explicacion: "Transcribe convierte voz en texto. Polly hace lo contrario: convierte texto en voz."
+
+  - id: m08-q31
+    enunciado: "Una aplicación debe enviar confirmaciones de compra y boletines por correo electrónico a cientos de miles de clientes. ¿Qué servicio corresponde?"
+    opciones:
+      - "Amazon SES"
+      - "Amazon SQS"
+      - "Amazon Connect"
+      - "AWS AppSync"
+    correctas: [0]
+    explicacion: "SES envía correo transaccional y masivo. Connect es un centro de contacto y SQS es una cola de mensajes entre aplicaciones."
+
+  - id: m08-q32
+    enunciado: "Un equipo quiere compilar su código y ejecutar las pruebas sin administrar servidores de compilación. ¿Qué servicio realiza ese trabajo?"
+    opciones:
+      - "AWS CodeBuild"
+      - "AWS CodePipeline"
+      - "AWS X-Ray"
+      - "AWS AppSync"
+    correctas: [0]
+    explicacion: "CodeBuild compila y prueba el código. CodePipeline encadena las etapas y le pide a CodeBuild que haga la compilación."

@@ -87,3 +87,23 @@ preguntas:
     opciones: [Un punto de enlace de VPC, Una puerta de enlace de internet, Amazon CloudFront, AWS Client VPN]
     correctas: [0]
     explicacion: Los puntos de enlace de VPC conectan la VPC con servicios de AWS de forma privada, sin pasar por internet.
+
+  - id: m07-q14
+    enunciado: "Un juego en línea funciona en dos regiones. La empresa necesita direcciones IP fijas y que el tráfico de los jugadores viaje por la red global de AWS, sin guardar copias de contenido. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS Global Accelerator"
+      - "Amazon CloudFront"
+      - "Amazon Route 53"
+      - "AWS Direct Connect"
+    correctas: [0]
+    explicacion: "Global Accelerator entrega direcciones IP fijas y lleva el tráfico por la red de AWS hasta el punto de enlace más conveniente. CloudFront, en cambio, guarda copias del contenido cerca de los usuarios."
+
+  - id: m07-q15
+    enunciado: "Los empleados que trabajan desde su casa necesitan conectarse de forma cifrada, cada uno desde su computador, a los recursos de una VPC. ¿Qué servicio corresponde?"
+    opciones:
+      - "AWS Client VPN"
+      - "AWS Site-to-Site VPN"
+      - "AWS Direct Connect"
+      - "Un punto de enlace de VPC"
+    correctas: [0]
+    explicacion: "Client VPN conecta a personas desde su equipo. Site-to-Site VPN conecta una red completa, como la de una oficina, y Direct Connect es un enlace físico dedicado."

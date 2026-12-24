@@ -76,7 +76,7 @@ preguntas:
     enunciado: "Una empresa quiere mover su base de datos Oracle local a AWS con la menor interrupción posible. ¿Qué servicio ayuda en la migración?"
     opciones:
       - "AWS Database Migration Service"
-      - "AWS Snowball"
+      - "AWS DataSync"
       - "Amazon Macie"
       - "AWS Storage Gateway"
     correctas: [0]

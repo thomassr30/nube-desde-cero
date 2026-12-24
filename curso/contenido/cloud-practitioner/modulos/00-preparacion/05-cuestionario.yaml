@@ -20,7 +20,7 @@ preguntas:
       - Un SDK de AWS
       - La Consola de administración de AWS
       - AWS Trusted Advisor
-      - Un plan de soporte Business
+      - Un plan de soporte de pago
     correctas: [0]
     explicacion: Los SDK son bibliotecas para llamar a los servicios de AWS desde el código de una aplicación.
 

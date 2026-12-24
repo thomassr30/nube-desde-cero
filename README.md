@@ -113,7 +113,7 @@ con un proyecto integrador.
 |---|---|
 | Lecciones | 35 |
 | Laboratorios verificados | 14, con 65 pasos |
-| Preguntas | 281, con explicación de la respuesta correcta |
+| Preguntas | 302, con explicación de la respuesta correcta |
 
 Cada laboratorio se puede hacer con comandos o en la consola web: el selector de arriba
 de cada laboratorio cambia las instrucciones. En modo consola todo se hace en StackPort:
@@ -254,9 +254,11 @@ lo muestra en el diagnóstico. Para ver la versión que tienes:
 
     docker run --rm --entrypoint aws-emulator aws-lab/aws-emulator:local -v
 
-Varios servicios cambiaron después de publicarse la guía del examen CLF-C02. Las lecciones
-lo indican donde corresponde, pero las preguntas usan los nombres de la guía, que son los
-que aparecen en el examen.
+El curso sigue la versión 1.3 de la guía del examen CLF-C02, publicada el 29 de octubre de
+2026. Algunos servicios de la guía cambiaron de nombre o ya no aceptan clientes nuevos: las
+lecciones lo indican donde corresponde, pero las preguntas usan los nombres de la guía, que
+son los que aparecen en el examen. Las preguntas sobre servicios que la guía no nombra
+quedan en el cuestionario de su módulo y no entran al simulacro.
 
 ## Diagnóstico de compatibilidad
 

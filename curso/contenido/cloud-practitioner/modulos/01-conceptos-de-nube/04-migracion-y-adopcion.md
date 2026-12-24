@@ -59,11 +59,14 @@ Una migración tiene tres momentos y cada uno tiene sus herramientas.
 | Mover | Mover servidores completos a AWS | ==AWS Application Migration Service== |
 | Mover | Mover bases de datos con poca interrupción, manteniendo el origen en funcionamiento | ==AWS Database Migration Service== |
 | Mover | Convertir el esquema de una base de datos a otro motor, por ejemplo de Oracle a PostgreSQL | ==AWS Schema Conversion Tool== |
-| Mover | Trasladar grandes volúmenes de datos cuando la red no alcanza | ==Familia AWS Snow== |
 | Seguir | Ver el avance de toda la migración en un solo lugar | ==AWS Migration Hub== |
 
 ::: real
-La guía del examen se escribió antes de varios cambios. Application Discovery Service y Migration Hub dejaron de aceptar clientes nuevos en noviembre de 2025, y Migration Hub se retira el 31 de marzo de 2027; AWS recomienda ahora AWS Transform para descubrir, evaluar y seguir migraciones. Tampoco se ofrecen ya dispositivos Snow a clientes nuevos: para transferir por red está AWS DataSync, y para llevar discos físicamente, AWS Data Transfer Terminal. En el examen, responde con los nombres de la guía.
+La guía del examen todavía nombra Application Discovery Service y Migration Hub, aunque dejaron de aceptar clientes nuevos en noviembre de 2025 y Migration Hub se retira el 31 de marzo de 2027. AWS recomienda ahora AWS Transform para descubrir, evaluar y seguir migraciones. En el examen, responde con los nombres de la guía.
+:::
+
+::: ojo
+La familia AWS Snow trasladaba grandes volúmenes de datos en dispositivos físicos y aparece en mucho material de estudio. La guía del examen ya no la nombra y AWS retira Snowball el 31 de diciembre de 2026. Hoy los datos se transfieren por red con AWS DataSync, o se llevan los discos a un AWS Data Transfer Terminal.
 :::
 
 ::: examen

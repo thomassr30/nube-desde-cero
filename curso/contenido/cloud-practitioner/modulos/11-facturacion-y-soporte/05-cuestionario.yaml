@@ -104,24 +104,24 @@ preguntas:
     explicacion: "La entrada de datos no se cobra. La salida hacia internet sí."
 
   - id: m11-q11
-    enunciado: "Según la guía del examen CLF-C02, ¿qué plan de soporte incluye un gerente técnico de cuenta designado?"
+    enunciado: "¿Cuál es el plan de soporte de menor costo que incluye un gerente técnico de cuenta designado?"
     opciones:
       - "Basic"
-      - "Developer"
-      - "Business"
-      - "Enterprise"
-    correctas: [3]
-    explicacion: "El gerente técnico de cuenta designado corresponde al plan Enterprise."
+      - "AWS Business Support+"
+      - "AWS Enterprise Support"
+      - "AWS Unified Operations"
+    correctas: [2]
+    explicacion: "El gerente técnico de cuenta designado viene desde AWS Enterprise Support. AWS Unified Operations también lo incluye, a un precio mayor."
 
   - id: m11-q12
-    enunciado: "Según la guía del examen CLF-C02, ¿cuál es el plan de menor costo que entrega soporte técnico por teléfono las 24 horas y todas las revisiones de AWS Trusted Advisor?"
+    enunciado: "¿Cuál es el plan de menor costo que entrega soporte técnico por teléfono las 24 horas y todas las revisiones de AWS Trusted Advisor?"
     opciones:
-      - "Developer"
-      - "Business"
-      - "Enterprise On-Ramp"
-      - "Enterprise"
+      - "Basic"
+      - "AWS Business Support+"
+      - "AWS Enterprise Support"
+      - "AWS Unified Operations"
     correctas: [1]
-    explicacion: "Business es el primer plan con soporte telefónico permanente y el conjunto completo de revisiones de Trusted Advisor."
+    explicacion: "Business Support+ es el primer plan con soporte técnico permanente y todas las revisiones de Trusted Advisor. En materiales anteriores la respuesta era el plan Business, que AWS retira el 1 de enero de 2027."
 
   - id: m11-q13
     enunciado: "¿Qué incluye el plan de soporte Basic?"
@@ -244,6 +244,7 @@ preguntas:
     explicacion: "La entrada de datos a AWS no se cobra. Sí se cobra la salida hacia internet y el traslado entre regiones."
 
   - id: m11-q25
+    dominio: 0
     enunciado: "Una empresa revende servicios de AWS a sus clientes y necesita mostrarle a cada uno una factura con tarifas propias. ¿Qué servicio corresponde?"
     opciones:
       - "AWS Billing Conductor"
@@ -251,9 +252,10 @@ preguntas:
       - "AWS Cost Explorer"
       - "La calculadora de precios de AWS"
     correctas: [0]
-    explicacion: "Billing Conductor arma una versión de la factura con tarifas y agrupaciones a medida."
+    explicacion: "Billing Conductor arma una versión de la factura con tarifas y agrupaciones a medida. La guía del examen lo deja fuera, así que esta pregunta no entra al simulacro."
 
   - id: m11-q26
+    dominio: 0
     enunciado: "Una empresa emergente busca créditos de uso de AWS, capacitación y apoyo técnico para sus primeros años. ¿Qué programa corresponde?"
     opciones:
       - "AWS Activate"
@@ -261,9 +263,10 @@ preguntas:
       - "La red de socios de AWS"
       - "AWS Managed Services"
     correctas: [0]
-    explicacion: "AWS Activate es el programa de AWS para empresas emergentes."
+    explicacion: "AWS Activate es el programa de AWS para empresas emergentes. La guía del examen lo deja fuera, así que esta pregunta no entra al simulacro."
 
   - id: m11-q27
+    dominio: 0
     enunciado: "Una empresa quiere que AWS opere su infraestructura en la nube, con monitoreo, parches, respaldos y gestión de incidentes. ¿Qué servicio corresponde?"
     opciones:
       - "AWS Managed Services"
@@ -271,7 +274,7 @@ preguntas:
       - "El plan de soporte Basic"
       - "AWS Activate"
     correctas: [0]
-    explicacion: "AWS Managed Services opera la infraestructura del cliente para que su equipo se concentre en las aplicaciones."
+    explicacion: "AWS Managed Services opera la infraestructura del cliente para que su equipo se concentre en las aplicaciones. La guía del examen lo deja fuera, así que esta pregunta no entra al simulacro."
 
   - id: m11-q28
     enunciado: "Un equipo busca estrategias, guías y patrones probados por AWS para migrar y modernizar sus aplicaciones. ¿Qué recurso consulta?"
@@ -299,7 +302,7 @@ preguntas:
       - "Los servicios profesionales de AWS"
       - "AWS Activate"
       - "AWS re:Post"
-      - "El plan de soporte Developer"
+      - "El plan de soporte Basic"
     correctas: [0]
     explicacion: "Los servicios profesionales de AWS son consultores de AWS. Para consultoras externas está la red de socios."
 
@@ -311,7 +314,7 @@ preguntas:
       - "AWS Budgets"
       - "Amazon Inspector"
     correctas: [0]
-    explicacion: "La API de AWS Health entrega a un programa los eventos de la vista de la cuenta. Requiere un plan de soporte Business o superior; el plan Developer no la incluye."
+    explicacion: "La API de AWS Health entrega a un programa los eventos de la vista de la cuenta. Requiere un plan de soporte Business Support+ o superior; el plan Basic no la incluye."
 
   - id: m11-q32
     enunciado: "¿Qué tipos de oferta incluye el nivel gratuito de AWS? Elige dos."
@@ -323,3 +326,105 @@ preguntas:
       - "Transferencia de datos ilimitada"
     correctas: [0, 1]
     explicacion: "El nivel gratuito combina ofertas siempre gratuitas con límite mensual, pruebas por un tiempo corto y beneficios para cuentas nuevas."
+
+  - id: m11-q33
+    enunciado: "Una empresa opera cargas de misión crítica y necesita que AWS responda en 5 minutos ante una caída, además de contar con ingenieros especialistas. ¿Qué plan de soporte corresponde?"
+    opciones:
+      - "AWS Unified Operations"
+      - "AWS Enterprise Support"
+      - "AWS Business Support+"
+      - "Basic"
+    correctas: [0]
+    explicacion: "Unified Operations es el plan más completo, con respuesta en 5 minutos ante caídas críticas. Enterprise Support responde en menos de 15 minutos y Business Support+ en menos de 30."
+
+  - id: m11-q34
+    enunciado: "¿Dónde se crea un caso de soporte y se revisa su avance?"
+    opciones:
+      - "En AWS Support Center"
+      - "En AWS Artifact"
+      - "En AWS re:Post"
+      - "En AWS Marketplace"
+    correctas: [0]
+    explicacion: "AWS Support Center es la sección de la consola para crear y seguir casos. re:Post es la comunidad de preguntas y respuestas, y no abre casos."
+
+  - id: m11-q35
+    enunciado: "Una empresa quiere el descuento de una instancia reservada a tres años, pero cree que durante ese plazo cambiará a otra familia de instancias. ¿Qué debería comprar?"
+    opciones:
+      - "Una instancia reservada convertible"
+      - "Una instancia reservada estándar"
+      - "Una instancia de spot"
+      - "Una reserva de capacidad bajo demanda"
+    correctas: [0]
+    explicacion: "La reserva convertible se puede cambiar por otra de distinta familia. La estándar tiene mayor descuento, pero no se cambia por otra reserva."
+
+  - id: m11-q36
+    enunciado: "¿Qué característica tiene una instancia reservada de alcance regional?"
+    opciones:
+      - "Su descuento se aplica en cualquier zona de disponibilidad de la región"
+      - "Reserva capacidad en una zona de disponibilidad específica"
+      - "Su descuento se aplica en todas las regiones de AWS"
+      - "Se puede cancelar en cualquier momento sin costo"
+    correctas: [0]
+    explicacion: "La reserva regional aplica el descuento en todas las zonas de la región, pero no reserva capacidad. La zonal sí la reserva, solo en la zona elegida."
+
+  - id: m11-q37
+    enunciado: "Para una misma instancia reservada y un mismo plazo, ¿qué forma de pago entrega el mayor descuento?"
+    opciones:
+      - "Todo por adelantado"
+      - "Una parte por adelantado"
+      - "Nada por adelantado"
+      - "Las tres entregan el mismo descuento"
+    correctas: [0]
+    explicacion: "Mientras más se paga al inicio, mayor es el descuento."
+
+  - id: m11-q38
+    enunciado: "Un equipo etiquetó sus recursos por proyecto, pero las etiquetas no aparecen en AWS Cost Explorer. ¿Qué falta?"
+    opciones:
+      - "Activarlas como etiquetas de asignación de costos en la consola de facturación"
+      - "Contratar un plan de soporte de pago"
+      - "Crear un presupuesto en AWS Budgets"
+      - "Mover los recursos a otra cuenta"
+    correctas: [0]
+    explicacion: "Etiquetar no basta. Las etiquetas se activan en la consola de facturación y después aparecen en Cost Explorer y en el informe de costos y uso."
+
+  - id: m11-q39
+    enunciado: "¿Cuáles son los tipos de etiquetas de asignación de costos? Elige dos."
+    opciones:
+      - "Generadas por AWS"
+      - "Definidas por el usuario"
+      - "Creadas por AWS Budgets"
+      - "Asignadas por el plan de soporte"
+      - "Heredadas de los grupos de seguridad"
+    correctas: [0, 1]
+    explicacion: "Las generadas por AWS llevan el prefijo aws: y las definidas por el usuario las crea y aplica el cliente. Ambas deben activarse para aparecer en los informes."
+
+  - id: m11-q40
+    enunciado: "Un socio de AWS desarrolla y vende su propio software, que funciona sobre AWS. ¿Qué tipo de socio es?"
+    opciones:
+      - "Un proveedor de software independiente"
+      - "Un integrador de sistemas"
+      - "Un gerente técnico de cuenta"
+      - "Un arquitecto de soluciones de AWS"
+    correctas: [0]
+    explicacion: "El proveedor de software independiente, o ISV, vende su propio producto. El integrador de sistemas diseña y migra soluciones para sus clientes."
+
+  - id: m11-q41
+    enunciado: "¿Cuáles son beneficios de ser socio de AWS? Elige dos."
+    opciones:
+      - "Capacitación y certificación para socios"
+      - "Descuentos por volumen para socios"
+      - "Uso gratuito e ilimitado de todos los servicios"
+      - "Acceso físico a los centros de datos de AWS"
+      - "Un gerente técnico de cuenta sin contratar un plan de soporte"
+    correctas: [0, 1]
+    explicacion: "La guía del examen nombra tres beneficios: capacitación y certificación, eventos para socios y descuentos por volumen."
+
+  - id: m11-q42
+    enunciado: "Una empresa quiere que sus empleados solo puedan comprar en AWS Marketplace los productos que ella aprobó. ¿Qué debería usar?"
+    opciones:
+      - "Private Marketplace"
+      - "AWS Artifact"
+      - "AWS Cost Explorer"
+      - "Etiquetas de asignación de costos"
+    correctas: [0]
+    explicacion: "Private Marketplace es un catálogo propio con los productos autorizados. Es la función de gobernanza de AWS Marketplace."

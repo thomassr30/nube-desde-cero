@@ -39,7 +39,7 @@ Ya los viste en el módulo 2. Conviene tenerlos lado a lado otra vez.
 
 ==AWS Health Dashboard== informa sobre el estado de los servicios de AWS. Tiene una vista general, pública, y una vista de tu cuenta, que muestra solo los eventos que afectan a tus recursos, como un mantenimiento programado.
 
-La ==API de AWS Health== entrega esos mismos eventos a un programa, para automatizar la respuesta: por ejemplo, avisar al equipo o mover una carga cuando se anuncia un mantenimiento. Usarla exige un plan de soporte Business o superior; con los planes nuevos, Business Support+ o superior. El plan Developer no la incluye, y con el plan gratuito solo está la consola.
+La ==API de AWS Health== entrega esos mismos eventos a un programa, para automatizar la respuesta: por ejemplo, avisar al equipo o mover una carga cuando se anuncia un mantenimiento. Usarla exige un plan de soporte Business Support+ o superior; con el plan Basic solo está la consola.
 
 ::: examen
 «Saber si un problema de AWS está afectando a los recursos de mi cuenta» es AWS Health Dashboard, en su vista de la cuenta.
